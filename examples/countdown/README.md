@@ -1,5 +1,13 @@
 # Wie lange noch? – Kinder-Countdown
 
+## Ideen für die nächsten Erweiterungen
+
+- TTS bei langem Drücken auf Uhr oder Zahl.
+- Adventskalender mit Türchen und Inhalten aus der Adminseite.
+- **„2 Hände, 10 Finger Countdown“** – Idee vom 28. November 2026;
+  Ausgestaltung beim nächsten Entwicklungsschritt gemeinsam festlegen.
+
+
 Version **0.1.0-beta.15** · eigenständige Community-App von Striker62.
 
 Beta 15 ergänzt Weihnachtsmann, St. Martin mit Laternenumzug und freundliche
