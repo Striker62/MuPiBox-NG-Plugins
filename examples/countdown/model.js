@@ -10,7 +10,8 @@
     ['geburtstag','Geburtstag · Mädchen'],['geburtstag-junge','Geburtstag · Junge'],
     ['ostern','Ostern · Osterhase'],['einschulung','Einschulung · Mädchen'],['einschulung-junge','Einschulung · Junge'],
     ['kindergarten','Kindergarten · Mädchen'],['kindergarten-junge','Kindergarten · Junge'],
-    ['schwimmbad','Schwimmbad · Mädchen'],['schwimmbad-junge','Schwimmbad · Junge'],['ausflug','Ausflug · Freunde']
+    ['schwimmbad','Schwimmbad · Mädchen'],['schwimmbad-junge','Schwimmbad · Junge'],['ausflug','Ausflug · Freunde'],
+    ['weihnachtsmann','Weihnachtsmann'],['sankt-martin','St. Martin · Laternenumzug'],['halloween','Halloween · freundliche Kostüme']
   ].map(([id,label])=>({id,label}));
   function unitsFor(item){
     if(item.units!==undefined){

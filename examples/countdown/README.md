@@ -1,6 +1,11 @@
 # Wie lange noch? – Kinder-Countdown
 
-Version **0.1.0-beta.14** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.15** · eigenständige Community-App von Striker62.
+
+Beta 15 ergänzt Weihnachtsmann, St. Martin mit Laternenumzug und freundliche
+Halloween-Kostüme. Damit sind 19 Ereignis-GIFs direkt auswählbar. Die drei
+neuen Animationen haben ebenfalls 384 × 384 Pixel und zwei ruhige Frames;
+sie sind etwa 151 bis 169 KB groß und enthalten keine blinkenden Effekte.
 
 Beta 14 vergrößert das Schlaf-GIF von 96 auf 192 Pixel und die einzelne
 Zahl daneben von 48 auf 96 Pixel. Die Hintergrund-Darstellung nutzt dafür

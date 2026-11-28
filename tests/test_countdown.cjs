@@ -91,7 +91,7 @@ test('chronological order and expiry use an exact one-hour grace period and reta
 });
 test('every built-in event GIF has a valid bounded animated asset including all boy variants',()=>{
  const fs=require('node:fs'),path=require('node:path');
- assert.equal(model.eventGifs.length,16);
+ assert.equal(model.eventGifs.length,19);
  for(const gif of model.eventGifs){
   const data=new Uint8Array(fs.readFileSync(path.join(__dirname,'../examples/countdown/assets/events',gif.id+'.gif')));
   assert.equal(model.validateGif(data).frames,2);assert.equal(model.validate([event({eventGif:gif.id})])[0].eventGif,gif.id);
