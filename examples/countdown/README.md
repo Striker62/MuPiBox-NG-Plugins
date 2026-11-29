@@ -8,7 +8,12 @@
   Ausgestaltung beim nächsten Entwicklungsschritt gemeinsam festlegen.
 
 
-Version **0.1.0-beta.16** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.17** · eigenständige Community-App von Striker62.
+
+Beta 17 zeigt Zahl oder Warte-Uhr zuerst, danach das Malzeichen **×** und
+rechts das Schlaf-GIF. In der seitlichen Bilddarstellung ergibt sich damit
+„Ereignisbild · Zahl/Uhr × Schlafen“. Das Malzeichen erscheint nur bei
+aktiviertem Schlaf-GIF.
 
 Beta 16 ersetzt beim Laden eines eigenen Ereignisbilds oder GIFs die
 Themenillustration vollständig. Sonne, Hügel und Themensymbol werden nicht

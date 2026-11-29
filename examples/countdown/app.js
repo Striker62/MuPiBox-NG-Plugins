@@ -34,6 +34,7 @@
     document.body.classList.toggle('text-free',Boolean(item&&!item.showText));
     document.body.classList.toggle('dial-mode',item?.display==='dial');
     $('sleep-symbol').hidden=!item?.sleepSymbol;
+    $('sleep-times').hidden=!item?.sleepSymbol;
     document.body.classList.toggle('sleep-symbol-on',Boolean(item?.sleepSymbol));
     $('confetti').replaceChildren();
     $('prev').disabled=index===0;$('next').disabled=index>=events.length-1;$('dots').replaceChildren();
