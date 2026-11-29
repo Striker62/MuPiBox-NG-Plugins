@@ -52,7 +52,7 @@ test('parents can save a fixed clock start which survives reloading and reject s
  h.get('start-date').value='2100-12-31';h.get('start-date').input();await h.get('save').onclick();assert.equal(h.writes,1);assert.match(h.get('status').textContent,/Start vor dem Ziel/);
 });
 test('templates survive source deletion and create independent countdowns requiring a new target',async()=>{
- const h=setup();await tick();h.get('add').onclick();h.get('title').value='Gute Nacht';h.get('title').input();h.get('sleep-symbol').checked=true;h.get('sleep-symbol').input();
+ const h=setup();await tick();h.get('add').onclick();h.get('title').value='Gute Nacht';h.get('title').input();h.get('display').value='numbers-sleep';h.get('display').input();
  h.get('template-name').value='Schlafenszeit';h.get('save-template').onclick();await h.get('save').onclick();
  assert.equal(h.stored.countdownTemplates.length,1);assert.equal(h.stored.countdownTemplates[0].title,'Schlafenszeit');
  assert.equal(h.stored.countdownTemplates[0].sleepSymbol,true);
@@ -60,7 +60,7 @@ test('templates survive source deletion and create independent countdowns requir
  const remove=h.get('delete').onclick();h.get('confirm-yes').onclick();await remove;await h.get('save').onclick();
  await h.get('reload').onclick();await tick();assert.equal(h.stored.countdowns.length,0);assert.equal(h.get('templates').children.length,1);
  h.get('templates').children[0].children[1].onclick();assert.equal(h.get('title').value,'Schlafenszeit');assert.equal(h.get('date').value,'');
- assert.equal(h.get('sleep-symbol').checked,true);
+ assert.equal(h.get('display').value,'numbers-sleep');
  await h.get('save').onclick();assert.match(h.get('status').textContent,/Zieldatum/);
  h.get('date').value='2030-01-02';h.get('date').input();h.get('title').value='Heute schlafen gehen';h.get('title').input();await h.get('save').onclick();
  assert.equal(h.stored.countdowns.length,1);assert.notEqual(h.stored.countdowns[0].id,templateId);assert.equal(h.stored.countdownTemplates[0].title,'Schlafenszeit');
@@ -98,4 +98,14 @@ test('custom speech text is persisted, reloaded and retained in a reusable templ
  const h=setup();await tick();h.get('add').onclick();h.get('speech-text').value='Nur noch {restzeit} bis Ostern.';h.get('speech-text').input();
  h.get('save-template').onclick();await h.get('save').onclick();await h.get('reload').onclick();await tick();
  assert.equal(h.get('speech-text').value,'Nur noch {restzeit} bis Ostern.');assert.equal(h.stored.countdownTemplates[0].speechText,h.stored.countdowns[0].speechText);
+});
+test('compact display selector roundtrips number, clock and hand combinations with bedtime GIF',async()=>{
+ const h=setup();await tick();h.get('add').onclick();
+ for(const display of ['numbers','dial','hands']){
+  for(const asleep of [true,false]){
+   const choice=display+(asleep?'-sleep':'');h.get('display').value=choice;h.get('display').input();await h.get('save').onclick();
+   assert.equal(h.stored.countdowns[0].display,display);assert.equal(h.stored.countdowns[0].sleepSymbol,asleep);assert.equal(h.get('display').value,choice);
+   assert.equal(h.get('dial-settings').hidden,display!=='dial');assert.equal(h.get('hands-settings').hidden,display!=='hands');
+  }
+ }
 });

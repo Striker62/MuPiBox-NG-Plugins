@@ -8,7 +8,18 @@
   als zusätzliche Darstellung ab Beta 18 umgesetzt.
 
 
-Version **0.1.0-beta.21** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.22** · eigenständige Community-App von Striker62.
+
+Beta 22 fasst die Verwaltung kompakter zusammen: Countdown-Auswahl,
+„Neuer Countdown“ und „Gespeicherten Stand laden“ stehen in einer Zeile.
+„Bilddarstellung“ und „Bild anpassen“ stehen ebenfalls nebeneinander.
+Bei schmalen Fenstern dürfen die Elemente umbrechen.
+
+Das Schlaf-GIF wird direkt unter **„Countdown darstellen“** gewählt:
+Zahlen, Warte-Uhr und Finger sind jeweils mit oder ohne Schlaf-GIF verfügbar.
+Die separate Schlaf-GIF-Checkbox entfällt. Bestehende Einstellungen und
+Vorlagen werden auf die entsprechende Auswahl abgebildet; die Kinderansicht
+und TTS bleiben unverändert.
 
 Beta 21 ergänzt **„Eigener Vorlesetext“** pro Countdown (bis 500 Zeichen).
 Der Text ersetzt die automatische Ansage vollständig; weder ein weiterer
