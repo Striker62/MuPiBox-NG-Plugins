@@ -5,11 +5,13 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.0-beta.4** · entwickelt von **Striker62**.
+Testversion **1.1.0-beta.5** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
 ## Neu: Adventskalender (Testversion)
+
+Unter **„Hintergrundbild“** kann direkt auf der Adventskalender-Seite ein eigenes Bild/GIF hochgeladen oder zum Muppi-Motiv zurückgewechselt werden. Mit **„Türchen mischen“** werden die 24 Nummern durcheinander angeordnet. Die Anordnung bleibt pro Kalender und Jahr stabil, auch nach einem Neustart. Ausschalten stellt die Reihenfolge 1 bis 24 wieder her. Inhalte und Öffnungsdatum gehören weiterhin zur Türchennummer.
 
 Die Türchen haben transparente Farbflächen, damit der Hintergrund sichtbar bleibt.
 Zahlen und Rahmen bleiben deutlich erkennbar.
@@ -269,11 +271,11 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.4.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.4.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.5.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.5.mupiapp
 ```
 
-Die 41 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 43 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

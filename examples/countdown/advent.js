@@ -2,6 +2,12 @@
 (() => {
   'use strict';
   const calendarYear=item=>Number(new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric'}).format(new Date(item.target)));
+  function order(item){
+    const days=Array.from({length:24},(_,i)=>i+1);if(!item.adventShuffle)return days;
+    let seed=2166136261;for(const character of item.id+':'+calendarYear(item))seed=Math.imul(seed^character.charCodeAt(0),16777619)>>>0;
+    for(let i=23;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[days[i],days[j]]=[days[j],days[i]];}
+    if(days.every((day,i)=>day===i+1))days.reverse();return days;
+  }
   function available(item,now=Date.now()){
     if(item.adventTest===true)return 24;
     const parts=new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(now));
@@ -14,7 +20,7 @@
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
-    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)$('advent-doors').children[selected-1]?.focus(); }
+    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
     function pause(){paused=true;cancel();close();}
     function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';$('advent').hidden=true;$('advent-background').removeAttribute('src');}
     function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet':', öffnen')+'. Lange drücken zum Vorlesen.');}}
@@ -37,7 +43,7 @@
     async function show(value){
       hide();item=value;paused=false;ready=false;const token=run;$('advent').hidden=false;$('advent-test-badge').hidden=!item.adventTest;$('advent-status').textContent='';$('advent-doors').replaceChildren();
       const background=$('advent-background');background.style.objectFit=item.imageFit||'contain';background.src='assets/advent-background.jpg';background.onerror=()=>{if(token===run)$('advent-status').textContent='Das Hintergrundbild konnte nicht geladen werden.';};
-      for(let day=1;day<=24;day++){
+      for(const day of order(item)){
         const button=doc.createElement('button');button.type='button';button.disabled=true;button.dataset.day=String(day);button.textContent=String(day);
         button.addEventListener('pointerdown',e=>{cancel();held=false;if(e.isPrimary===false||e.button>0)return;press={x:e.clientX,y:e.clientY};hold=setTimeout(()=>{hold=null;press=null;held=true;selected=day;void voice.read();},650);});
         button.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){held=true;cancel();}});
@@ -55,5 +61,5 @@
     $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();$('advent-close').focus();}});
     return {show,hide,pause,tick:paint,close};
   }
-  const api={available,numberText,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;
+  const api={available,numberText,order,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;
 })();

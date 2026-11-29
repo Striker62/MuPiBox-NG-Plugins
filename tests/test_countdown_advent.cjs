@@ -49,3 +49,9 @@ test('own door images use scoped reads and cannot return after the surprise is c
  h.sdk.shared.read=async()=>new Blob(['jpeg'],{type:'image/jpeg'});h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.match(h.get('advent-gif').src,/^blob:/);h.ui.hide();
  assert.throws(()=>model.validate([{...item,adventImages:Array(24).fill('../outside.jpg')}]),/Türchenbild/);
 });
+test('shuffle is a stable permutation and keeps gifts associated with their numbered door',async()=>{
+ const item=sample();assert.deepEqual(advent.order(item),Array.from({length:24},(_,i)=>i+1));item.adventShuffle=true;
+ const order=advent.order(item);assert.equal(new Set(order).size,24);assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i+1));assert.notDeepEqual(order,advent.order({...item,adventShuffle:false}));assert.deepEqual(advent.order(structuredClone(item)),order);
+ const h=harness();item.adventTest=true;item.adventDoors[6]='ostern';await h.ui.show(item);const door=h.get('advent-doors').children.find(b=>b.dataset.day==='7');door.onclick();assert.equal(h.get('advent-gif').src,'assets/events/ostern.gif');h.ui.close();
+ assert.throws(()=>model.validate([{...item,adventShuffle:'yes'}]),/Anordnung/);
+});

@@ -60,6 +60,16 @@ test('own door GIF upload is shared safely with templates and removing it preser
  assert.equal(uploads,1);const image=h.stored.countdowns[0].adventImages[6];assert.ok(image);assert.equal(h.stored.countdownTemplates[0].adventImages[6],image);
  h.get('advent-remove-7').onclick();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventImages[6],'');assert.equal(h.stored.countdownTemplates[0].adventImages[6],image);
 });
+test('calendar background upload and shuffle survive reload; resetting preserves individual gifts',async()=>{
+ const h=setup();await tick();let uploads=0;h.sdk.files={write:async()=>{uploads++;}};
+ h.get('page-advent').onclick();h.get('add').onclick();h.get('advent-shuffle').checked=true;h.get('advent-shuffle').input();
+ const file=new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')],{type:'image/gif'});file.name='hintergrund.gif';
+ h.get('advent-background-upload').files=[file];h.get('advent-background-upload').onchange();h.get('advent-gift-7').value='ostern';h.get('advent-gift-7').input();await h.get('save').onclick();
+ assert.equal(uploads,1);assert.match(h.stored.countdowns[0].image,/\.gif$/);assert.equal(h.stored.countdowns[0].adventShuffle,true);
+ await h.get('reload').onclick();await tick();assert.equal(h.get('advent-shuffle').checked,true);assert.match(h.get('advent-background-note').textContent,/Eigenes/);
+ h.get('advent-background-reset').onclick();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].image,'');assert.equal(h.stored.countdowns[0].adventDoors[6],'ostern');
+ h.get('advent-shuffle').checked=false;h.get('advent-shuffle').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventShuffle,false);
+});
 
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{
  const h=setup();await tick();assert.equal(h.get('add').disabled,false);h.get('add').onclick();
