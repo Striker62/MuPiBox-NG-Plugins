@@ -2,13 +2,29 @@
 
 ## Ideen für die nächsten Erweiterungen
 
-- TTS bei langem Drücken auf Uhr oder Zahl.
+- TTS bei langem Drücken auf Uhr oder Zahl: ab Beta 20 umgesetzt.
 - Adventskalender mit Türchen und Inhalten aus der Adminseite.
 - **„2 Hände, 10 Finger Countdown“** – Idee vom 28. November 2026,
   als zusätzliche Darstellung ab Beta 18 umgesetzt.
 
 
-Version **0.1.0-beta.19** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.20** · eigenständige Community-App von Striker62.
+
+Beta 20 liest die Restzeit nach etwa 650 ms langem Drücken auf Zahl, Uhr
+oder Hände mit der freigegebenen TTS-Stimme der Box vor. Kurzes Antippen
+startet keine Sprache; Enter/Leertaste auf der fokussierten Anzeige sind
+ebenfalls möglich. Verlassen, Seitenwechsel und Pause stoppen die eigene
+Sprachausgabe. Die Sperre für Textauswahl und Kontextmenü bleibt erhalten.
+Die neue **Audio-Berechtigung muss freigegeben** und TTS auf der Box
+aktiviert sein. Keine Browser-Ersatzstimme oder externen Dienste der App.
+
+Die Hände zählen jetzt tatsächliche Restmengen statt zehn proportionale
+Stufen. Unter **„Was zählt ein Finger?“** Schlafnächte, Tage, Stunden,
+Minuten oder Sekunden wählen: sieben Tage ergeben sieben Finger, zwei
+Stunden zwei Finger. Mehr als zehn Einheiten werden als zehn Finger mit
+einem Pluszeichen dargestellt. Angefangene Zeiteinheiten werden aufgerundet;
+Schlafnächte entsprechen Kalendertagen. Die Hände benötigen keinen Start
+mehr, nur die Warte-Uhr verwendet weiterhin Start und Ziel.
 
 Beta 19 unterbindet Textauswahl, Ziehen und Browser-Kontextmenü auf der
 Countdown-Anzeige. Das ist ein erster Gegenversuch für das gemeldete kurze
@@ -206,7 +222,8 @@ Bildes löst nur dessen Zuordnung; vorhandene Bilddateien werden nicht gelöscht
 `storage` liest die app-eigenen Eltern-Einstellungen. `shared-assets` liest
 ausschließlich `CommunityApps/community.countdown/bilder/`.
 Die Adminseite benötigt `settings.read`, `settings.write` und `files.write`
-im Ordner `bilder`. Keine Mikrofon-, Kamera-, Audio- oder Netzwerkrechte.
+im Ordner `bilder`. `audio` erlaubt bewusst ausgelöstes Vorlesen über die
+TTS-Konfiguration der Box. Keine Mikrofon-, Kamera- oder Netzwerkrechte.
 
 JPEG, PNG oder WebP bis 20 MiB / 40 Megapixel werden im Browser auf höchstens
 1600 Pixel Kantenlänge verkleinert und als JPEG bis 2 MiB gespeichert.

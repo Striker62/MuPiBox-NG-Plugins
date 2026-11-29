@@ -88,9 +88,9 @@ test('built-in boy GIFs are selectable and preserved in templates without upload
  assert.equal(h.stored.countdowns[0].eventGif,'geburtstag-junge');assert.equal(h.stored.countdowns[0].image,'');assert.equal(h.stored.countdownTemplates[0].eventGif,'geburtstag-junge');
  const file=new Blob(['example'],{type:'image/png'});file.name='own.png';h.get('image').files=[file];h.get('image').onchange();assert.equal(h.get('event-gif').value,'');
 });
-test('finger representation and its start are saved and copied into templates',async()=>{
+test('finger representation and its actual time unit are saved and copied into templates',async()=>{
  const h=setup();await tick();h.get('add').onclick();h.get('display').value='hands';h.get('display').input();
- assert.equal(h.get('hands-note').hidden,false);assert.equal(h.get('dial-note').hidden,true);
+ h.get('finger-unit').value='hours';h.get('finger-unit').input();assert.equal(h.get('hands-settings').hidden,false);assert.equal(h.get('dial-settings').hidden,true);
  h.get('save-template').onclick();await h.get('save').onclick();
- assert.equal(h.stored.countdowns[0].display,'hands');assert.equal(h.stored.countdownTemplates[0].display,'hands');assert.ok(h.stored.countdowns[0].waitStart);
+ assert.equal(h.stored.countdowns[0].display,'hands');assert.equal(h.stored.countdownTemplates[0].display,'hands');assert.equal(h.stored.countdowns[0].fingerUnit,'hours');
 });

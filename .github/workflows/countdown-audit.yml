@@ -22,8 +22,9 @@ jobs:
       - name: Check JavaScript and behavior
         run: |
           node --check examples/countdown/app.js
+          node --check examples/countdown/speech.js
           node --check examples/countdown/admin/app.js
-          node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs
+          node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs
           python3 -c "from pathlib import Path; assert Path('sdk/mupibox-sdk.js').read_bytes() == Path('examples/countdown/mupibox-sdk.js').read_bytes()"
       - name: Build installation package
         id: package

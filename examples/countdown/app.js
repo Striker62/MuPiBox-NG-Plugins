@@ -2,6 +2,7 @@
   'use strict';
   const $=id=>document.getElementById(id),sdk=window.MuPiBoxSDK,model=window.CountdownModel;
   let events=[],index=0,timer=null,paused=false,loadRun=0,imageURL='',shown='',notice='',celebrated=new Set();
+  const voice=window.CountdownSpeech.create(sdk,{item:()=>paused?null:events[index],text:item=>model.speech(item),error:text=>{notice=text;$('message').textContent=text;},speaking:value=>document.body.classList.toggle('speaking',value)});
   function stop(){if(timer!==null)clearInterval(timer);timer=null;}
   function releaseImage(){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';}
   function displayImage(image,src,run){
@@ -16,7 +17,7 @@
     const item=events[index];if(!item||paused)return;
     const time=model.remaining(item);$('numbers').replaceChildren();
     const isDial=item.display==='dial',isHands=item.display==='hands';$('wait-clock').hidden=!isDial;$('finger-countdown').hidden=!isHands;$('numbers').hidden=isDial||isHands;
-    if(isHands){const count=model.fingers(item);$('finger-countdown').setAttribute('aria-label',count+' Finger verbleiben.');$('hands-goal').hidden=count!==0;$('hand-b').hidden=count<=5;for(const [hand,amount] of [['a',Math.min(5,count)],['b',Math.max(0,count-5)]]){for(let finger=1;finger<=5;finger++){$('hand-'+hand+'-open-'+finger).style.display=finger<=amount?'':'none';$('hand-'+hand+'-closed-'+finger).style.display=finger<=amount?'none':'';}}}
+    if(isHands){const count=model.fingers(item);$('finger-countdown').setAttribute('aria-label',model.speech(item));$('hands-more').hidden=model.fingerValue(item)<=10;$('hands-goal').hidden=!time.done;$('hand-b').hidden=count<=5;for(const [hand,amount] of [['a',Math.min(5,count)],['b',Math.max(0,count-5)]]){for(let finger=1;finger<=5;finger++){$('hand-'+hand+'-open-'+finger).style.display=finger<=amount?'':'none';$('hand-'+hand+'-closed-'+finger).style.display=finger<=amount?'none':'';}}}
     if(isDial){const clock=model.dial(item);$('clock-sector').setAttribute('d',clock.sector);$('clock-hand').setAttribute('transform','rotate('+clock.angle+' 120 120)');$('wait-clock').setAttribute('aria-label','Warte-Uhr: '+Math.round(clock.progress*100)+' Prozent vergangen.');$('wait-clock').classList.toggle('done',time.done);}
     if(time.done){if(!isDial&&!isHands)unit(item.showText?'Hurra!':'★','Es ist so weit');$('message').textContent=notice||(item.showText?'Dein großer Moment ist da!':'');
       const key=item.id+item.target;if(!celebrated.has(key)){celebrated.add(key);if(item.animation){$('confetti').replaceChildren();for(let i=0;i<24;i++){const piece=document.createElement('i');piece.style.left=(i*41%100)+'%';piece.style.animationDelay=(i%8)*.12+'s';$('confetti').append(piece);}}}
@@ -28,6 +29,7 @@
     }
   }
   async function render(){
+    void voice.stop();
     const item=events[index],run=++loadRun;shown=item?.id||'';notice='';releaseImage();
     for(const id of ['picture','background-picture']){$(id).hidden=true;$(id).removeAttribute('src');$(id).style.objectFit=item?.imageFit||'contain';}
     document.body.classList.toggle('background-mode',Boolean((item?.image||item?.eventGif)&&item.imageLayout==='background'));
@@ -53,14 +55,15 @@
   }
   function move(offset){const next=Math.max(0,Math.min(events.length-1,index+offset));if(next!==index){index=next;void render();}}
   $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-  $('exit').onclick=async()=>{try{await sdk.exit();}catch{$('message').textContent='Bitte über die MuPiBox zurückgehen.';}};
+  $('exit').onclick=async()=>{try{await voice.stop();await sdk.exit();}catch{$('message').textContent='Bitte über die MuPiBox zurückgehen.';}};
   function resume(){paused=false;document.body.classList.remove('paused');stop();timer=setInterval(tick,1000);void load();}
-  function pause(){paused=true;stop();document.body.classList.add('paused');}
+  function pause(){paused=true;stop();void voice.stop();document.body.classList.add('paused');}
   sdk.on('lifecycle.pause',pause);sdk.on('lifecycle.resume',resume);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else resume();});
   window.addEventListener('pagehide',()=>{pause();++loadRun;releaseImage();});
   document.addEventListener('keydown',event=>{if(event.key==='ArrowRight')move(1);if(event.key==='ArrowLeft')move(-1);if(event.key==='Escape')$('exit').click();});
   const visual=document.querySelector('.countdown-display');
+  voice.bind(visual);
   for(const name of ['contextmenu','selectstart','dragstart'])visual.addEventListener(name,event=>event.preventDefault());
   resume();
 })();

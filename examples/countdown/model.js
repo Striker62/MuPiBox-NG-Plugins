@@ -57,6 +57,7 @@
       const showText=item.showText===undefined?false:item.showText;
       const sleepSymbol=item.sleepSymbol===undefined?false:item.sleepSymbol;
       const eventGif=item.eventGif===undefined?'':item.eventGif;
+      const fingerUnit=item.fingerUnit===undefined?(mode==='sleeps'?'sleeps':unitsFor(item)[0]):item.fingerUnit;
       if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(id)||ids.has(id))throw Error('Ungültige oder doppelte Countdown-Kennung.');ids.add(id);
       if(typeof title!=='string'||!title.trim()||title.length>80)throw Error('Bitte einen Titel mit höchstens 80 Zeichen eingeben.');
       if(typeof target!=='string'||!/^\d{4}-\d\d-\d\dT/.test(target)||!Number.isFinite(Date.parse(target)))throw Error('Bitte ein gültiges Zieldatum auswählen.');
@@ -71,9 +72,10 @@
       if(eventGif!==''&&!eventGifs.some(gif=>gif.id===eventGif))throw Error('Ungültiges Ereignis-GIF.');
       if(!['numbers','dial','hands'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
       if(typeof waitStart!=='string'||(waitStart!==''&&!Number.isFinite(Date.parse(waitStart))))throw Error('Ungültiger Startzeitpunkt.');
-      if(['dial','hands'].includes(display)&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für Uhr oder Hände muss der Start vor dem Ziel liegen.');
+      if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
+      if(![...allUnits,'sleeps'].includes(fingerUnit))throw Error('Ungültige Finger-Zeiteinheit.');
       const units=['dial','hands'].includes(display)&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
-      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart};
+      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit};
     });
   }
   function day(date,zone){
@@ -103,8 +105,25 @@
   }
   function chronological(items){return [...items].sort((a,b)=>{const x=Date.parse(a.target),y=Date.parse(b.target);return (Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||0;});}
   function current(items,now=Date.now()){return chronological(items.filter(item=>!Number.isFinite(Date.parse(item.target))||now<Date.parse(item.target)+3600000));}
-  function fingers(item,now=Date.now()){const clock=dial(item,now);return Math.max(0,Math.min(10,10-Math.floor(clock.progress*10+1e-9)));}
-  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers};
+  function fingerValue(item,now=Date.now()){
+    const unit=item.fingerUnit||(item.mode==='sleeps'?'sleeps':unitsFor(item)[0]);
+    if(unit==='sleeps')return remaining(item,now).sleeps;
+    const scale={days:86400000,hours:3600000,minutes:60000,seconds:1000}[unit];
+    return Math.ceil(Math.max(0,Date.parse(item.target)-now)/scale);
+  }
+  function fingers(item,now=Date.now()){return Math.min(10,fingerValue(item,now));}
+  function speech(item,now=Date.now()){
+    if(remaining(item,now).done)return 'Jetzt ist es so weit: '+item.title+'.';
+    let values;
+    if(item.display==='hands')values=[{unit:item.fingerUnit||(item.mode==='sleeps'?'sleeps':unitsFor(item)[0]),value:fingerValue(item,now)}];
+    else if(item.mode==='sleeps')values=[{unit:'sleeps',value:remaining(item,now).sleeps}];
+    else if(item.display==='dial')values=parts({...item,units:Date.parse(item.target)-now<60000?['seconds']:['days','hours','minutes']},now).filter(part=>part.value>0).slice(0,2);
+    else values=parts(item,now).filter(part=>part.value>0);
+    if(values.length===1&&(values[0].unit==='sleeps'||(item.sleepSymbol&&values[0].unit==='days'))){const n=values[0].value;return n===0?'Heute ist es so weit: '+item.title+'.':'Noch '+(n===1?'einmal':n+'mal')+' schlafen bis '+item.title+'.';}
+    const labels={days:['Tag','Tage'],hours:['Stunde','Stunden'],minutes:['Minute','Minuten'],seconds:['Sekunde','Sekunden']};
+    return 'Noch '+values.map(part=>part.value+' '+labels[part.unit][part.value===1?0:1]).join(' und ')+' bis '+item.title+'.';
+  }
+  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window!=='undefined')window.CountdownModel=api;
 })();
