@@ -5,9 +5,9 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Aktueller Paketstand: **0.1.0-beta.23** · entwickelt von **Striker62**.
-Die erste Veröffentlichung als **1.0.0** wird vorbereitet. Die App ist noch
-nicht im offiziellen Katalog; die Versionsnummer wurde noch nicht umgestellt.
+Version **1.0.0** · entwickelt von **Striker62**.
+Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
+separat nach Prüfung und Freigabe durch die Maintainer.
 
 ## Funktionen
 
@@ -216,8 +216,8 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-0.1.0-beta.23.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-0.1.0-beta.23.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.0.0.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.0.0.mupiapp
 ```
 
 Die 31 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
