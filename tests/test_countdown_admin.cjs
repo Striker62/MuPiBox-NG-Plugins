@@ -10,6 +10,24 @@ function setup(){
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../examples/countdown/admin/app.js'),'utf8'),context);
  return {get,sdk,get stored(){return stored;},get writes(){return writes;},conflict(){revision='8';}};
 }
+test('built-in examples create independent dated copies without changing personal templates',async()=>{
+ const h=setup();await tick();assert.equal(h.writes,0);assert.equal(h.get('examples').children.length,3);
+ const expected=[['Weihnachten','numbers','sleeps'],['Geburtstag','hands','days'],['Gleich geht’s los','dial','custom']];
+ for(let i=0;i<3;i++){
+  h.get('examples').children[i].children[1].onclick();
+  assert.equal(h.get('title').value,expected[i][0]);assert.equal(h.get('date').value,'');
+  await h.get('save').onclick();assert.equal(h.writes,i);assert.match(h.get('status').textContent,/Zieldatum/);
+  h.get('date').value='2099-12-24';h.get('date').input();await h.get('save').onclick();
+  const item=h.stored.countdowns.find(x=>x.title===expected[i][0]);assert.equal(item.display,expected[i][1]);assert.equal(item.mode,expected[i][2]==='days'?'custom':expected[i][2]);
+  assert.equal(h.stored.countdownTemplates.length,0);assert.equal(h.stored.unrelated,'keep');
+ }
+ assert.equal(new Set(h.stored.countdowns.map(x=>x.id)).size,3);
+ assert.equal(h.stored.countdowns.find(x=>x.title==='Weihnachten').sleepSymbol,true);
+ assert.equal(h.stored.countdowns.find(x=>x.title==='Geburtstag').fingerUnit,'days');
+ const now=h.stored.countdowns.find(x=>x.display==='dial').waitStart;assert.ok(Math.abs(Date.now()-Date.parse(now))<10000);
+ h.get('examples').children[0].children[1].onclick();assert.equal(h.get('date').value,'');
+});
+
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{
  const h=setup();await tick();assert.equal(h.get('add').disabled,false);h.get('add').onclick();
  assert.equal(h.get('editor').hidden,false);assert.equal(h.get('save').disabled,false);

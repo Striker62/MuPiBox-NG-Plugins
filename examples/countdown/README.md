@@ -5,7 +5,7 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Version **1.0.0** · entwickelt von **Striker62**.
+Version **1.0.1** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
@@ -152,6 +152,18 @@ benötigt, hängt vom auf der Box gewählten Anbieter ab.
 
 ## Vorlagen
 
+Drei mitgelieferte Beispiele stehen zusätzlich zu den zwölf eigenen Vorlagen bereit:
+
+- **Weihnachten:** Weihnachtsmann, Schlafnächte und Schlaf-GIF.
+- **Geburtstag:** Geburtstagsmotiv und Finger-Countdown für verbleibende Tage.
+- **Gleich geht’s los:** Warte-Uhr mit Ausflugsmotiv für kurze Wartezeiten.
+
+Die Beispiele legen keine Countdowns automatisch an und speichern keine
+vorgegebenen Termine. Erst über **„Countdown anlegen“** entsteht eine eigene
+Kopie mit leerem Zieldatum. Bei der Uhr wird der Start auf jetzt gesetzt.
+Bild, Darstellung und Text können anschließend angepasst werden. Die Beispiele
+belegen keinen Platz bei den eigenen Vorlagen und verändern bestehende Daten nicht.
+
 1. Einen Countdown wie gewünscht gestalten.
 2. Optional einen Vorlagennamen eingeben und **„Als Vorlage speichern“** wählen.
 3. Mit **„Alles speichern“** Countdown und Vorlage dauerhaft sichern.
@@ -216,11 +228,11 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.0.0.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.0.0.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.0.1.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.0.1.mupiapp
 ```
 
-Die 31 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 32 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

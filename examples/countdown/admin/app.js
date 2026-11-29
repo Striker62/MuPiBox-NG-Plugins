@@ -4,6 +4,11 @@
   let settings=null,revision='',events=[],templates=[],selected=-1,busy=false,clean='{"events":[],"templates":[]}';
   const uploads=new Map();
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  const exampleTemplates=model.validate([
+    {id:'example-christmas',title:'Weihnachten',theme:'winter',mode:'sleeps',display:'numbers',sleepSymbol:true,eventGif:'weihnachtsmann',speechText:'Nur noch {restzeit} bis Weihnachten.'},
+    {id:'example-birthday',title:'Geburtstag',theme:'birthday',mode:'days',display:'hands',fingerUnit:'days',eventGif:'geburtstag-junge',speechText:'Noch {restzeit} bis zu deinem Geburtstag.'},
+    {id:'example-soon',title:'Gleich geht’s los',theme:'travel',mode:'custom',display:'dial',units:['minutes','seconds'],eventGif:'ausflug',speechText:'In {restzeit} geht es los.'}
+  ].map(item=>({target:'2100-01-01T00:00:00Z',waitStart:'2020-01-01T00:00:00Z',zone,image:'',animation:true,imageLayout:'side',imageFit:'contain',showText:false,...item})));
   for(const gif of model.eventGifs){const option=document.createElement('option');option.value=gif.id;option.textContent=gif.label;$('event-gif').append(option);}
   const unique=()=>{const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');};
   function confirmAction(text){
@@ -25,18 +30,26 @@
     for(const id of ['start-date','start-time']){$(id).disabled=busy||!dial;$(id).required=dial;}
     $('save-template').disabled=busy||!settings||selected<0||templates.length>=12;
   }
+  function createFromTemplate(template){
+    if(busy||!settings||events.length>=12)return;
+    const item={...template,id:unique(),target:'',zone,waitStart:template.display==='dial'?new Date().toISOString():'',units:[...template.units]};
+    events.push(item);const pending=uploads.get(template.id);if(pending)uploads.set(item.id,pending);
+    selected=events.length-1;render();status('Neuer Countdown aus „'+template.title+'“ angelegt. Bitte ein neues Zieldatum wählen und anschließend alles speichern.');
+  }
   function renderTemplates(){
+    $('examples').replaceChildren();
+    for(const template of exampleTemplates){
+      const card=document.createElement('div'),name=document.createElement('strong'),create=document.createElement('button');
+      card.className='template-card';name.textContent=template.title;create.type='button';create.textContent='Countdown anlegen';
+      create.disabled=busy||!settings||events.length>=12;create.onclick=()=>createFromTemplate(template);
+      card.append(name,create);$('examples').append(card);
+    }
     $('templates').replaceChildren();$('template-count').textContent='('+templates.length+'/12)';$('no-templates').hidden=templates.length>0;
     templates.forEach(template=>{
       const card=document.createElement('div'),name=document.createElement('strong'),create=document.createElement('button'),remove=document.createElement('button');
       card.className='template-card';name.textContent=template.title;create.type=remove.type='button';create.textContent='Countdown anlegen';remove.textContent='Vorlage entfernen';remove.className='template-remove';
       create.disabled=busy||!settings||events.length>=12;remove.disabled=busy||!settings;
-      create.onclick=()=>{
-        if(busy||!settings||events.length>=12)return;
-        const item={...template,id:unique(),target:'',waitStart:template.display==='dial'?new Date().toISOString():'',units:[...template.units]};
-        events.push(item);const pending=uploads.get(template.id);if(pending)uploads.set(item.id,pending);
-        selected=events.length-1;render();status('Neuer Countdown aus „'+template.title+'“ angelegt. Bitte ein neues Zieldatum wählen und anschließend alles speichern.');
-      };
+      create.onclick=()=>createFromTemplate(template);
       remove.onclick=async()=>{
         if(busy||!await confirmAction('Vorlage „'+template.title+'“ entfernen? Bereits angelegte Countdowns bleiben erhalten.'))return;
         templates=templates.filter(item=>item.id!==template.id);uploads.delete(template.id);render();status('Vorlage entfernt. Mit „Alles speichern“ dauerhaft übernehmen.');
