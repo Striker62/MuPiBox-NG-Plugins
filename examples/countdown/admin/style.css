@@ -15,3 +15,5 @@ textarea{font:inherit;width:100%;min-height:110px;resize:vertical;padding:12px;b
 #advent-gifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;max-height:420px;overflow:auto}#advent-gifts label{font-size:14px}#advent-gifts select{font-size:14px}@media(max-width:600px){#advent-gifts{grid-template-columns:1fr}}
 
 .advent-editor .countdown-only{display:none}
+
+#admin-pages{display:flex;gap:12px;max-width:1180px;margin:20px auto;flex-wrap:wrap}#admin-pages button[aria-pressed="true"]{background:#247b77;color:white;font-weight:bold}.door-editor{border:1px solid #d5dfd1;border-radius:12px;padding:12px;min-width:0}.door-editor p{overflow-wrap:anywhere}.door-editor input{font-size:13px}.door-editor button{font-size:13px;min-height:36px}

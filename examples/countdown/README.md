@@ -5,15 +5,26 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.0-beta.2** · entwickelt von **Striker62**.
+Testversion **1.1.0-beta.3** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
 ## Neu: Adventskalender (Testversion)
 
-Unter „Countdown darstellen“ **„Adventskalender · 24 Türchen“** wählen,
-das Kalenderjahr einstellen und für jedes Türchen ein eingebautes Ereignis-GIF
+Oben in der Verwaltung **„Adventskalender“** öffnen und **„Neuer Adventskalender“**
+wählen. Dort Kalenderjahr, Hintergrund, Türchen-Inhalte und Testmodus einstellen.
+Die Seite **„Countdowns“** zeigt nur die normalen Countdowns; beim Wechsel bleiben
+ungespeicherte Eingaben und ausgewählte Uploads erhalten. Beide Seiten werden
+gemeinsam über „Alles speichern“ gesichert.
+
+Für jedes Türchen ein eingebautes Ereignis-GIF oder ein eigenes Bild/GIF
 auswählen. Die 19 vorhandenen Motive dürfen mehrfach verwendet werden.
+Eigene Türchenbilder werden über die Verwaltung hochgeladen und wie Hintergrundbilder
+verarbeitet: JPEG/PNG/WebP werden zu JPEG verkleinert, GIFs bleiben animiert;
+die unten beschriebenen Grenzen gelten ebenso. Ein eigener Upload ersetzt das
+eingebaute Türchen-GIF. „Eigenes Bild entfernen“ stellt das eingebaute GIF wieder her.
+Dateien bleiben beim Entfernen der Zuordnung erhalten.
+
 Ein neues Muppi-Weihnachtsmotiv liegt als Hintergrund bei; ein eigener Upload
 ersetzt es. „Bild anpassen“ bestimmt, ob das Bild vollständig oder flächenfüllend
 angezeigt wird. Anschließend alles speichern und die App auf der Box neu öffnen.
@@ -255,11 +266,11 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.2.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.2.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.3.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.3.mupiapp
 ```
 
-Die 38 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 41 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

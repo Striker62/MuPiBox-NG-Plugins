@@ -19,7 +19,7 @@ function harness(){
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id);};
  const calls=[],writes=[],speech={create(sdk,options){return {stop:async()=>{},read:async()=>calls.push(options.text(options.item()))};}};
  const sdk={storage:{get:async()=>[],set:async(key,value)=>writes.push(structuredClone(value))},shared:{read:async()=>{throw Error('no image');}}};
- const ui=advent.create(sdk,model,speech,{getElementById:get,createElement:el});return {get,ui,calls,writes};
+ const ui=advent.create(sdk,model,speech,{getElementById:get,createElement:el});return {get,ui,calls,writes,sdk};
 }
 test('locked taps cannot open; hold reads just the number and suppresses opening; open state is saved',async()=>{
  const h=harness(),item=sample();item.target='2020-12-31T23:59:59Z';await h.ui.show(item);
@@ -41,4 +41,11 @@ test('test switch opens every door before December without saving normal opened 
  h.get('advent-doors').children[23].onclick();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.get('advent-surprise').hidden,false);assert.equal(h.writes.length,0);
  item.adventTest=false;await h.ui.show(item);assert.equal(h.get('advent-test-badge').hidden,true);h.get('advent-doors').children[23].onclick();assert.equal(h.get('advent-surprise').hidden,true);
  assert.throws(()=>model.validate([{...item,adventTest:'yes'}]),/Testmodus/);
+});
+test('own door images use scoped reads and cannot return after the surprise is closed',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventImages[0]='bilder/own.jpg';let resolve;
+ h.sdk.shared.read=path=>{assert.equal(path,'bilder/own.jpg');return new Promise(r=>{resolve=r;});};
+ await h.ui.show(item);h.get('advent-doors').children[0].onclick();h.ui.close();resolve(new Blob(['jpeg'],{type:'image/jpeg'}));await new Promise(r=>setImmediate(r));assert.equal(h.get('advent-surprise').hidden,true);
+ h.sdk.shared.read=async()=>new Blob(['jpeg'],{type:'image/jpeg'});h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.match(h.get('advent-gif').src,/^blob:/);h.ui.hide();
+ assert.throws(()=>model.validate([{...item,adventImages:Array(24).fill('../outside.jpg')}]),/Türchenbild/);
 });

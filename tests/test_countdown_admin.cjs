@@ -3,10 +3,10 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const model=require('../examples/countdown/model.js');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function setup(){
- const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{value:'',hidden:false,disabled:false,textContent:'',children:[],className:'',checked:false,files:[],focus(){},replaceChildren(){this.children=[];},append(item){this.children.push(item);},reportValidity(){return true;},addEventListener(name,fn){this[name]=fn;}});return nodes.get(id);};
+ const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{value:'',hidden:false,disabled:false,textContent:'',children:[],className:'',checked:false,files:[],focus(){},setAttribute(){},replaceChildren(){this.children=[];},append(item){this.children.push(item);},reportValidity(){return true;},addEventListener(name,fn){this[name]=fn;}});return nodes.get(id);};
  let stored={unrelated:'keep',countdowns:[]},revision='1',writes=0;
  const sdk={settings:{async get(){return {value:structuredClone(stored),revision};},async set(value,opts){assert.equal(opts.expectedRevision,revision);stored=structuredClone(value);revision=String(Number(revision)+1);writes++;}}};
- const context={window:{MuPiBoxAdminSDK:sdk,CountdownModel:model,addEventListener(){}},document:{getElementById:get,createElement:()=>({children:[],set id(value){nodes.set(value,this);},addEventListener(name,fn){this[name]=fn;},append(...items){this.children.push(...items);}}),querySelectorAll:()=>[],querySelector:get,addEventListener(){}},Intl,Date,Map,JSON,crypto:require('node:crypto').webcrypto,Uint8Array,Blob,console};
+ const context={window:{MuPiBoxAdminSDK:sdk,CountdownModel:model,addEventListener(){}},document:{getElementById:get,createElement:()=>({children:[],setAttribute(){},set id(value){nodes.set(value,this);},addEventListener(name,fn){this[name]=fn;},append(...items){this.children.push(...items);}}),querySelectorAll:()=>[],querySelector:get,addEventListener(){}},Intl,Date,Map,JSON,crypto:require('node:crypto').webcrypto,Uint8Array,Blob,console};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../examples/countdown/admin/app.js'),'utf8'),context);
  return {get,sdk,get stored(){return stored;},get writes(){return writes;},conflict(){revision='8';}};
 }
@@ -29,7 +29,7 @@ test('built-in examples create independent dated copies without changing persona
 });
 
 test('advent year, all gifts and independent reusable calendar templates persist',async()=>{
- const h=setup();await tick();h.get('add').onclick();h.get('display').value='advent';h.get('display').input();
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();
  assert.equal(h.get('advent-settings').hidden,false);h.get('advent-year').value='2099';h.get('advent-year').input();
  h.get('advent-gift-7').value='ostern';h.get('advent-gift-7').input();await h.get('save').onclick();
  const item=h.stored.countdowns[0];assert.equal(item.display,'advent');assert.equal(new Date(item.target).getUTCFullYear(),2099);assert.equal(item.adventDoors[6],'ostern');
@@ -38,11 +38,27 @@ test('advent year, all gifts and independent reusable calendar templates persist
  assert.equal(h.stored.countdownTemplates[0].adventDoors[6],'ostern');assert.equal(h.stored.countdowns.find(x=>x.id===item.id).adventDoors[6],'ostern');
 });
 test('advent test switch persists but is disabled in reusable templates',async()=>{
- const h=setup();await tick();h.get('add').onclick();h.get('display').value='advent';h.get('display').input();
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();
  h.get('advent-test').checked=true;h.get('advent-test').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventTest,true);
  await h.get('reload').onclick();await tick();assert.equal(h.get('advent-test').checked,true);
  h.get('save-template').onclick();await h.get('save').onclick();assert.equal(h.stored.countdownTemplates[0].adventTest,false);
  h.get('advent-test').checked=false;h.get('advent-test').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventTest,false);
+});
+test('admin pages filter their choices and preserve unsaved edits across switches',async()=>{
+ const h=setup();await tick();h.get('add').onclick();h.get('title').value='Urlaub im Entwurf';h.get('title').input();
+ h.get('page-advent').onclick();assert.equal(h.get('editor').hidden,true);assert.equal(h.get('countdown-choice').children.length,0);
+ h.get('add').onclick();assert.equal(h.get('title').value,'Mein Adventskalender');h.get('advent-test').checked=true;h.get('advent-test').input();
+ h.get('page-countdowns').onclick();assert.equal(h.get('title').value,'Urlaub im Entwurf');assert.equal(h.get('countdown-choice').children.length,1);
+ await h.get('save').onclick();assert.equal(h.stored.countdowns.length,2);assert.equal(h.stored.countdowns.find(item=>item.display==='advent').adventTest,true);
+ h.get('page-advent').onclick();assert.equal(h.get('advent-test').checked,true);assert.equal(h.get('countdown-choice').children.length,1);
+});
+test('own door GIF upload is shared safely with templates and removing it preserves the template',async()=>{
+ const h=setup();await tick();let uploads=0;h.sdk.files={write:async(path,blob)=>{uploads++;assert.match(path,/^bilder\/bild-.*\.gif$/);assert.equal(blob.type,'image/gif');}};
+ h.get('page-advent').onclick();h.get('add').onclick();
+ const file=new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')],{type:'image/gif'});file.name='tuerchen.gif';
+ h.get('advent-file-7').files=[file];h.get('advent-file-7').onchange();h.get('save-template').onclick();await h.get('save').onclick();
+ assert.equal(uploads,1);const image=h.stored.countdowns[0].adventImages[6];assert.ok(image);assert.equal(h.stored.countdownTemplates[0].adventImages[6],image);
+ h.get('advent-remove-7').onclick();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventImages[6],'');assert.equal(h.stored.countdownTemplates[0].adventImages[6],image);
 });
 
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{
