@@ -8,7 +8,17 @@
   als zusätzliche Darstellung ab Beta 18 umgesetzt.
 
 
-Version **0.1.0-beta.20** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.21** · eigenständige Community-App von Striker62.
+
+Beta 21 ergänzt **„Eigener Vorlesetext“** pro Countdown (bis 500 Zeichen).
+Der Text ersetzt die automatische Ansage vollständig; weder ein weiterer
+Satzanfang noch der Titel werden angehängt. Optional über **„Restzeit einsetzen“**
+einmal `{restzeit}` einfügen, z. B. „Nur noch {restzeit} bis Ostern.“ Die Restzeit
+wird beim Vorlesen aktuell berechnet. Die Vorschau in der Verwaltung zeigt
+den tatsächlichen Satz. Ohne eigenen Text gilt weiterhin die automatische
+Ansage; dafür genügt als Titel „Ostern“ statt eines ganzen Ansagesatzes.
+Der eigene Text wird gespeichert und in Vorlagen übernommen. Das Schlaf-GIF
+bleibt unverändert.
 
 Beta 20 liest die Restzeit nach etwa 650 ms langem Drücken auf Zahl, Uhr
 oder Hände mit der freigegebenen TTS-Stimme der Box vor. Kurzes Antippen

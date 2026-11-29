@@ -94,3 +94,8 @@ test('finger representation and its actual time unit are saved and copied into t
  h.get('save-template').onclick();await h.get('save').onclick();
  assert.equal(h.stored.countdowns[0].display,'hands');assert.equal(h.stored.countdownTemplates[0].display,'hands');assert.equal(h.stored.countdowns[0].fingerUnit,'hours');
 });
+test('custom speech text is persisted, reloaded and retained in a reusable template',async()=>{
+ const h=setup();await tick();h.get('add').onclick();h.get('speech-text').value='Nur noch {restzeit} bis Ostern.';h.get('speech-text').input();
+ h.get('save-template').onclick();await h.get('save').onclick();await h.get('reload').onclick();await tick();
+ assert.equal(h.get('speech-text').value,'Nur noch {restzeit} bis Ostern.');assert.equal(h.stored.countdownTemplates[0].speechText,h.stored.countdowns[0].speechText);
+});

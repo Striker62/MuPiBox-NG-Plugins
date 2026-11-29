@@ -113,3 +113,12 @@ test('hands show actual remaining days and hours rather than ten proportional st
  assert.match(model.speech({...item,sleepSymbol:true},start+3*86400000),/Noch 7mal schlafen/);
  assert.match(model.speech({...hours,target:new Date(start).toISOString()},start),/Jetzt ist es so weit/);
 });
+test('custom speech fully replaces the automatic sentence and updates only its explicit rest-time marker',()=>{
+ const now=Date.parse('2026-12-01T12:00:00Z');
+ const item=model.validate([event({title:'nur noch schlafen bis Ostern',mode:'sleeps',target:'2026-12-05T12:00:00Z',speechText:'Nur noch {restzeit} bis Ostern.'})])[0];
+ assert.equal(model.speech(item,now),'Nur noch 4mal schlafen bis Ostern.');
+ assert.equal(model.speech(item,now+86400000),'Nur noch 3mal schlafen bis Ostern.');
+ assert.equal(model.speech({...item,speechText:'Bald kommt der Osterhase.'},now),'Bald kommt der Osterhase.');
+ assert.throws(()=>model.validate([event({speechText:'x'.repeat(501)})]));
+ assert.throws(()=>model.validate([event({speechText:'{restzeit} {restzeit}'})]));
+});
