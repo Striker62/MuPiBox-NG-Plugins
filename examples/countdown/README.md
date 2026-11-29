@@ -8,7 +8,14 @@
   Ausgestaltung beim nächsten Entwicklungsschritt gemeinsam festlegen.
 
 
-Version **0.1.0-beta.15** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.16** · eigenständige Community-App von Striker62.
+
+Beta 16 ersetzt beim Laden eines eigenen Ereignisbilds oder GIFs die
+Themenillustration vollständig. Sonne, Hügel und Themensymbol werden nicht
+mehr hinter dem Bild angezeigt. Die seitliche Bildfläche behält ihre volle
+Breite. Bei „Ganzes Bild anzeigen“ sind freie Ränder neutral; „Fläche ausfüllen“
+füllt den Bereich mit entsprechendem Beschnitt. Bei einem Ladefehler kehrt
+die Anzeige zum Themenmotiv zurück.
 
 Beta 15 ergänzt Weihnachtsmann, St. Martin mit Laternenumzug und freundliche
 Halloween-Kostüme. Damit sind 19 Ereignis-GIFs direkt auswählbar. Die drei
