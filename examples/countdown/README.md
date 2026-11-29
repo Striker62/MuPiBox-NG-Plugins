@@ -8,7 +8,10 @@
   als zusätzliche Darstellung ab Beta 18 umgesetzt.
 
 
-Version **0.1.0-beta.22** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.23** · eigenständige Community-App von Striker62.
+
+Beta 23 ergänzt das eigene Muppi-App-Bild als `assets/cover.jpg` und
+`assets/icon.png` für die App-Kachel.
 
 Beta 22 fasst die Verwaltung kompakter zusammen: Countdown-Auswahl,
 „Neuer Countdown“ und „Gespeicherten Stand laden“ stehen in einer Zeile.
