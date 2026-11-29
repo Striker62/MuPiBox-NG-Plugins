@@ -18,3 +18,5 @@ body>header,body.background-mode>header{position:absolute;top:8px;left:12px;z-in
 #sleep-times{font-size:clamp(36px,6vw,60px);line-height:1;flex:0 0 auto;font-weight:600}
 
 #finger-countdown{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:360px;position:relative}.finger-hand{flex:0 1 160px;min-width:0}.finger-hand svg{display:block;width:100%;height:auto;max-height:55vh;overflow:visible}.finger-hand g{fill:#f6c08c;stroke:#965b42;stroke-width:3;stroke-linejoin:round}.finger-hand .hand-cuff{fill:#6baab4;stroke:#376a79}.finger-hand .palm-line{fill:none;stroke:#d38d62;stroke-width:3}.hands-mode .content{padding:14px 20px}.hands-mode #eyebrow{display:none}#hands-goal{position:absolute;right:8px;top:0;font-size:50px;color:#f7bd3d;text-shadow:0 2px 4px #654b25}
+
+.countdown-display,.countdown-display *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.countdown-display img{-webkit-user-drag:none}

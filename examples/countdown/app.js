@@ -60,5 +60,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else resume();});
   window.addEventListener('pagehide',()=>{pause();++loadRun;releaseImage();});
   document.addEventListener('keydown',event=>{if(event.key==='ArrowRight')move(1);if(event.key==='ArrowLeft')move(-1);if(event.key==='Escape')$('exit').click();});
+  const visual=document.querySelector('.countdown-display');
+  for(const name of ['contextmenu','selectstart','dragstart'])visual.addEventListener(name,event=>event.preventDefault());
   resume();
 })();

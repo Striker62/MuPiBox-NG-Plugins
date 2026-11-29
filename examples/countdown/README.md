@@ -8,7 +8,13 @@
   als zusätzliche Darstellung ab Beta 18 umgesetzt.
 
 
-Version **0.1.0-beta.18** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.19** · eigenständige Community-App von Striker62.
+
+Beta 19 unterbindet Textauswahl, Ziehen und Browser-Kontextmenü auf der
+Countdown-Anzeige. Das ist ein erster Gegenversuch für das gemeldete kurze
+Schwarzwerden beim langen Halten auf einer Zahl; die Ursache in der
+Touch-Laufzeit ist damit noch nicht nachgewiesen. Eine TTS-Aktion beim
+langen Halten ist weiterhin nicht eingebaut. Gerätetest erforderlich.
 
 Beta 18 ergänzt **„Finger-Countdown · 10 bis 0“** unter „Countdown darstellen“.
 Start und Ziel legen wie bei der Warte-Uhr den gesamten Zeitraum fest. Dieser
