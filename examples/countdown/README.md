@@ -5,9 +5,34 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Version **1.0.1** · entwickelt von **Striker62**.
+Testversion **1.1.0-beta.1** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
+
+## Neu: Adventskalender (Testversion)
+
+Unter „Countdown darstellen“ **„Adventskalender · 24 Türchen“** wählen,
+das Kalenderjahr einstellen und für jedes Türchen ein eingebautes Ereignis-GIF
+auswählen. Die 19 vorhandenen Motive dürfen mehrfach verwendet werden.
+Ein neues Muppi-Weihnachtsmotiv liegt als Hintergrund bei; ein eigener Upload
+ersetzt es. „Bild anpassen“ bestimmt, ob das Bild vollständig oder flächenfüllend
+angezeigt wird. Anschließend alles speichern und die App auf der Box neu öffnen.
+
+- Antippen öffnet ein Türchen frühestens am jeweiligen Dezembertag in der
+  gespeicherten Zeitzone. Vor dem 1. Dezember sind alle Türchen geschlossen.
+- **Langes Drücken liest die Nummer vor**, zum Beispiel „Türchen Nummer sieben“.
+  Dabei wird es nicht geöffnet; auch geschlossene Türchen können vorgelesen werden.
+- Tastatur: Enter öffnet, Leertaste liest die Nummer. Das Kreuz schließt die Überraschung.
+- Bereits geöffnete Türchen erhalten einen Stern und lassen sich wieder öffnen.
+  Der Merkstand liegt in der app-eigenen Speicherung, getrennt nach Kalender und Jahr.
+- Hinter jedem Türchen erscheint ein GIF vor dem Hintergrund. Hörspiele und
+  Titelwiedergabe sind in dieser Testversion nicht enthalten.
+- Der Kalender bleibt bis Jahresende als Karte erhalten; anschließend gilt
+  die normale Entfernung abgelaufener Einträge. Ein Kalender zählt zu den zwölf Einträgen.
+
+Die Ergänzung befindet sich zunächst in einem eigenen Entwicklungsbranch;
+das veröffentlichte stabile Paket 1.0.1 und Splittis Einreichung bleiben unverändert.
+Die neue Touchansicht muss noch auf der Box erprobt werden.
 
 ## Funktionen
 
@@ -227,12 +252,12 @@ Laufzeit geladen.
 Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
-node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.0.1.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.0.1.mupiapp
+node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.1.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.1.mupiapp
 ```
 
-Die 32 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 36 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

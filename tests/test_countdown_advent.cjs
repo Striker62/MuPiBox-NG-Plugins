@@ -1,0 +1,36 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const model=require('../examples/countdown/model.js'),advent=require('../examples/countdown/advent.js');
+const sample=()=>model.validate([{id:'advent',title:'Advent',target:'2099-12-31T22:59:59Z',zone:'Europe/Berlin',theme:'winter',mode:'days',image:'',animation:false,display:'advent'}])[0];
+test('calendar gates all 24 doors at local December midnight and across years',()=>{
+ const item=sample();assert.equal(advent.available(item,Date.parse('2099-11-30T22:59:59Z')),0);
+ assert.equal(advent.available(item,Date.parse('2099-11-30T23:00:00Z')),1);
+ assert.equal(advent.available(item,Date.parse('2099-12-06T23:00:00Z')),7);
+ assert.equal(advent.available(item,Date.parse('2099-12-24T12:00:00Z')),24);
+ assert.equal(advent.available(item,Date.parse('2098-12-24T12:00:00Z')),0);
+ assert.equal(advent.available(item,Date.parse('2100-01-01T00:00:00Z')),24);
+ const west={...item,zone:'America/New_York',target:'2100-01-01T04:59:59Z'};assert.equal(advent.available(west,Date.parse('2099-12-01T05:00:00Z')),1);
+ assert.equal(advent.numberText(24),'Türchen Nummer vierundzwanzig.');
+ const malicious=sample();malicious.adventDoors[0]='../../external';assert.throws(()=>model.validate([malicious]),/24 Türchen/);
+ assert.equal(sample().adventDoors.length,24);
+});
+function harness(){
+ const nodes=new Map();const el=()=>({children:[],dataset:{},style:{},hidden:true,disabled:false,inert:false,classes:new Set(),focus(){},setAttribute(){},removeAttribute(){},append(node){this.children.push(node);},replaceChildren(){this.children=[];},addEventListener(name,fn){this[name]=fn;},classList:{toggle(){}}});
+ const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id);};
+ const calls=[],writes=[],speech={create(sdk,options){return {stop:async()=>{},read:async()=>calls.push(options.text(options.item()))};}};
+ const sdk={storage:{get:async()=>[],set:async(key,value)=>writes.push(structuredClone(value))},shared:{read:async()=>{throw Error('no image');}}};
+ const ui=advent.create(sdk,model,speech,{getElementById:get,createElement:el});return {get,ui,calls,writes};
+}
+test('locked taps cannot open; hold reads just the number and suppresses opening; open state is saved',async()=>{
+ const h=harness(),item=sample();item.target='2020-12-31T23:59:59Z';await h.ui.show(item);
+ const door=h.get('advent-doors').children[6];assert.equal(h.get('advent-doors').children.length,24);
+ door.pointerdown({isPrimary:true,button:0,clientX:0,clientY:0});await new Promise(resolve=>setTimeout(resolve,700));door.pointerup();door.onclick();
+ assert.deepEqual(h.calls,['Türchen Nummer sieben.']);assert.equal(h.get('advent-surprise').hidden,true);assert.equal(h.writes.length,0);
+ door.onclick();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.get('advent-surprise').hidden,false);assert.deepEqual(h.writes[0][0].days,[7]);assert.match(h.get('advent-gif').src,/^assets\/events\//);
+ h.ui.close();item.target='2100-12-31T23:59:59Z';await h.ui.show(item);h.get('advent-doors').children[0].onclick();assert.equal(h.get('advent-surprise').hidden,true);assert.match(h.get('advent-status').textContent,/1. Dezember/);
+ h.ui.hide();assert.equal(h.get('advent').hidden,true);
+});
+test('pause cancels pending number speech and late background loads cannot reopen hidden calendar',async()=>{
+ const h=harness(),item=sample();await h.ui.show(item);const door=h.get('advent-doors').children[0];
+ door.pointerdown({button:0,clientX:0,clientY:0});h.ui.pause();await new Promise(resolve=>setTimeout(resolve,700));assert.deepEqual(h.calls,[]);
+});

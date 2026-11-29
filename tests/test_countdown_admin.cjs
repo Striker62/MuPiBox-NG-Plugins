@@ -6,7 +6,7 @@ function setup(){
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{value:'',hidden:false,disabled:false,textContent:'',children:[],className:'',checked:false,files:[],focus(){},replaceChildren(){this.children=[];},append(item){this.children.push(item);},reportValidity(){return true;},addEventListener(name,fn){this[name]=fn;}});return nodes.get(id);};
  let stored={unrelated:'keep',countdowns:[]},revision='1',writes=0;
  const sdk={settings:{async get(){return {value:structuredClone(stored),revision};},async set(value,opts){assert.equal(opts.expectedRevision,revision);stored=structuredClone(value);revision=String(Number(revision)+1);writes++;}}};
- const context={window:{MuPiBoxAdminSDK:sdk,CountdownModel:model,addEventListener(){}},document:{getElementById:get,createElement:()=>({children:[],append(...items){this.children.push(...items);}}),querySelectorAll:()=>[],querySelector:get,addEventListener(){}},Intl,Date,Map,JSON,crypto:require('node:crypto').webcrypto,Uint8Array,Blob,console};
+ const context={window:{MuPiBoxAdminSDK:sdk,CountdownModel:model,addEventListener(){}},document:{getElementById:get,createElement:()=>({children:[],set id(value){nodes.set(value,this);},addEventListener(name,fn){this[name]=fn;},append(...items){this.children.push(...items);}}),querySelectorAll:()=>[],querySelector:get,addEventListener(){}},Intl,Date,Map,JSON,crypto:require('node:crypto').webcrypto,Uint8Array,Blob,console};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../examples/countdown/admin/app.js'),'utf8'),context);
  return {get,sdk,get stored(){return stored;},get writes(){return writes;},conflict(){revision='8';}};
 }
@@ -26,6 +26,16 @@ test('built-in examples create independent dated copies without changing persona
  assert.equal(h.stored.countdowns.find(x=>x.title==='Geburtstag').fingerUnit,'days');
  const now=h.stored.countdowns.find(x=>x.display==='dial').waitStart;assert.ok(Math.abs(Date.now()-Date.parse(now))<10000);
  h.get('examples').children[0].children[1].onclick();assert.equal(h.get('date').value,'');
+});
+
+test('advent year, all gifts and independent reusable calendar templates persist',async()=>{
+ const h=setup();await tick();h.get('add').onclick();h.get('display').value='advent';h.get('display').input();
+ assert.equal(h.get('advent-settings').hidden,false);h.get('advent-year').value='2099';h.get('advent-year').input();
+ h.get('advent-gift-7').value='ostern';h.get('advent-gift-7').input();await h.get('save').onclick();
+ const item=h.stored.countdowns[0];assert.equal(item.display,'advent');assert.equal(new Date(item.target).getUTCFullYear(),2099);assert.equal(item.adventDoors[6],'ostern');
+ h.get('save-template').onclick();await h.get('save').onclick();h.get('templates').children[0].children[1].onclick();
+ h.get('advent-gift-7').value='weihnachtsmann';h.get('advent-gift-7').input();h.get('advent-year').value='2098';h.get('advent-year').input();await h.get('save').onclick();
+ assert.equal(h.stored.countdownTemplates[0].adventDoors[6],'ostern');assert.equal(h.stored.countdowns.find(x=>x.id===item.id).adventDoors[6],'ostern');
 });
 
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{

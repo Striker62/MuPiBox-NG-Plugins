@@ -3,6 +3,7 @@
   const $=id=>document.getElementById(id),sdk=window.MuPiBoxSDK,model=window.CountdownModel;
   let events=[],index=0,timer=null,paused=false,loadRun=0,imageURL='',shown='',notice='',celebrated=new Set();
   const voice=window.CountdownSpeech.create(sdk,{item:()=>paused?null:events[index],text:item=>model.speech(item),error:text=>{notice=text;$('message').textContent=text;},speaking:value=>document.body.classList.toggle('speaking',value)});
+  const advent=window.CountdownAdvent?.create(sdk,model,window.CountdownSpeech);
   function stop(){if(timer!==null)clearInterval(timer);timer=null;}
   function releaseImage(){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';}
   function displayImage(image,src,run){
@@ -14,6 +15,7 @@
     if(paused)return;
     const current=model.current(events);
     if(current.length!==events.length){const previous=shown;events=current;index=Math.max(0,events.findIndex(item=>item.id===previous));void render();return;}
+    if(events[index]?.display==='advent'){advent?.tick();return;}
     const item=events[index];if(!item||paused)return;
     const time=model.remaining(item);$('numbers').replaceChildren();
     const isDial=item.display==='dial',isHands=item.display==='hands';$('wait-clock').hidden=!isDial;$('finger-countdown').hidden=!isHands;$('numbers').hidden=isDial||isHands;
@@ -29,7 +31,7 @@
     }
   }
   async function render(){
-    void voice.stop();
+    void voice.stop();advent?.hide();
     const item=events[index],run=++loadRun;shown=item?.id||'';notice='';releaseImage();
     for(const id of ['picture','background-picture']){$(id).hidden=true;$(id).removeAttribute('src');$(id).style.objectFit=item?.imageFit||'contain';}
     document.body.classList.toggle('background-mode',Boolean((item?.image||item?.eventGif)&&item.imageLayout==='background'));
@@ -40,10 +42,13 @@
     $('sleep-symbol').hidden=!item?.sleepSymbol;
     $('sleep-times').hidden=!item?.sleepSymbol;
     document.body.classList.toggle('sleep-symbol-on',Boolean(item?.sleepSymbol));
+    $('card').hidden=item?.display==='advent';
+    document.body.classList.toggle('advent-mode',item?.display==='advent');
     $('confetti').replaceChildren();
     $('prev').disabled=index===0;$('next').disabled=index>=events.length-1;$('dots').replaceChildren();
     events.forEach((event,i)=>{const button=document.createElement('button');button.className=i===index?'active':'';button.setAttribute('aria-label',event.title);button.setAttribute('aria-current',i===index?'true':'false');button.onclick=()=>{index=i;void render();};$('dots').append(button);});
     if(!item){$('wait-clock').hidden=true;$('finger-countdown').hidden=true;$('title').textContent='Worauf freust du dich?';$('numbers').replaceChildren();$('target').textContent='';$('message').textContent='Deine Eltern können in der App-Verwaltung einen Countdown einrichten.';return;}
+    if(item.display==='advent'){await advent?.show(item);return;}
     $('card').className=item.theme;$('symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('title').textContent=item.title;
     $('target').textContent=new Intl.DateTimeFormat('de-DE',{timeZone:item.zone,dateStyle:'long',timeStyle:item.mode==='clock'?'short':undefined}).format(new Date(item.target));tick();
     if(item.eventGif&&!item.image){const image=$(item.imageLayout==='background'?'background-picture':'picture');displayImage(image,'assets/events/'+item.eventGif+'.gif',run);}
@@ -55,13 +60,13 @@
   }
   function move(offset){const next=Math.max(0,Math.min(events.length-1,index+offset));if(next!==index){index=next;void render();}}
   $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-  $('exit').onclick=async()=>{try{await voice.stop();await sdk.exit();}catch{$('message').textContent='Bitte über die MuPiBox zurückgehen.';}};
+  $('exit').onclick=async()=>{try{advent?.hide();await voice.stop();await sdk.exit();}catch{$('message').textContent='Bitte über die MuPiBox zurückgehen.';}};
   function resume(){paused=false;document.body.classList.remove('paused');stop();timer=setInterval(tick,1000);void load();}
-  function pause(){paused=true;stop();void voice.stop();document.body.classList.add('paused');}
+  function pause(){advent?.pause();paused=true;stop();void voice.stop();document.body.classList.add('paused');}
   sdk.on('lifecycle.pause',pause);sdk.on('lifecycle.resume',resume);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else resume();});
   window.addEventListener('pagehide',()=>{pause();++loadRun;releaseImage();});
-  document.addEventListener('keydown',event=>{if(event.key==='ArrowRight')move(1);if(event.key==='ArrowLeft')move(-1);if(event.key==='Escape')$('exit').click();});
+  document.addEventListener('keydown',event=>{if($('advent-surprise').hidden){if(event.key==='ArrowRight')move(1);if(event.key==='ArrowLeft')move(-1);}if(event.key==='Escape'){if(!$('advent-surprise').hidden)advent?.close();else $('exit').click();}});
   const visual=document.querySelector('.countdown-display');
   voice.bind(visual);
   for(const name of ['contextmenu','selectstart','dragstart'])visual.addEventListener(name,event=>event.preventDefault());
