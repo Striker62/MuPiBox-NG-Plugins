@@ -136,6 +136,11 @@ kann einmal der Platzhalter `{restzeit}` eingefügt werden:
 Nur noch {restzeit} bis Ostern.
 ```
 
+Der Platzhalter enthält nicht nur die Zahl, sondern auch die passende
+Zeiteinheit, zum Beispiel **„4 Tage“**, **„2 Stunden“** oder **„4 mal schlafen“**.
+Die Einheit deshalb nicht zusätzlich hinter `{restzeit}` schreiben.
+Sie richtet sich nach der gewählten Countdown-Darstellung und Zeiteinstellung.
+
 Die Restzeit wird beim Vorlesen neu berechnet. Die Vorlesevorschau in der
 Verwaltung zeigt den aktuellen Satz. Beim Seitenwechsel, Verlassen oder
 Pausieren wird die eigene Sprachausgabe gestoppt.
@@ -225,3 +230,4 @@ Eine entfernte Browser-Vorschau ersetzt keinen Gerätetest.
 
 - Adventskalender mit Türchen und Inhalten aus der Verwaltung.
 - Weitere Gestaltungsmöglichkeiten für die Position der Warte-Uhr.
+- Countdown als Bildschirmschoner verwenden.
