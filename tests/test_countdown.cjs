@@ -99,3 +99,11 @@ test('every built-in event GIF has a valid bounded animated asset including all 
  assert.throws(()=>model.validate([event({eventGif:'../escape'})]));
  assert.equal(model.validate([event()])[0].eventGif,'');
 });
+test('hands count down through ten equal stages without restarting on later reads',()=>{
+ const start=Date.parse('2026-12-01T00:00:00Z'),duration=10*86400000;
+ const item=model.validate([event({display:'hands',waitStart:new Date(start).toISOString(),target:new Date(start+duration).toISOString()})])[0];
+ assert.equal(model.fingers(item,start-1000),10);
+ for(let step=0;step<=10;step++)assert.equal(model.fingers(item,start+duration*step/10),10-step);
+ assert.equal(model.fingers(item,start+duration+1000),0);
+ assert.throws(()=>model.validate([event({display:'hands',waitStart:''})]));
+});

@@ -69,10 +69,10 @@
       if(typeof showText!=='boolean')throw Error('Ungültige Textdarstellung.');
       if(typeof sleepSymbol!=='boolean')throw Error('Ungültiges Schlafensymbol.');
       if(eventGif!==''&&!eventGifs.some(gif=>gif.id===eventGif))throw Error('Ungültiges Ereignis-GIF.');
-      if(!['numbers','dial'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
+      if(!['numbers','dial','hands'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
       if(typeof waitStart!=='string'||(waitStart!==''&&!Number.isFinite(Date.parse(waitStart))))throw Error('Ungültiger Startzeitpunkt.');
-      if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
-      const units=display==='dial'&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
+      if(['dial','hands'].includes(display)&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für Uhr oder Hände muss der Start vor dem Ziel liegen.');
+      const units=['dial','hands'].includes(display)&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
       return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart};
     });
   }
@@ -103,7 +103,8 @@
   }
   function chronological(items){return [...items].sort((a,b)=>{const x=Date.parse(a.target),y=Date.parse(b.target);return (Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||0;});}
   function current(items,now=Date.now()){return chronological(items.filter(item=>!Number.isFinite(Date.parse(item.target))||now<Date.parse(item.target)+3600000));}
-  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs};
+  function fingers(item,now=Date.now()){const clock=dial(item,now);return Math.max(0,Math.min(10,10-Math.floor(clock.progress*10+1e-9)));}
+  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window!=='undefined')window.CountdownModel=api;
 })();

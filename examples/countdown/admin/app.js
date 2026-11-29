@@ -15,7 +15,8 @@
   const snapshot=()=>JSON.stringify({events,templates});
   const dirty=()=>snapshot()!==clean||uploads.size>0;
   function controls(){
-    const dial=events[selected]?.display==='dial';$('dial-settings').hidden=!dial;$('unit-settings').hidden=dial;
+    const dial=['dial','hands'].includes(events[selected]?.display);$('dial-settings').hidden=!dial;$('unit-settings').hidden=dial;
+    $('hands-note').hidden=events[selected]?.display!=='hands';$('dial-note').hidden=events[selected]?.display!=='dial';
     $('countdown-choice').disabled=busy||!events.length;
     $('save').disabled=busy||!settings||!dirty();$('add').disabled=busy||!settings||events.length>=12;$('reload').disabled=busy;
     $('dirty').textContent=dirty()?'Änderungen noch nicht gespeichert.':'Alle Änderungen gespeichert.';
@@ -32,7 +33,7 @@
       create.disabled=busy||!settings||events.length>=12;remove.disabled=busy||!settings;
       create.onclick=()=>{
         if(busy||!settings||events.length>=12)return;
-        const item={...template,id:unique(),target:'',waitStart:template.display==='dial'?new Date().toISOString():'',units:[...template.units]};
+        const item={...template,id:unique(),target:'',waitStart:['dial','hands'].includes(template.display)?new Date().toISOString():'',units:[...template.units]};
         events.push(item);const pending=uploads.get(template.id);if(pending)uploads.set(item.id,pending);
         selected=events.length-1;render();status('Neuer Countdown aus „'+template.title+'“ angelegt. Bitte ein neues Zieldatum wählen und anschließend alles speichern.');
       };
@@ -58,7 +59,7 @@
     $('preview').className=item.theme;$('preview-symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('preview-title').textContent=item.title;
     if(!Number.isFinite(Date.parse(item.target))){$('preview-time').textContent='Bitte Datum und Uhrzeit vervollständigen.';list();return;}
     const value=model.remaining(item);
-    try{const labels={days:'Tage',hours:'Stunden',minutes:'Minuten',seconds:'Sekunden'};$('preview-time').textContent=value.done?'Es ist so weit!':item.display==='dial'?'Warte-Uhr · '+Math.round(model.dial(item).progress*100)+' % vergangen':item.mode==='sleeps'?'Noch '+value.sleeps+'-mal schlafen':model.parts(item).map(part=>part.value+' '+labels[part.unit]).join(' · ');}catch(error){$('preview-time').textContent=error.message;}
+    try{const labels={days:'Tage',hours:'Stunden',minutes:'Minuten',seconds:'Sekunden'};$('preview-time').textContent=value.done?'Es ist so weit!':item.display==='hands'?'Finger-Countdown · '+model.fingers(item)+' von 10 Fingern':item.display==='dial'?'Warte-Uhr · '+Math.round(model.dial(item).progress*100)+' % vergangen':item.mode==='sleeps'?'Noch '+value.sleeps+'-mal schlafen':model.parts(item).map(part=>part.value+' '+labels[part.unit]).join(' · ');}catch(error){$('preview-time').textContent=error.message;}
     $('image-name').textContent=uploads.has(item.id)?uploads.get(item.id).name+' · wird beim Speichern hochgeladen':item.image?'Eigenes Bild hinterlegt':item.eventGif?'Eingebautes GIF: '+model.eventGifs.find(gif=>gif.id===item.eventGif)?.label:'Design ohne eigenes Bild';
     list();
   }
@@ -80,7 +81,7 @@
     item.title=$('title').value;item.theme=$('theme').value;item.mode=$('sleep-mode').checked?'sleeps':'custom';item.units=['days','hours','minutes','seconds'].filter(unit=>$('unit-'+unit).checked);if(item.mode==='sleeps'&&!item.units.length)item.units=['days'];item.imageLayout=$('image-layout').value;item.imageFit=$('image-fit').value;item.showText=$('show-text').checked;item.animation=$('animation').checked;
     item.display=$('display').value;
     item.sleepSymbol=$('sleep-symbol').checked;
-    if(item.display==='dial'){const start=new Date($('start-date').value+'T'+$('start-time').value);item.waitStart=Number.isFinite(start.getTime())?start.toISOString():'';}
+    if(['dial','hands'].includes(item.display)){const start=new Date($('start-date').value+'T'+$('start-time').value);item.waitStart=Number.isFinite(start.getTime())?start.toISOString():'';}
     const value=$('date').value+'T'+$('time').value;
     const target=new Date(value);item.target=Number.isFinite(target.getTime())?target.toISOString():'';item.zone=zone;
     preview();

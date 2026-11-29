@@ -4,11 +4,23 @@
 
 - TTS bei langem Drücken auf Uhr oder Zahl.
 - Adventskalender mit Türchen und Inhalten aus der Adminseite.
-- **„2 Hände, 10 Finger Countdown“** – Idee vom 28. November 2026;
-  Ausgestaltung beim nächsten Entwicklungsschritt gemeinsam festlegen.
+- **„2 Hände, 10 Finger Countdown“** – Idee vom 28. November 2026,
+  als zusätzliche Darstellung ab Beta 18 umgesetzt.
 
 
-Version **0.1.0-beta.17** · eigenständige Community-App von Striker62.
+Version **0.1.0-beta.18** · eigenständige Community-App von Striker62.
+
+Beta 18 ergänzt **„Finger-Countdown · 10 bis 0“** unter „Countdown darstellen“.
+Start und Ziel legen wie bei der Warte-Uhr den gesamten Zeitraum fest. Dieser
+wird in zehn gleich große Abschnitte aufgeteilt; nach jedem Abschnitt wird
+ein Finger eingeklappt. Zehn bis sechs Finger werden auf zwei Händen gezeigt,
+fünf bis null auf einer. Am Ziel erscheinen eine geschlossene Hand und ein
+Stern, optional mit Konfetti. Ereignisbild und Schlaf-GIF bleiben kombinierbar.
+
+Die Finger zeigen Fortschrittsstufen, nicht automatisch verbleibende Tage
+oder Nächte. Bei zehn Tagen fällt jeden Tag ein Finger weg, bei zehn Minuten
+jede Minute. Der gespeicherte Start verhindert einen Neustart beim erneuten
+Öffnen. Eigene SVG-Handgrafiken, keine zusätzlichen Berechtigungen.
 
 Beta 17 zeigt Zahl oder Warte-Uhr zuerst, danach das Malzeichen **×** und
 rechts das Schlaf-GIF. In der seitlichen Bilddarstellung ergibt sich damit

@@ -15,13 +15,14 @@
     if(current.length!==events.length){const previous=shown;events=current;index=Math.max(0,events.findIndex(item=>item.id===previous));void render();return;}
     const item=events[index];if(!item||paused)return;
     const time=model.remaining(item);$('numbers').replaceChildren();
-    const isDial=item.display==='dial';$('wait-clock').hidden=!isDial;$('numbers').hidden=isDial;
+    const isDial=item.display==='dial',isHands=item.display==='hands';$('wait-clock').hidden=!isDial;$('finger-countdown').hidden=!isHands;$('numbers').hidden=isDial||isHands;
+    if(isHands){const count=model.fingers(item);$('finger-countdown').setAttribute('aria-label',count+' Finger verbleiben.');$('hands-goal').hidden=count!==0;$('hand-b').hidden=count<=5;for(const [hand,amount] of [['a',Math.min(5,count)],['b',Math.max(0,count-5)]]){for(let finger=1;finger<=5;finger++){$('hand-'+hand+'-open-'+finger).style.display=finger<=amount?'':'none';$('hand-'+hand+'-closed-'+finger).style.display=finger<=amount?'none':'';}}}
     if(isDial){const clock=model.dial(item);$('clock-sector').setAttribute('d',clock.sector);$('clock-hand').setAttribute('transform','rotate('+clock.angle+' 120 120)');$('wait-clock').setAttribute('aria-label','Warte-Uhr: '+Math.round(clock.progress*100)+' Prozent vergangen.');$('wait-clock').classList.toggle('done',time.done);}
-    if(time.done){if(!isDial)unit(item.showText?'Hurra!':'★','Es ist so weit');$('message').textContent=notice||(item.showText?'Dein großer Moment ist da!':'');
+    if(time.done){if(!isDial&&!isHands)unit(item.showText?'Hurra!':'★','Es ist so weit');$('message').textContent=notice||(item.showText?'Dein großer Moment ist da!':'');
       const key=item.id+item.target;if(!celebrated.has(key)){celebrated.add(key);if(item.animation){$('confetti').replaceChildren();for(let i=0;i<24;i++){const piece=document.createElement('i');piece.style.left=(i*41%100)+'%';piece.style.animationDelay=(i%8)*.12+'s';$('confetti').append(piece);}}}
     }else{
       $('message').textContent=notice;
-      if(isDial)return;
+      if(isDial||isHands)return;
       if(item.mode==='sleeps'){unit(time.sleeps,time.sleeps===0?'Heute ist es so weit':time.sleeps===1?'noch einmal schlafen':'noch so oft schlafen');}
       else{const labels={days:'Tage',hours:'Stunden',minutes:'Minuten',seconds:'Sekunden'};model.parts(item).forEach((part,index)=>unit(index?String(part.value).padStart(2,'0'):part.value,labels[part.unit]));}
     }
@@ -33,13 +34,14 @@
     document.body.classList.toggle('has-artwork',Boolean(item?.image||item?.eventGif));
     document.body.classList.toggle('text-free',Boolean(item&&!item.showText));
     document.body.classList.toggle('dial-mode',item?.display==='dial');
+    document.body.classList.toggle('hands-mode',item?.display==='hands');
     $('sleep-symbol').hidden=!item?.sleepSymbol;
     $('sleep-times').hidden=!item?.sleepSymbol;
     document.body.classList.toggle('sleep-symbol-on',Boolean(item?.sleepSymbol));
     $('confetti').replaceChildren();
     $('prev').disabled=index===0;$('next').disabled=index>=events.length-1;$('dots').replaceChildren();
     events.forEach((event,i)=>{const button=document.createElement('button');button.className=i===index?'active':'';button.setAttribute('aria-label',event.title);button.setAttribute('aria-current',i===index?'true':'false');button.onclick=()=>{index=i;void render();};$('dots').append(button);});
-    if(!item){$('wait-clock').hidden=true;$('title').textContent='Worauf freust du dich?';$('numbers').replaceChildren();$('target').textContent='';$('message').textContent='Deine Eltern können in der App-Verwaltung einen Countdown einrichten.';return;}
+    if(!item){$('wait-clock').hidden=true;$('finger-countdown').hidden=true;$('title').textContent='Worauf freust du dich?';$('numbers').replaceChildren();$('target').textContent='';$('message').textContent='Deine Eltern können in der App-Verwaltung einen Countdown einrichten.';return;}
     $('card').className=item.theme;$('symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('title').textContent=item.title;
     $('target').textContent=new Intl.DateTimeFormat('de-DE',{timeZone:item.zone,dateStyle:'long',timeStyle:item.mode==='clock'?'short':undefined}).format(new Date(item.target));tick();
     if(item.eventGif&&!item.image){const image=$(item.imageLayout==='background'?'background-picture':'picture');displayImage(image,'assets/events/'+item.eventGif+'.gif',run);}
