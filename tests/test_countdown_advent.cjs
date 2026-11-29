@@ -34,3 +34,11 @@ test('pause cancels pending number speech and late background loads cannot reope
  const h=harness(),item=sample();await h.ui.show(item);const door=h.get('advent-doors').children[0];
  door.pointerdown({button:0,clientX:0,clientY:0});h.ui.pause();await new Promise(resolve=>setTimeout(resolve,700));assert.deepEqual(h.calls,[]);
 });
+test('test switch opens every door before December without saving normal opened state',async()=>{
+ const h=harness(),item=sample();assert.equal(item.adventTest,false);item.adventTest=true;
+ assert.equal(advent.available(item,Date.parse('2026-01-01T00:00:00Z')),24);
+ await h.ui.show(item);assert.equal(h.get('advent-test-badge').hidden,false);
+ h.get('advent-doors').children[23].onclick();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.get('advent-surprise').hidden,false);assert.equal(h.writes.length,0);
+ item.adventTest=false;await h.ui.show(item);assert.equal(h.get('advent-test-badge').hidden,true);h.get('advent-doors').children[23].onclick();assert.equal(h.get('advent-surprise').hidden,true);
+ assert.throws(()=>model.validate([{...item,adventTest:'yes'}]),/Testmodus/);
+});

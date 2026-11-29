@@ -3,6 +3,7 @@
   'use strict';
   const calendarYear=item=>Number(new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric'}).format(new Date(item.target)));
   function available(item,now=Date.now()){
+    if(item.adventTest===true)return 24;
     const parts=new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(now));
     const n=type=>Number(parts.find(p=>p.type===type).value),year=calendarYear(item);
     return n('year')<year?0:n('year')>year?24:n('month')<12?0:Math.min(24,n('day'));
@@ -23,12 +24,13 @@
       const current=item,token=run;selected=day;$('advent-status').textContent='';$('advent-surprise').hidden=false;$('advent-doors').inert=true;$('advent-close').focus();$('advent-surprise-title').textContent='★ '+day+' ★';
       const gif=$('advent-gif');gif.onerror=()=>{if(token===run)$('advent-status').textContent='Die Überraschung konnte nicht geladen werden.';};gif.src='assets/events/'+item.adventDoors[day-1]+'.gif';
       opened.add(day);paint();
+      if(current.adventTest)return;
       const year=calendarYear(current);records=records.filter(r=>r.id!==current.id);records.push({id:current.id,year,days:[...opened].sort((a,b)=>a-b)});records=records.slice(-12);
       const saved=records.map(record=>({...record,days:[...record.days]}));writes=writes.catch(()=>{}).then(()=>sdk.storage.set('advent-opened',saved));
       try{await writes;}catch{if(token===run)$('advent-status').textContent='Geöffnet; der Merkstand konnte nicht gespeichert werden.';}
     }
     async function show(value){
-      hide();item=value;paused=false;ready=false;const token=run;$('advent').hidden=false;$('advent-status').textContent='';$('advent-doors').replaceChildren();
+      hide();item=value;paused=false;ready=false;const token=run;$('advent').hidden=false;$('advent-test-badge').hidden=!item.adventTest;$('advent-status').textContent='';$('advent-doors').replaceChildren();
       const background=$('advent-background');background.style.objectFit=item.imageFit||'contain';background.src='assets/advent-background.jpg';background.onerror=()=>{if(token===run)$('advent-status').textContent='Das Hintergrundbild konnte nicht geladen werden.';};
       for(let day=1;day<=24;day++){
         const button=doc.createElement('button');button.type='button';button.disabled=true;button.dataset.day=String(day);button.textContent=String(day);

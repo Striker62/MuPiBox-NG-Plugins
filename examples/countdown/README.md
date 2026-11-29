@@ -5,7 +5,7 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.0-beta.1** · entwickelt von **Striker62**.
+Testversion **1.1.0-beta.2** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
@@ -33,6 +33,8 @@ angezeigt wird. Anschließend alles speichern und die App auf der Box neu öffne
 Die Ergänzung befindet sich zunächst in einem eigenen Entwicklungsbranch;
 das veröffentlichte stabile Paket 1.0.1 und Splittis Einreichung bleiben unverändert.
 Die neue Touchansicht muss noch auf der Box erprobt werden.
+
+Zum vorzeitigen Ausprobieren in der Verwaltung **„Testmodus: alle 24 Türchen jetzt öffnen“** einschalten, speichern und die App neu öffnen. Auf der Box erscheint ein Testmodus-Hinweis. Testöffnungen werden nicht im normalen Merkstand gespeichert. Vor der Nutzung durch Kinder den Schalter wieder ausschalten, speichern und die App neu öffnen. Beim Speichern einer Vorlage wird der Testmodus nicht übernommen.
 
 ## Funktionen
 
@@ -253,11 +255,11 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.1.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.1.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.2.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.2.mupiapp
 ```
 
-Die 36 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 38 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

@@ -37,6 +37,13 @@ test('advent year, all gifts and independent reusable calendar templates persist
  h.get('advent-gift-7').value='weihnachtsmann';h.get('advent-gift-7').input();h.get('advent-year').value='2098';h.get('advent-year').input();await h.get('save').onclick();
  assert.equal(h.stored.countdownTemplates[0].adventDoors[6],'ostern');assert.equal(h.stored.countdowns.find(x=>x.id===item.id).adventDoors[6],'ostern');
 });
+test('advent test switch persists but is disabled in reusable templates',async()=>{
+ const h=setup();await tick();h.get('add').onclick();h.get('display').value='advent';h.get('display').input();
+ h.get('advent-test').checked=true;h.get('advent-test').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventTest,true);
+ await h.get('reload').onclick();await tick();assert.equal(h.get('advent-test').checked,true);
+ h.get('save-template').onclick();await h.get('save').onclick();assert.equal(h.stored.countdownTemplates[0].adventTest,false);
+ h.get('advent-test').checked=false;h.get('advent-test').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventTest,false);
+});
 
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{
  const h=setup();await tick();assert.equal(h.get('add').disabled,false);h.get('add').onclick();
