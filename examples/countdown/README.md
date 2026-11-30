@@ -5,11 +5,22 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.1-beta.3** · entwickelt von **Striker62**.
+Testversion **1.1.1-beta.4** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
 ## Adventskalender
+
+Nach dem Öffnen wird **erst nach dem Laden des Bildes** Datum und Bildtitel
+vorgelesen: „Erster Dezember. Der Adventskalender.“ Führende Nummer, Trennzeichen
+und Dateiendung werden entfernt. Direkt verknüpfte Dateien liefern den Titel
+aus ihrem Namen; bei neuen Einzeluploads wird der ursprüngliche Bildtitel
+mitgespeichert. Bei alten Uploads mit anonymem Dateinamen ist gegebenenfalls
+nur das Datum verfügbar. Bei eingebauten GIFs wird der Motivname verwendet.
+Langes Drücken liest weiterhin nur die Türchennummer. Die Ansage startet
+nicht allein beim Laden des Kalenders und stoppt beim Schließen der Überraschung.
+TTS und Audio-Recht müssen auf der Box freigegeben sein.
+
 
 **Bilderordner direkt verknüpfen:** Auf der Adventskalender-Seite „Ordner auf
 der Box auswählen“, den Ordner unter `bilder/` öffnen und „Bilder mit Türchen
@@ -300,11 +311,11 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.3.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.3.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.4.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.4.mupiapp
 ```
 
-Die 52 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 55 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

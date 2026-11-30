@@ -72,3 +72,15 @@ test('custom calendar background does not briefly display the packaged backgroun
  const h=harness(),item=sample();item.image='bilder/Mein Hintergrund.webp';let resolve;h.sdk.shared.read=()=>new Promise(r=>{resolve=r;});const shown=h.ui.show(item);await new Promise(r=>setImmediate(r));
  assert.equal(h.get('advent-background').src,undefined);assert.equal(h.get('advent-background').hidden,true);resolve(new Blob(['webp'],{type:'image/webp'}));await shown;assert.match(h.get('advent-background').src,/^blob:/);h.get('advent-background').onload();assert.equal(h.get('advent-background').hidden,false);h.ui.hide();
 });
+test('spoken door date precedes filename title without number or extension',()=>{
+ const item=sample();item.adventImages[0]='bilder/Adventskalender/01 - Der Adventskalender.jpg';assert.equal(advent.doorText(item,1,model),'Erster Dezember. Der Adventskalender.');
+ item.adventImages[23]='bilder/Adventskalender/24_Der Weihnachtsabend.PNG';assert.equal(advent.doorText(item,24,model),'Vierundzwanzigster Dezember. Der Weihnachtsabend.');
+ item.adventImages[0]='bilder/bild-0123456789abcdef01234567.jpg';item.adventImageTitles[0]='Basteln mit Papa';assert.equal(advent.doorText(item,1,model),'Erster Dezember. Basteln mit Papa.');
+ item.adventImageTitles[0]='';assert.equal(advent.doorText(item,1,model),'Erster Dezember.');
+});
+test('date and title are spoken once after image load, never during loading or after closing',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventImages[0]='bilder/01 - Der Adventskalender.jpg';h.sdk.shared.read=async()=>new Blob(['jpeg'],{type:'image/jpeg'});
+ await h.ui.show(item);assert.deepEqual(h.calls,[]);h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.deepEqual(h.calls,[]);
+ const loaded=h.get('advent-gif').onload;loaded();loaded();await new Promise(r=>setImmediate(r));assert.deepEqual(h.calls,['Erster Dezember. Der Adventskalender.']);
+ h.ui.close();h.get('advent-doors').children[1].onclick();const late=h.get('advent-gif').onload;h.ui.close();late();await new Promise(r=>setImmediate(r));assert.equal(h.calls.length,1);
+});

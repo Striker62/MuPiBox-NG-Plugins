@@ -16,11 +16,18 @@
   }
   const words=['eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig','einundzwanzig','zweiundzwanzig','dreiundzwanzig','vierundzwanzig'];
   const numberText=day=>'Türchen Nummer '+words[day-1]+'.';
+  const dates=['Erster','Zweiter','Dritter','Vierter','Fünfter','Sechster','Siebter','Achter','Neunter','Zehnter','Elfter','Zwölfter','Dreizehnter','Vierzehnter','Fünfzehnter','Sechzehnter','Siebzehnter','Achtzehnter','Neunzehnter','Zwanzigster','Einundzwanzigster','Zweiundzwanzigster','Dreiundzwanzigster','Vierundzwanzigster'];
+  function doorText(item,day,model){
+    const path=item.adventImages?.[day-1];
+    const title=path?(model.imageTitle(path)||item.adventImageTitles?.[day-1]||''):(model.eventGifs.find(gif=>gif.id===item.adventDoors[day-1])?.label.split(' · ')[0]||'');
+    return dates[day-1]+' Dezember.'+(title?' '+title.replace(/[.!?]+$/,'')+'.':'');
+  }
   function create(sdk,model,speech,doc=document){
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
+    const storyVoice=speech.create(sdk,{item:()=>item&&!paused?{calendar:item,day:selected}:null,text:value=>doorText(value.calendar,value.day,model),error:text=>$('advent-status').textContent=text});
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
-    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-loading').hidden=true;$('advent-gif').onload=null;$('advent-gif').onerror=null;$('advent-gif').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
+    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-loading').hidden=true;$('advent-gif').onload=null;$('advent-gif').onerror=null;$('advent-gif').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();void storyVoice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
     function pause(){paused=true;$('advent-snow').hidden=true;cancel();close();}
     function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';$('advent').hidden=true;$('advent-background').removeAttribute('src');}
     function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet':', öffnen')+'. Lange drücken zum Vorlesen.');}}
@@ -29,10 +36,10 @@
       if(day>available(item)){$('advent-status').textContent='Dieses Türchen öffnet sich am '+day+'. Dezember.';return;}
       const current=item,token=run,opening=++openRun;selected=day;$('advent-status').textContent='';$('advent-surprise').hidden=false;$('advent-doors').inert=true;$('advent-close').focus();$('advent-surprise-title').textContent='★ '+day+' ★';
       const gif=$('advent-gif'),loading=$('advent-loading');gif.onload=null;gif.onerror=null;gif.hidden=true;gif.removeAttribute('src');loading.textContent='Bild wird geladen …';loading.hidden=false;
-      const active=()=>token===run&&opening===openRun;
+      let spoken=false;const active=()=>token===run&&opening===openRun;
       function display(source,fallback=false){
         if(!active())return;
-        gif.onload=()=>{if(active()){gif.hidden=false;loading.hidden=true;}};
+        gif.onload=()=>{if(active()){gif.hidden=false;loading.hidden=true;if(!spoken){spoken=true;void (async()=>{await voice.stop();if(active())await storyVoice.read();})();}}};
         gif.onerror=()=>{if(!active())return;if(!fallback){$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';display('assets/events/'+current.adventDoors[day-1]+'.gif',true);}else{loading.textContent='Das Bild konnte nicht geladen werden.';}};
         gif.src=source;
       }
@@ -72,5 +79,5 @@
     $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();$('advent-close').focus();}});
     return {show,hide,pause,tick:paint,close,cancelPress:()=>{held=true;cancel();void voice.stop();}};
   }
-  const api={available,numberText,order,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;
+  const api={available,numberText,doorText,order,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;
 })();

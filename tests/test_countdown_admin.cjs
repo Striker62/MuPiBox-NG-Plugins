@@ -82,6 +82,12 @@ test('box folder selection links all 24 numbered images without any file writes'
  await h.get('advent-folder-open').onclick();assert.equal(h.get('advent-folder-apply').disabled,false);assert.match(h.get('advent-folder-report').textContent,/24 von 24/);
  h.get('advent-folder-apply').onclick();assert.equal(h.writes,0);await h.get('save').onclick();assert.equal(h.writes,1);assert.equal(h.stored.countdowns[0].adventImages[6],'bilder/Adventskalender/07 - Türchen.jpg');assert.equal(h.stored.countdowns[0].adventImages.filter(Boolean).length,24);assert.deepEqual(calls,['bilder','bilder/Adventskalender']);
 });
+test('original uploaded door title survives generated filenames and templates',async()=>{
+ const h=setup();await tick();h.sdk.files={write:async()=>{}};h.get('page-advent').onclick();h.get('add').onclick();
+ const file=new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')],{type:'image/gif'});file.name='07 - Die Kindergarten-Bäckerei.gif';
+ h.get('advent-file-7').files=[file];h.get('advent-file-7').onchange();h.get('save-template').onclick();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventImageTitles[6],'Die Kindergarten-Bäckerei');assert.equal(h.stored.countdownTemplates[0].adventImageTitles[6],'Die Kindergarten-Bäckerei');
+ h.get('advent-remove-7').onclick();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventImageTitles[6],'');assert.equal(h.stored.countdownTemplates[0].adventImageTitles[6],'Die Kindergarten-Bäckerei');
+});
 test('partial folders keep other assignments and duplicate prefixes cannot change settings',async()=>{
  const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();let duplicate=false;
  h.sdk.files={list:async()=>({entries:duplicate?[{name:'01 - A.jpg'},{name:'01 - B.jpg'}]:[{name:'01 - A.jpg'}],truncated:false})};
