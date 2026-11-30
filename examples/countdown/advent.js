@@ -43,7 +43,7 @@
     async function show(value){
       hide();item=value;paused=false;ready=false;const token=run;$('advent').hidden=false;$('advent-test-badge').hidden=!item.adventTest;$('advent-status').textContent='';$('advent-doors').replaceChildren();
       const snow=$('advent-snow');snow.replaceChildren();snow.hidden=item.adventSnow===false;
-      if(!snow.hidden)for(let i=0;i<18;i++){const flake=doc.createElement('i');flake.style.left=(i*37%100)+'%';flake.style.width=flake.style.height=(3+i%4)+'px';flake.style.opacity=String(.35+(i%5)*.1);flake.style.animationDuration=(15+i%9)+'s';flake.style.animationDelay=-(i*3%23)+'s';snow.append(flake);}
+      if(!snow.hidden)for(let i=0;i<64;i++){const flake=doc.createElement('i');flake.style.left=(i*37%100)+'%';flake.style.width=flake.style.height=(3+i%6)+'px';flake.style.opacity=String(.4+(i%5)*.1);flake.style.animationDuration=(13+i%11)+'s';flake.style.animationDelay=-(i*3%23)+'s';snow.append(flake);}
       const background=$('advent-background');background.style.objectFit=item.imageFit||'contain';background.src='assets/advent-background.jpg';background.onerror=()=>{if(token===run)$('advent-status').textContent='Das Hintergrundbild konnte nicht geladen werden.';};
       for(const day of order(item)){
         const button=doc.createElement('button');button.type='button';button.disabled=true;button.dataset.day=String(day);button.textContent=String(day);

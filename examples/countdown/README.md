@@ -5,13 +5,13 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.1-beta.1** · entwickelt von **Striker62**.
+Testversion **1.1.1-beta.2** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
 ## Adventskalender
 
-Optionaler **sanfter Schneefall**: 18 kleine Flocken bewegen sich langsam vor
+Optionaler **sanfter Schneefall**: 64 unterschiedlich große Flocken bewegen sich langsam vor
 dem Hintergrund, hinter den bedienbaren Türchen. Der Schalter befindet sich
 auf der Adventskalender-Seite. Standardmäßig ist Schnee aktiv. Beim Verlassen
 oder Pausieren wird er ausgeblendet; „reduzierte Bewegung“ blendet ihn ebenfalls
@@ -286,8 +286,8 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.1.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.1.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.2.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.2.mupiapp
 ```
 
 Die 47 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
