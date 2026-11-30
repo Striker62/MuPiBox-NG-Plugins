@@ -5,11 +5,11 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.0-beta.6** · entwickelt von **Striker62**.
+Version **1.1.0** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
-## Neu: Adventskalender (Testversion)
+## Adventskalender
 
 Unter **„Hintergrundbild“** kann direkt auf der Adventskalender-Seite ein eigenes Bild/GIF hochgeladen oder zum Muppi-Motiv zurückgewechselt werden. Mit **„Türchen mischen“** werden die 24 Nummern durcheinander angeordnet. Die Anordnung bleibt pro Kalender und Jahr stabil, auch nach einem Neustart. Ausschalten stellt die Reihenfolge 1 bis 24 wieder her. Inhalte und Öffnungsdatum gehören weiterhin zur Türchennummer.
 
@@ -42,13 +42,14 @@ angezeigt wird. Anschließend alles speichern und die App auf der Box neu öffne
 - Bereits geöffnete Türchen erhalten einen Stern und lassen sich wieder öffnen.
   Der Merkstand liegt in der app-eigenen Speicherung, getrennt nach Kalender und Jahr.
 - Hinter jedem Türchen erscheint ein GIF vor dem Hintergrund. Hörspiele und
-  Titelwiedergabe sind in dieser Testversion nicht enthalten.
+  Titelwiedergabe sind nicht enthalten.
 - Der Kalender bleibt bis Jahresende als Karte erhalten; anschließend gilt
   die normale Entfernung abgelaufener Einträge. Ein Kalender zählt zu den zwölf Einträgen.
 
-Die Ergänzung befindet sich zunächst in einem eigenen Entwicklungsbranch;
-das veröffentlichte stabile Paket 1.0.1 und Splittis Einreichung bleiben unverändert.
-Die neue Touchansicht muss noch auf der Box erprobt werden.
+Die Einreichung für Splittis Repository enthält diese Erweiterungen als Version
+1.1.0. Das bisher veröffentlichte Paket 1.0.1 wird nicht überschrieben.
+Die Adventsansicht wurde vom Entwickler auf der Box erprobt; die neue
+Wischbedienung ist automatisiert geprüft, ein gesonderter Gerätetest steht noch aus.
 
 Zum vorzeitigen Ausprobieren in der Verwaltung **„Testmodus: alle 24 Türchen jetzt öffnen“** einschalten, speichern und die App neu öffnen. Auf der Box erscheint ein Testmodus-Hinweis. Testöffnungen werden nicht im normalen Merkstand gespeichert. Vor der Nutzung durch Kinder den Schalter wieder ausschalten, speichern und die App neu öffnen. Beim Speichern einer Vorlage wird der Testmodus nicht übernommen.
 
@@ -278,8 +279,8 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.6.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.6.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0.mupiapp
 ```
 
 Die 45 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
