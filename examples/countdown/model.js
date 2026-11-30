@@ -73,12 +73,20 @@
       if(eventGif!==''&&!eventGifs.some(gif=>gif.id===eventGif))throw Error('Ungültiges Ereignis-GIF.');
       if(typeof speechText!=='string'||speechText.length>500||speechText.includes('\0'))throw Error('Der eigene Vorlesetext darf höchstens 500 Zeichen enthalten.');
       if(speechText.split('{restzeit}').length>2)throw Error('Bitte die Restzeit nur einmal im Vorlesetext einsetzen.');
-      if(!['numbers','dial','hands'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
+      if(!['numbers','dial','hands','advent'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
+      const adventDoors=item.adventDoors===undefined?Array.from({length:24},(_,i)=>eventGifs[i%eventGifs.length].id):item.adventDoors;
+      const adventTest=item.adventTest===undefined?false:item.adventTest;
+      const adventShuffle=item.adventShuffle===undefined?false:item.adventShuffle;
+      if(typeof adventShuffle!=='boolean')throw Error('Ungültige Türchen-Anordnung.');
+      const adventImages=item.adventImages===undefined?Array(24).fill(''):item.adventImages;
+      if(!Array.isArray(adventImages)||adventImages.length!==24||adventImages.some(path=>!picture(path)))throw Error('Ungültiges eigenes Türchenbild.');
+      if(typeof adventTest!=='boolean')throw Error('Ungültiger Adventskalender-Testmodus.');
+      if(!Array.isArray(adventDoors)||adventDoors.length!==24||adventDoors.some(id=>!eventGifs.some(gif=>gif.id===id)))throw Error('Bitte für alle 24 Türchen ein gültiges Ereignis-GIF wählen.');
       if(typeof waitStart!=='string'||(waitStart!==''&&!Number.isFinite(Date.parse(waitStart))))throw Error('Ungültiger Startzeitpunkt.');
       if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
       if(![...allUnits,'sleeps'].includes(fingerUnit))throw Error('Ungültige Finger-Zeiteinheit.');
       const units=['dial','hands'].includes(display)&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
-      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim()};
+      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim(),adventDoors:[...adventDoors],adventImages:[...adventImages],adventTest,adventShuffle};
     });
   }
   function day(date,zone){
