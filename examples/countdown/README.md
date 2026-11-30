@@ -5,11 +5,25 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.1-beta.2** · entwickelt von **Striker62**.
+Testversion **1.1.1-beta.3** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
 ## Adventskalender
+
+**Bilderordner direkt verknüpfen:** Auf der Adventskalender-Seite „Ordner auf
+der Box auswählen“, den Ordner unter `bilder/` öffnen und „Bilder mit Türchen
+verknüpfen“ wählen. Dateien wie `01 - Der Adventskalender.jpg` bis `24 - Der
+Weihnachtsabend.jpg` werden anhand der ersten zwei Ziffern zugeordnet.
+Unterordner, Leerzeichen und Umlaute werden unterstützt. Es werden nur
+Dateipfade gespeichert, keine Bildkopien erzeugt. Anschließend „Alles speichern“.
+Fehlende Nummern lassen vorhandene Zuordnungen unverändert; doppelte Nummern
+und unvollständige Ordnerlisten werden vor dem Zuordnen gemeldet.
+Die Dateien müssen an ihrem Platz bleiben. Direkt verknüpfte Bilder dürfen
+höchstens 2 MiB groß sein; animierte GIFs unterliegen den bisherigen Grenzen.
+Die Admin-Capability **files.list / Dateien auflisten** muss freigegeben sein.
+Einzelne Uploads bleiben verfügbar und erzeugen weiterhin neue Kopien unter `bilder/`.
+
 
 Optionaler **sanfter Schneefall**: 64 unterschiedlich große Flocken bewegen sich langsam vor
 dem Hintergrund, hinter den bedienbaren Türchen. Der Schalter befindet sich
@@ -262,7 +276,7 @@ für reduzierte Bewegung wird berücksichtigt.
 - `shared-assets`: Lesen eigener Bilder aus dem freigegebenen App-Ordner.
 - `audio`: Bewusst ausgelöstes Vorlesen über die TTS-Konfiguration der Box.
 
-Die Adminseite verwendet `settings.read`, `settings.write` und `files.write`
+Die Adminseite verwendet `settings.read`, `settings.write`, `files.list` und `files.write`
 im Ordner `bilder`. Mikrofon-, Kamera- und Netzwerkrechte werden nicht
 angefordert. Die App nutzt ausschließlich die öffentliche SDK, keine direkten
 REST-, Dateisystem- oder Geräteaufrufe. Die Countdown-Anzeige und die
@@ -286,11 +300,11 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.2.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.2.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.3.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.3.mupiapp
 ```
 
-Die 47 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 52 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

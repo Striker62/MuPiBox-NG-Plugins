@@ -20,7 +20,7 @@
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
-    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
+    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-loading').hidden=true;$('advent-gif').onload=null;$('advent-gif').onerror=null;$('advent-gif').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
     function pause(){paused=true;$('advent-snow').hidden=true;cancel();close();}
     function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';$('advent').hidden=true;$('advent-background').removeAttribute('src');}
     function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet':', öffnen')+'. Lange drücken zum Vorlesen.');}}
@@ -28,12 +28,19 @@
       if(!item||paused||!ready)return;
       if(day>available(item)){$('advent-status').textContent='Dieses Türchen öffnet sich am '+day+'. Dezember.';return;}
       const current=item,token=run,opening=++openRun;selected=day;$('advent-status').textContent='';$('advent-surprise').hidden=false;$('advent-doors').inert=true;$('advent-close').focus();$('advent-surprise-title').textContent='★ '+day+' ★';
-      const gif=$('advent-gif');gif.onerror=()=>{if(token===run)$('advent-status').textContent='Die Überraschung konnte nicht geladen werden.';};gif.src='assets/events/'+item.adventDoors[day-1]+'.gif';
+      const gif=$('advent-gif'),loading=$('advent-loading');gif.onload=null;gif.onerror=null;gif.hidden=true;gif.removeAttribute('src');loading.textContent='Bild wird geladen …';loading.hidden=false;
+      const active=()=>token===run&&opening===openRun;
+      function display(source,fallback=false){
+        if(!active())return;
+        gif.onload=()=>{if(active()){gif.hidden=false;loading.hidden=true;}};
+        gif.onerror=()=>{if(!active())return;if(!fallback){$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';display('assets/events/'+current.adventDoors[day-1]+'.gif',true);}else{loading.textContent='Das Bild konnte nicht geladen werden.';}};
+        gif.src=source;
+      }
       const path=current.adventImages?.[day-1];
       if(path){
-        try{const blob=await sdk.shared.read(path);if(token!==run||opening!==openRun)return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(path.endsWith('.gif'))model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run||opening!==openRun)return;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL=URL.createObjectURL(new Blob([blob],{type:path.endsWith('.gif')?'image/gif':'image/jpeg'}));gif.src=surpriseURL;}
-        catch{if(token!==run||opening!==openRun)return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';}
-      }
+        try{const blob=await sdk.shared.read(path);if(!active())return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(model.imageMime(path)==='image/gif')model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(!active())return;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL=URL.createObjectURL(new Blob([blob],{type:model.imageMime(path)}));display(surpriseURL);}
+        catch{if(!active())return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';display('assets/events/'+current.adventDoors[day-1]+'.gif',true);}
+      }else display('assets/events/'+current.adventDoors[day-1]+'.gif',true);
       opened.add(day);paint();
       if(current.adventTest)return;
       const year=calendarYear(current);records=records.filter(r=>r.id!==current.id);records.push({id:current.id,year,days:[...opened].sort((a,b)=>a-b)});records=records.slice(-12);
@@ -44,7 +51,9 @@
       hide();item=value;paused=false;ready=false;const token=run;$('advent').hidden=false;$('advent-test-badge').hidden=!item.adventTest;$('advent-status').textContent='';$('advent-doors').replaceChildren();
       const snow=$('advent-snow');snow.replaceChildren();snow.hidden=item.adventSnow===false;
       if(!snow.hidden)for(let i=0;i<64;i++){const flake=doc.createElement('i');flake.style.left=(i*37%100)+'%';flake.style.width=flake.style.height=(3+i%6)+'px';flake.style.opacity=String(.4+(i%5)*.1);flake.style.animationDuration=(13+i%11)+'s';flake.style.animationDelay=-(i*3%23)+'s';snow.append(flake);}
-      const background=$('advent-background');background.style.objectFit=item.imageFit||'contain';background.src='assets/advent-background.jpg';background.onerror=()=>{if(token===run)$('advent-status').textContent='Das Hintergrundbild konnte nicht geladen werden.';};
+      let backgroundFallback=!value.image;
+      const background=$('advent-background');background.hidden=true;background.style.objectFit=item.imageFit||'contain';background.onload=()=>{if(token===run)background.hidden=false;};background.onerror=()=>{if(token===run){if(!backgroundFallback){backgroundFallback=true;$('advent-status').textContent='Eigenes Bild nicht verfügbar; das Muppi-Motiv wird verwendet.';background.src='assets/advent-background.jpg';}else $('advent-status').textContent='Das Hintergrundbild konnte nicht geladen werden.';}};
+      if(!value.image)background.src='assets/advent-background.jpg';
       for(const day of order(item)){
         const button=doc.createElement('button');button.type='button';button.disabled=true;button.dataset.day=String(day);button.textContent=String(day);
         button.addEventListener('pointerdown',e=>{cancel();held=false;if(e.isPrimary===false||e.button>0)return;press={x:e.clientX,y:e.clientY};hold=setTimeout(()=>{hold=null;press=null;held=true;selected=day;void voice.read();},650);});
@@ -57,7 +66,7 @@
       opened=new Set();paint();
       try{await writes.catch(()=>{});const data=await sdk.storage.get('advent-opened');if(token!==run)return;records=Array.isArray(data)?data.filter(r=>r&&typeof r.id==='string'&&r.id.length<=64&&Number.isInteger(r.year)&&Array.isArray(r.days)&&r.days.length<=24).slice(-12):[];const record=records.find(r=>r.id===item.id&&r.year===calendarYear(item));opened=new Set((record?.days||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=24));paint();}catch{if(token===run)$('advent-status').textContent='Geöffnete Türchen können gerade nicht geladen werden.';}
       if(token!==run)return;ready=true;for(const button of $('advent-doors').children)button.disabled=false;
-      if(value.image){try{const blob=await sdk.shared.read(value.image);if(token!==run)return;if(!(blob instanceof Blob)||blob.size>2*1024*1024)throw Error('Bild');if(value.image.endsWith('.gif'))model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run)return;url=URL.createObjectURL(new Blob([blob],{type:value.image.endsWith('.gif')?'image/gif':'image/jpeg'}));background.src=url;}catch{if(token===run)$('advent-status').textContent='Eigenes Bild nicht verfügbar; das Muppi-Motiv wird verwendet.';}}
+      if(value.image){try{const blob=await sdk.shared.read(value.image);if(token!==run)return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(model.imageMime(value.image)==='image/gif')model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run)return;url=URL.createObjectURL(new Blob([blob],{type:model.imageMime(value.image)}));background.src=url;}catch{if(token===run){backgroundFallback=true;$('advent-status').textContent='Eigenes Bild nicht verfügbar; das Muppi-Motiv wird verwendet.';background.src='assets/advent-background.jpg';}}}
     }
     $('advent-close').onclick=close;
     $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();$('advent-close').focus();}});

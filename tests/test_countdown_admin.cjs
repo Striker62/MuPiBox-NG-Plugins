@@ -75,6 +75,19 @@ test('snow preference survives saving, reloading and template creation',async()=
  h.get('advent-snow-enabled').checked=false;h.get('advent-snow-enabled').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventSnow,false);
  await h.get('reload').onclick();await tick();assert.equal(h.get('advent-snow-enabled').checked,false);h.get('save-template').onclick();await h.get('save').onclick();assert.equal(h.stored.countdownTemplates[0].adventSnow,false);
 });
+test('box folder selection links all 24 numbered images without any file writes',async()=>{
+ const h=setup();await tick();const calls=[];
+ h.sdk.files={list:async path=>{calls.push(path);return {entries:path==='bilder'?[{name:'Adventskalender',isDir:true}]:Array.from({length:24},(_,i)=>({name:String(i+1).padStart(2,'0')+' - Türchen.jpg',size:500000,isDir:false})),truncated:false};},write:async()=>assert.fail('Direct linking must not copy files')};
+ h.get('page-advent').onclick();h.get('add').onclick();await h.get('advent-folder-browse').onclick();assert.equal(h.get('advent-folder-apply').disabled,true);
+ await h.get('advent-folder-open').onclick();assert.equal(h.get('advent-folder-apply').disabled,false);assert.match(h.get('advent-folder-report').textContent,/24 von 24/);
+ h.get('advent-folder-apply').onclick();assert.equal(h.writes,0);await h.get('save').onclick();assert.equal(h.writes,1);assert.equal(h.stored.countdowns[0].adventImages[6],'bilder/Adventskalender/07 - Türchen.jpg');assert.equal(h.stored.countdowns[0].adventImages.filter(Boolean).length,24);assert.deepEqual(calls,['bilder','bilder/Adventskalender']);
+});
+test('partial folders keep other assignments and duplicate prefixes cannot change settings',async()=>{
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();let duplicate=false;
+ h.sdk.files={list:async()=>({entries:duplicate?[{name:'01 - A.jpg'},{name:'01 - B.jpg'}]:[{name:'01 - A.jpg'}],truncated:false})};
+ await h.get('advent-folder-browse').onclick();h.get('advent-folder-apply').onclick();await h.get('save').onclick();const path=h.stored.countdowns[0].adventImages[0];assert.equal(path,'bilder/01 - A.jpg');assert.equal(h.stored.countdowns[0].adventImages[1],'');
+ duplicate=true;await h.get('advent-folder-browse').onclick();assert.equal(h.get('advent-folder-apply').disabled,true);assert.match(h.get('advent-folder-report').textContent,/Mehrere Bilder/);h.get('advent-folder-apply').onclick();assert.equal(h.stored.countdowns[0].adventImages[0],path);assert.equal(h.writes,1);
+});
 
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{
  const h=setup();await tick();assert.equal(h.get('add').disabled,false);h.get('add').onclick();

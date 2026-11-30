@@ -2,7 +2,7 @@
   'use strict';
   const $=id=>document.getElementById(id),sdk=window.MuPiBoxAdminSDK,model=window.CountdownModel;
   let settings=null,revision='',events=[],templates=[],selected=-1,busy=false,clean='{"events":[],"templates":[]}';
-  const uploads=new Map();let page='countdowns';const selection={countdowns:'',advent:''};
+  const uploads=new Map();let folderState=null,page='countdowns';const selection={countdowns:'',advent:''};
   const matches=item=>(item.display==='advent')===(page==='advent');
   function doorKey(id,day){return id+'-door-'+day;}
   function copyUploads(source,destination){for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(source,day));if(pending)uploads.set(doorKey(destination,day),pending);}}
@@ -42,6 +42,10 @@
     $('save').disabled=busy||!settings||!dirty();$('add').disabled=busy||!settings||events.length>=12;$('reload').disabled=busy;
     $('dirty').textContent=dirty()?'Änderungen noch nicht gespeichert.':'Alle Änderungen gespeichert.';
     for(const input of document.querySelectorAll('#editor input,#editor select,#editor textarea,#editor button'))input.disabled=busy;
+    $('advent-folder-browse').disabled=busy||!settings||!calendar;
+    $('advent-folder-open').disabled=busy||!folderState||!$('advent-folder-choice').children.length;
+    $('advent-folder-up').disabled=busy||!folderState||folderState.path==='bilder';
+    $('advent-folder-apply').disabled=busy||!folderState?.mapping?.count||folderState.owner!==events[selected]?.id;
     $('advent-year').disabled=busy||!calendar;$('advent-year').required=calendar;
     for(const unit of ['days','hours','minutes','seconds'])$('unit-'+unit).disabled=busy||dial||hands||events[selected]?.mode==='sleeps';
     for(const id of ['start-date','start-time']){$(id).disabled=busy||!dial;$(id).required=dial;}
@@ -89,7 +93,7 @@
   }
   function preview(){
     const item=events[selected];if(!item)return;
-    for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(item.id,day));$('advent-image-'+day).textContent=pending?pending.name+' · wird beim Speichern hochgeladen':item.adventImages?.[day-1]?'Eigenes Bild hinterlegt':'Eingebautes GIF';$('advent-remove-'+day).disabled=busy||(!pending&&!item.adventImages?.[day-1]);}
+    for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(item.id,day));$('advent-image-'+day).textContent=pending?pending.name+' · wird beim Speichern hochgeladen':item.adventImages?.[day-1]?'Verknüpft: '+item.adventImages[day-1]:'Eingebautes GIF';$('advent-remove-'+day).disabled=busy||(!pending&&!item.adventImages?.[day-1]);}
     $('preview').className=item.theme;$('preview-symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('preview-title').textContent=item.title;
     if(!Number.isFinite(Date.parse(item.target))){$('preview-time').textContent='Bitte Datum und Uhrzeit vervollständigen.';list();return;}
     const value=model.remaining(item);
@@ -100,6 +104,7 @@
     list();
   }
   function render(){
+    folderState=null;$('advent-folder-panel').hidden=true;
     const item=events[selected];$('editor').hidden=!item;$('empty').hidden=Boolean(item);list();if(!item)return;
     $('heading').textContent=page==='advent'?'Adventskalender bearbeiten':'Countdown bearbeiten';$('title').value=item.title;$('template-name').value='';
     const date=new Date(item.target),pad=n=>String(n).padStart(2,'0');
@@ -197,6 +202,29 @@
   };
   $('event-gif').onchange=()=>{const item=events[selected];if(!item||busy)return;item.eventGif=$('event-gif').value;if(item.eventGif){item.image='';uploads.delete(item.id);$('image').value='';}preview();};
   $('image').onchange=()=>{const item=events[selected],file=$('image').files[0];if(item&&file&&!busy){item.eventGif='';$('event-gif').value='';uploads.set(item.id,{file,name:file.name});preview();}};
+  async function browseFolder(path){
+    const item=events[selected];if(busy||!settings||item?.display!=='advent'||!model.folder(path))return;
+    busy=true;controls();$('advent-folder-panel').hidden=false;$('advent-folder-report').textContent='Ordner wird gelesen …';
+    folderState={path,owner:item.id,mapping:null};$('advent-folder-path').textContent='CommunityApps/community.countdown/'+path;
+    try{
+      if(!sdk.files?.list)throw Error('Bitte das Admin-Recht „Dateien auflisten“ freigeben.');
+      const result=await sdk.files.list(path);if(!Array.isArray(result?.entries))throw Error('Ungültige Ordnerliste.');
+      $('advent-folder-choice').replaceChildren();
+      for(const entry of result.entries){if(!entry?.isDir||typeof entry.name!=='string'||entry.name.includes('/')||entry.name.includes('\\'))continue;const next=path+'/'+entry.name;if(!model.folder(next))continue;const option=document.createElement('option');option.value=next;option.textContent=entry.name;$('advent-folder-choice').append(option);}
+      if($('advent-folder-choice').children.length)$('advent-folder-choice').value=$('advent-folder-choice').children[0].value;
+      const mapping=model.numberedImages(path,result.entries,result.truncated===true);folderState.mapping=mapping;
+      $('advent-folder-report').textContent=mapping.count+' von 24 Türchenbildern erkannt.'+(mapping.missing.length?' Fehlende Nummern: '+mapping.missing.join(', ')+'. Vorhandene Zuordnungen bleiben dort erhalten.':' Alle Nummern 01 bis 24 sind vorhanden.')+' Noch nichts geändert.';
+    }catch(error){$('advent-folder-report').textContent='Ordner konnte nicht zugeordnet werden: '+error.message;}
+    finally{busy=false;controls();}
+  }
+  $('advent-folder-browse').onclick=()=>browseFolder('bilder');
+  $('advent-folder-up').onclick=()=>{if(folderState)void browseFolder(folderState.path.split('/').slice(0,-1).join('/')||'bilder');};
+  $('advent-folder-open').onclick=()=>browseFolder($('advent-folder-choice').value);
+  $('advent-folder-apply').onclick=()=>{
+    const item=events[selected],found=folderState;if(busy||!item||!found?.mapping?.count||found.owner!==item.id)return;
+    found.mapping.images.forEach((path,i)=>{if(path){item.adventImages[i]=path;uploads.delete(doorKey(item.id,i+1));$('advent-file-'+(i+1)).value='';}});
+    $('advent-folder-panel').hidden=true;folderState=null;preview();status(found.mapping.count+' Bilder aus „'+found.path+'“ verknüpft, ohne zusätzliche Kopien.'+(found.mapping.missing.length?' Fehlende Türchen wurden nicht verändert.':'')+' Mit „Alles speichern“ übernehmen.');
+  };
   $('advent-background-upload').onchange=()=>{const item=events[selected],file=$('advent-background-upload').files[0];if(!item||busy||!file)return;item.eventGif='';uploads.set(item.id,{file,name:file.name});preview();};
   $('advent-background-reset').onclick=()=>{const item=events[selected];if(!item||busy)return;item.image='';uploads.delete(item.id);$('advent-background-upload').value='';preview();};
   $('remove-image').onclick=()=>{const item=events[selected];if(!item||busy)return;item.image='';item.eventGif='';$('event-gif').value='';uploads.delete(item.id);$('image').value='';preview();};

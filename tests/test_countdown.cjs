@@ -11,11 +11,22 @@ test('admin dependencies stay within its asset directory and model copies match'
   assert.ok(!match[1].includes('..'));assert.ok(fs.existsSync(path.join(root,'admin',match[1])));
  }
 });
-test('only scoped JPEG paths, valid dates and bounded event lists are accepted',()=>{
+test('only scoped image paths, valid dates and bounded event lists are accepted',()=>{
  assert.equal(model.validate([event()])[0].title,'Mein Geburtstag');
- for(const image of ['../x.jpg','bilder/../x.jpg','https://example.com/x.jpg','bilder/a.png','bilder/a.jpg?q=x'])assert.throws(()=>model.validate([event({image})]));
+ for(const image of ['../x.jpg','bilder/../x.jpg','https://example.com/x.jpg','bilder/a.jpg?q=x'])assert.throws(()=>model.validate([event({image})]));
  for(const extra of [{target:'invalid'},{target:'2101-01-01T00:00:00Z'},{zone:'not-a-zone'},{title:''},{mode:'seconds'},{theme:'script'},{animation:'yes'}])assert.throws(()=>model.validate([event(extra)]));
  assert.throws(()=>model.validate([event(),event()]));assert.throws(()=>model.validate(Array.from({length:13},(_,i)=>event({id:String(i)}))));
+});
+test('numbered SMB images support nested folders and Unicode while rejecting ambiguous or unsafe paths',()=>{
+ const directory='bilder/Adventskalender',entries=Array.from({length:24},(_,i)=>({name:String(i+1).padStart(2,'0')+' - Schöne Geschichte.jpg',isDir:false,size:500000}));
+ const result=model.numberedImages(directory,entries);assert.equal(result.count,24);assert.deepEqual(result.missing,[]);assert.equal(result.images[6],'bilder/Adventskalender/07 - Schöne Geschichte.jpg');
+ assert.equal(model.validate([event({image:'bilder/Unterordner/Überraschung.PNG'})])[0].image,'bilder/Unterordner/Überraschung.PNG');assert.equal(model.imageMime('bilder/Adventskalender/01.webp'),'image/webp');
+ for(const path of ['bilder/../x.jpg','bilder/.hidden/x.jpg','bilder/a\\x.jpg','andere/01.jpg','bilder/x.jpg?x','bilder//x.jpg'])assert.equal(model.picture(path),false,path);
+ assert.throws(()=>model.numberedImages(directory,[...entries,{name:'01 - Zweites.jpg',size:100}]),/Mehrere/);
+ assert.throws(()=>model.numberedImages(directory,entries,true),/vollständigen/);
+ assert.throws(()=>model.numberedImages('../bilder',entries),/Bilderordner/);
+ assert.throws(()=>model.numberedImages(directory,[{name:'01 - Riesig.jpg',size:3*1024*1024}]),/2 MiB/);
+ const partial=model.numberedImages(directory,[entries[0],{name:'010 - ignored.jpg'},{name:'../02.jpg'},{name:'02 - Dir.jpg',isDir:true},{name:'03 - unsupported.heic'}]);assert.equal(partial.count,1);assert.equal(partial.missing.length,23);
 });
 test('rounds remaining minutes and days upward without negative times',()=>{
  const item=event({target:'2026-12-24T12:00:00Z'}),target=Date.parse(item.target);

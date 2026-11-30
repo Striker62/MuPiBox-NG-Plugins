@@ -15,7 +15,7 @@ test('calendar gates all 24 doors at local December midnight and across years',(
  assert.equal(sample().adventDoors.length,24);
 });
 function harness(){
- const nodes=new Map();const el=()=>({children:[],dataset:{},style:{},hidden:true,disabled:false,inert:false,classes:new Set(),focus(){},setAttribute(){},removeAttribute(){},append(node){this.children.push(node);},replaceChildren(){this.children=[];},addEventListener(name,fn){this[name]=fn;},classList:{toggle(){}}});
+ const nodes=new Map();const el=()=>({children:[],dataset:{},style:{},hidden:true,disabled:false,inert:false,classes:new Set(),focus(){},setAttribute(){},removeAttribute(name){delete this[name];},append(node){this.children.push(node);},replaceChildren(){this.children=[];},addEventListener(name,fn){this[name]=fn;},classList:{toggle(){}}});
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id);};
  const calls=[],writes=[],speech={create(sdk,options){return {stop:async()=>{},read:async()=>calls.push(options.text(options.item()))};}};
  const sdk={storage:{get:async()=>[],set:async(key,value)=>writes.push(structuredClone(value))},shared:{read:async()=>{throw Error('no image');}}};
@@ -59,4 +59,16 @@ test('snow is bounded, optional and hidden on pause or navigation',async()=>{
  const h=harness(),item=sample();assert.equal(item.adventSnow,true);await h.ui.show(item);assert.equal(h.get('advent-snow').children.length,64);assert.equal(h.get('advent-snow').hidden,false);
  h.ui.pause();assert.equal(h.get('advent-snow').hidden,true);item.adventSnow=false;await h.ui.show(item);assert.equal(h.get('advent-snow').hidden,true);assert.equal(h.get('advent-snow').children.length,0);
  assert.throws(()=>model.validate([{...item,adventSnow:'yes'}]),/Schneefall/);
+});
+test('custom door waits for its image and only uses the built-in GIF after a real failure',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventImages[0]='bilder/Adventskalender/01 - Mein Bild.PNG';let resolve;
+ h.sdk.shared.read=()=>new Promise(r=>{resolve=r;});await h.ui.show(item);h.get('advent-doors').children[0].onclick();
+ assert.equal(h.get('advent-gif').src,undefined);assert.equal(h.get('advent-gif').hidden,true);assert.equal(h.get('advent-loading').hidden,false);
+ resolve(new Blob(['png'],{type:'image/png'}));await new Promise(r=>setImmediate(r));assert.match(h.get('advent-gif').src,/^blob:/);assert.equal(h.get('advent-gif').hidden,true);
+ h.get('advent-gif').onload();assert.equal(h.get('advent-gif').hidden,false);assert.equal(h.get('advent-loading').hidden,true);h.ui.close();
+ h.sdk.shared.read=async()=>{throw Error('missing');};h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.match(h.get('advent-gif').src,/^assets\/events\//);assert.match(h.get('advent-status').textContent,/nicht verfügbar/);h.ui.hide();
+});
+test('custom calendar background does not briefly display the packaged background',async()=>{
+ const h=harness(),item=sample();item.image='bilder/Mein Hintergrund.webp';let resolve;h.sdk.shared.read=()=>new Promise(r=>{resolve=r;});const shown=h.ui.show(item);await new Promise(r=>setImmediate(r));
+ assert.equal(h.get('advent-background').src,undefined);assert.equal(h.get('advent-background').hidden,true);resolve(new Blob(['webp'],{type:'image/webp'}));await shown;assert.match(h.get('advent-background').src,/^blob:/);h.get('advent-background').onload();assert.equal(h.get('advent-background').hidden,false);h.ui.hide();
 });

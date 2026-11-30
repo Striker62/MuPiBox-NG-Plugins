@@ -20,7 +20,22 @@
     }
     return {days:['days'],sleeps:['days'],clock:['days','hours','minutes'],hms:['hours','minutes','seconds'],'hours-minutes':['hours','minutes'],minutes:['minutes'],custom:['days']}[item.mode]||['days'];
   }
-  const picture=value=>value==='' || (typeof value==='string' && /^bilder\/[a-zA-Z0-9_-]+\.(jpg|gif)$/.test(value));
+  const folder=value=>typeof value==='string'&&value.length<=240&&(value==='bilder'||value.startsWith('bilder/'))&&!/[\\:\x00-\x1f\x7f<>"|?*]/.test(value)&&value.split('/').length<=8&&value.split('/').every(part=>part&&!part.startsWith('.')&&part===part.trim());
+  const picture=value=>value===''||(typeof value==='string'&&value.length<=240&&value.startsWith('bilder/')&&!/[\\:\x00-\x1f\x7f<>"|?*]/.test(value)&&value.split('/').length<=9&&value.split('/').every(part=>part&&!part.startsWith('.')&&part===part.trim())&&/\.(jpe?g|png|webp|gif)$/i.test(value));
+  const imageMime=path=>/\.png$/i.test(path)?'image/png':/\.webp$/i.test(path)?'image/webp':/\.gif$/i.test(path)?'image/gif':'image/jpeg';
+  function numberedImages(directory,entries,truncated=false){
+    if(!folder(directory)||!Array.isArray(entries)||entries.length>512||truncated)throw Error('Bitte einen vollständigen Bilderordner mit höchstens 512 Einträgen wählen.');
+    const images=Array(24).fill(''),duplicates=[];
+    for(const entry of entries){
+      if(!entry||entry.isDir||typeof entry.name!=='string'||entry.name.includes('/')||entry.name.includes('\\'))continue;
+      const match=/^(0[1-9]|1[0-9]|2[0-4])(?=[ ._-])/.exec(entry.name),path=directory+'/'+entry.name;
+      if(!match||!picture(path))continue;
+      const day=Number(match[1]);if(typeof entry.size==='number'&&(entry.size<1||entry.size>2*1024*1024))throw Error('Bild für Türchen '+day+' ist leer oder größer als 2 MiB.');
+      if(images[day-1])duplicates.push(day);else images[day-1]=path;
+    }
+    if(duplicates.length)throw Error('Mehrere Bilder für Türchen '+[...new Set(duplicates)].join(', ')+'. Bitte pro Nummer nur eine Bilddatei ablegen.');
+    return {images,missing:images.map((path,i)=>path?0:i+1).filter(Boolean),count:images.filter(Boolean).length};
+  }
   function validateGif(bytes){
     const fail=()=>{throw Error('Bitte ein gültiges GIF bis 2 MiB, 800 × 800 Pixel und 40 Einzelbilder auswählen.');};
     if(!(bytes instanceof Uint8Array)||bytes.length<14||bytes.length>2*1024*1024)fail();
@@ -144,7 +159,7 @@
     if(phrase==='nullmal schlafen')return 'Heute ist es so weit: '+item.title+'.';
     return 'Noch '+phrase+' bis '+item.title+'.';
   }
-  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
+  const api={validate,remaining,picture,folder,imageMime,numberedImages,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window!=='undefined')window.CountdownModel=api;
 })();
