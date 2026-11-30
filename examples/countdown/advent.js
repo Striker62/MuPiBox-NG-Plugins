@@ -21,7 +21,7 @@
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
     function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
-    function pause(){paused=true;cancel();close();}
+    function pause(){paused=true;$('advent-snow').hidden=true;cancel();close();}
     function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';$('advent').hidden=true;$('advent-background').removeAttribute('src');}
     function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet':', öffnen')+'. Lange drücken zum Vorlesen.');}}
     async function open(day){
@@ -42,6 +42,8 @@
     }
     async function show(value){
       hide();item=value;paused=false;ready=false;const token=run;$('advent').hidden=false;$('advent-test-badge').hidden=!item.adventTest;$('advent-status').textContent='';$('advent-doors').replaceChildren();
+      const snow=$('advent-snow');snow.replaceChildren();snow.hidden=item.adventSnow===false;
+      if(!snow.hidden)for(let i=0;i<18;i++){const flake=doc.createElement('i');flake.style.left=(i*37%100)+'%';flake.style.width=flake.style.height=(3+i%4)+'px';flake.style.opacity=String(.35+(i%5)*.1);flake.style.animationDuration=(15+i%9)+'s';flake.style.animationDelay=-(i*3%23)+'s';snow.append(flake);}
       const background=$('advent-background');background.style.objectFit=item.imageFit||'contain';background.src='assets/advent-background.jpg';background.onerror=()=>{if(token===run)$('advent-status').textContent='Das Hintergrundbild konnte nicht geladen werden.';};
       for(const day of order(item)){
         const button=doc.createElement('button');button.type='button';button.disabled=true;button.dataset.day=String(day);button.textContent=String(day);

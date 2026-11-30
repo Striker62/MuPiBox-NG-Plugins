@@ -55,3 +55,8 @@ test('shuffle is a stable permutation and keeps gifts associated with their numb
  const h=harness();item.adventTest=true;item.adventDoors[6]='ostern';await h.ui.show(item);const door=h.get('advent-doors').children.find(b=>b.dataset.day==='7');door.onclick();assert.equal(h.get('advent-gif').src,'assets/events/ostern.gif');h.ui.close();
  assert.throws(()=>model.validate([{...item,adventShuffle:'yes'}]),/Anordnung/);
 });
+test('snow is bounded, optional and hidden on pause or navigation',async()=>{
+ const h=harness(),item=sample();assert.equal(item.adventSnow,true);await h.ui.show(item);assert.equal(h.get('advent-snow').children.length,18);assert.equal(h.get('advent-snow').hidden,false);
+ h.ui.pause();assert.equal(h.get('advent-snow').hidden,true);item.adventSnow=false;await h.ui.show(item);assert.equal(h.get('advent-snow').hidden,true);assert.equal(h.get('advent-snow').children.length,0);
+ assert.throws(()=>model.validate([{...item,adventSnow:'yes'}]),/Schneefall/);
+});

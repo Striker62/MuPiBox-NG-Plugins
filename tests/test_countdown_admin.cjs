@@ -70,6 +70,11 @@ test('calendar background upload and shuffle survive reload; resetting preserves
  h.get('advent-background-reset').onclick();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].image,'');assert.equal(h.stored.countdowns[0].adventDoors[6],'ostern');
  h.get('advent-shuffle').checked=false;h.get('advent-shuffle').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventShuffle,false);
 });
+test('snow preference survives saving, reloading and template creation',async()=>{
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();assert.equal(h.get('advent-snow-enabled').checked,true);
+ h.get('advent-snow-enabled').checked=false;h.get('advent-snow-enabled').input();await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventSnow,false);
+ await h.get('reload').onclick();await tick();assert.equal(h.get('advent-snow-enabled').checked,false);h.get('save-template').onclick();await h.get('save').onclick();assert.equal(h.stored.countdownTemplates[0].adventSnow,false);
+});
 
 test('admin creates and saves countdowns while retaining unrelated settings',async()=>{
  const h=setup();await tick();assert.equal(h.get('add').disabled,false);h.get('add').onclick();
