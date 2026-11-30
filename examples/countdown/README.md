@@ -5,7 +5,7 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.0-beta.5** · entwickelt von **Striker62**.
+Testversion **1.1.0-beta.6** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
@@ -237,6 +237,13 @@ beim gewählten Datum berücksichtigt.
 
 ## Bedienung und Berechtigungen
 
+Zwischen Countdowns und Kalendern **nach links zum nächsten** und **nach rechts
+zum vorherigen** wischen. Punkte und Navigationstasten am unteren Rand entfallen.
+Am ersten und letzten Eintrag endet die Navigation. Antippen und langes Drücken
+bleiben erhalten; innerhalb einer geöffneten Überraschung wird nicht gewechselt.
+Die Pfeiltasten auf der Tastatur funktionieren weiterhin.
+
+
 Die Kinderansicht ist für Touch ab **800 × 480 Pixeln** ausgelegt und lässt
 sich auch mit Maus und Tastatur bedienen (Pfeiltasten, Escape). Der
 transparente Zurück-Pfeil verlässt die App. Timer und Animationen pausieren
@@ -270,12 +277,12 @@ Laufzeit geladen.
 Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
-node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.5.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.5.mupiapp
+node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0-beta.6.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0-beta.6.mupiapp
 ```
 
-Die 43 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 45 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.

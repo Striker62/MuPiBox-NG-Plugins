@@ -59,7 +59,7 @@
     }
     $('advent-close').onclick=close;
     $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();$('advent-close').focus();}});
-    return {show,hide,pause,tick:paint,close};
+    return {show,hide,pause,tick:paint,close,cancelPress:()=>{held=true;cancel();void voice.stop();}};
   }
   const api={available,numberText,order,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;
 })();

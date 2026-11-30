@@ -45,8 +45,6 @@
     $('card').hidden=item?.display==='advent';
     document.body.classList.toggle('advent-mode',item?.display==='advent');
     $('confetti').replaceChildren();
-    $('prev').disabled=index===0;$('next').disabled=index>=events.length-1;$('dots').replaceChildren();
-    events.forEach((event,i)=>{const button=document.createElement('button');button.className=i===index?'active':'';button.setAttribute('aria-label',event.title);button.setAttribute('aria-current',i===index?'true':'false');button.onclick=()=>{index=i;void render();};$('dots').append(button);});
     if(!item){$('wait-clock').hidden=true;$('finger-countdown').hidden=true;$('title').textContent='Worauf freust du dich?';$('numbers').replaceChildren();$('target').textContent='';$('message').textContent='Deine Eltern können in der App-Verwaltung einen Countdown einrichten.';return;}
     if(item.display==='advent'){await advent?.show(item);return;}
     $('card').className=item.theme;$('symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('title').textContent=item.title;
@@ -59,10 +57,10 @@
     catch(error){notice='Countdowns konnten nicht geladen werden: '+error.message;$('message').textContent=notice;}
   }
   function move(offset){const next=Math.max(0,Math.min(events.length-1,index+offset));if(next!==index){index=next;void render();}}
-  $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+  const cancelSwipe=window.CountdownSwipe?.bind(document,{enabled:()=>!paused&&$('advent-surprise').hidden,onSwipe:move,onDrag:()=>{void voice.stop();advent?.cancelPress();}});
   $('exit').onclick=async()=>{try{advent?.hide();await voice.stop();await sdk.exit();}catch{$('message').textContent='Bitte über die MuPiBox zurückgehen.';}};
   function resume(){paused=false;document.body.classList.remove('paused');stop();timer=setInterval(tick,1000);void load();}
-  function pause(){advent?.pause();paused=true;stop();void voice.stop();document.body.classList.add('paused');}
+  function pause(){cancelSwipe?.();advent?.pause();paused=true;stop();void voice.stop();document.body.classList.add('paused');}
   sdk.on('lifecycle.pause',pause);sdk.on('lifecycle.resume',resume);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else resume();});
   window.addEventListener('pagehide',()=>{pause();++loadRun;releaseImage();});
