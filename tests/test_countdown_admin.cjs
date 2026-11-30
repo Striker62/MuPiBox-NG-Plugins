@@ -2,14 +2,23 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const model=require('../examples/countdown/model.js');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function setup(){
+function setup(initial={unrelated:'keep',countdowns:[]}){
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{value:'',hidden:false,disabled:false,textContent:'',children:[],className:'',checked:false,files:[],focus(){},setAttribute(){},replaceChildren(){this.children=[];},append(item){this.children.push(item);},reportValidity(){return true;},addEventListener(name,fn){this[name]=fn;}});return nodes.get(id);};
- let stored={unrelated:'keep',countdowns:[]},revision='1',writes=0;
+ let stored=structuredClone(initial),revision='1',writes=0;
  const sdk={settings:{async get(){return {value:structuredClone(stored),revision};},async set(value,opts){assert.equal(opts.expectedRevision,revision);stored=structuredClone(value);revision=String(Number(revision)+1);writes++;}}};
  const context={window:{MuPiBoxAdminSDK:sdk,CountdownModel:model,addEventListener(){}},document:{getElementById:get,createElement:()=>({children:[],setAttribute(){},set id(value){nodes.set(value,this);},addEventListener(name,fn){this[name]=fn;},append(...items){this.children.push(...items);}}),querySelectorAll:()=>[],querySelector:get,addEventListener(){}},Intl,Date,Map,JSON,crypto:require('node:crypto').webcrypto,Uint8Array,Blob,console};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../examples/countdown/admin/app.js'),'utf8'),context);
  return {get,sdk,get stored(){return stored;},get writes(){return writes;},conflict(){revision='8';}};
 }
+test('upgrading legacy settings without speech titles preserves all linked door images',async()=>{
+ const paths=Array.from({length:24},(_,i)=>'bilder/Adventskalender/'+String(i+1).padStart(2,'0')+' - Schöne Geschichte.jpg');
+ const legacy={id:'legacy-calendar',title:'Adventskalender',target:'2099-12-31T22:59:59Z',zone:'Europe/Berlin',theme:'winter',mode:'days',display:'advent',image:'',animation:true,adventImages:paths};
+ const h=setup({unrelated:'keep',countdowns:[legacy],countdownTemplates:[{...legacy,id:'legacy-template'}]});await tick();assert.equal(h.writes,0);
+ h.get('page-advent').onclick();assert.equal(h.get('title').value,'Adventskalender');assert.equal(h.get('advent-image-1').textContent,'Verknüpft: '+paths[0]);
+ h.get('advent-test').checked=true;h.get('advent-test').input();await h.get('save').onclick();assert.deepEqual(h.stored.countdowns[0].adventImages,paths);assert.deepEqual(h.stored.countdownTemplates[0].adventImages,paths);
+ await h.get('reload').onclick();await tick();assert.equal(h.get('advent-image-24').textContent,'Verknüpft: '+paths[23]);assert.deepEqual(h.stored.countdowns[0].adventImages,paths);
+});
+
 test('built-in examples create independent dated copies without changing personal templates',async()=>{
  const h=setup();await tick();assert.equal(h.writes,0);assert.equal(h.get('examples').children.length,3);
  const expected=[['Weihnachten','numbers','sleeps'],['Geburtstag','hands','days'],['Gleich geht’s los','dial','custom']];
