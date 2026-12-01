@@ -166,8 +166,17 @@
     else if(progress<1){const radians=angle*Math.PI/180,x=120+100*Math.sin(radians),y=120-100*Math.cos(radians);sector=`M120 120 L${x} ${y} A100 100 0 ${progress<.5?1:0} 1 120 20 Z`;}
     return {progress,angle,sector};
   }
-  function chronological(items){return [...items].sort((a,b)=>{const x=Date.parse(a.target),y=Date.parse(b.target);return (Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||0;});}
-  function current(items,now=Date.now()){return chronological(items.filter(item=>!Number.isFinite(Date.parse(item.target))||now<Date.parse(item.target)+3600000));}
+  function adventPriority(item,now){
+    if(item.display!=='advent'||!Number.isFinite(Date.parse(item.target)))return 0;
+    const format=new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric',month:'numeric'});
+    const parts=format.formatToParts(new Date(now)),target=format.formatToParts(new Date(item.target));
+    return parts.find(p=>p.type==='month').value==='12'&&parts.find(p=>p.type==='year').value===target.find(p=>p.type==='year').value?1:0;
+  }
+  function chronological(items,now=Date.now()){
+    const priority=new Map(items.map(item=>[item,adventPriority(item,now)]));
+    return [...items].sort((a,b)=>{const x=Date.parse(a.target),y=Date.parse(b.target);return priority.get(b)-priority.get(a)||(Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||0;});
+  }
+  function current(items,now=Date.now()){return chronological(items.filter(item=>!Number.isFinite(Date.parse(item.target))||now<Date.parse(item.target)+3600000),now);}
   function fingerValue(item,now=Date.now()){
     const unit=item.fingerUnit||(item.mode==='sleeps'?'sleeps':unitsFor(item)[0]);
     if(unit==='sleeps')return remaining(item,now).sleeps;

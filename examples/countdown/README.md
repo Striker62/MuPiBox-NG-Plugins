@@ -5,7 +5,7 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.1-beta.6** · entwickelt von **Striker62**.
+Testversion **1.1.1-beta.7** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
@@ -311,8 +311,8 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.6.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.6.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.7.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.7.mupiapp
 ```
 
 Die 55 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
@@ -347,3 +347,5 @@ Quelle, Motivliste und genaue Prompts: `assets/advent-waldwinter/PROVENANCE.json
 Die Herkunftsangaben beschreiben die Erstellung, keine rechtliche Garantie.
 
 ![Übersicht der 24 Waldweihnacht-Motive](screenshots/waldweihnacht-uebersicht.jpg)
+
+Ab dem 1. Dezember steht der Adventskalender des aktuellen Kalenderjahres vor den normalen Countdowns. Maßgeblich ist seine eingestellte Zeitzone. Andere Countdowns bleiben nach Zieltermin sortiert. Der Wechsel wird auch bei laufender App erkannt.
