@@ -84,3 +84,22 @@ test('date and title are spoken once after image load, never during loading or a
  const loaded=h.get('advent-gif').onload;loaded();loaded();await new Promise(r=>setImmediate(r));assert.deepEqual(h.calls,['Erster Dezember. Der Adventskalender.']);
  h.ui.close();h.get('advent-doors').children[1].onclick();const late=h.get('advent-gif').onload;h.ui.close();late();await new Promise(r=>setImmediate(r));assert.equal(h.calls.length,1);
 });
+
+test('only opened doors reveal their assigned picture and persisted openings reload previews',async()=>{
+ const h=harness(),item=sample();item.target='2020-12-31T23:59:59Z';item.adventImages[0]='bilder/01 - Mein Bild.jpg';
+ // Calendar year is determined in the configured time zone.
+ h.sdk.storage.get=async()=>[{id:item.id,year:Number(new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric'}).format(new Date(item.target))),days:[1]}];
+ let reads=0;h.sdk.shared.read=async()=>{reads++;return new Blob(['jpeg'],{type:'image/jpeg'});};
+ await h.ui.show(item);await new Promise(r=>setImmediate(r));const doors=h.get('advent-doors').children;
+ assert.equal(doors[0].children.length,1);assert.equal(doors[1].children.length,0);assert.match(doors[0].children[0].src,/^blob:/);
+ const preview=doors[0].children[0];assert.equal(preview.hidden,true);preview.onload();assert.equal(preview.hidden,false);
+ h.ui.tick();assert.equal(reads,1);assert.equal(doors[0].children.length,1);
+ preview.onerror();assert.match(preview.src,/^assets\/events\//);preview.onerror();assert.equal(preview.hidden,true);h.ui.hide();
+});
+
+test('late thumbnail reads are discarded after leaving the calendar',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventImages[0]='bilder/01 - Bild.jpg';
+ let resolve;h.sdk.storage.get=async()=>[{id:item.id,year:2099,days:[1]}];h.sdk.shared.read=()=>new Promise(r=>{resolve=r;});
+ await h.ui.show(item);const image=h.get('advent-doors').children[0].children[0];assert.equal(image.src,undefined);
+ h.ui.hide();resolve(new Blob(['jpeg'],{type:'image/jpeg'}));await new Promise(r=>setImmediate(r));assert.equal(image.src,undefined);assert.equal(image.hidden,true);
+});

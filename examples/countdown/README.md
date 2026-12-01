@@ -5,7 +5,7 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.1-beta.4** · entwickelt von **Striker62**.
+Testversion **1.1.1-beta.5** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
@@ -71,7 +71,7 @@ angezeigt wird. Anschließend alles speichern und die App auf der Box neu öffne
 - **Langes Drücken liest die Nummer vor**, zum Beispiel „Türchen Nummer sieben“.
   Dabei wird es nicht geöffnet; auch geschlossene Türchen können vorgelesen werden.
 - Tastatur: Enter öffnet, Leertaste liest die Nummer. Das Kreuz schließt die Überraschung.
-- Bereits geöffnete Türchen erhalten einen Stern und lassen sich wieder öffnen.
+- Bereits geöffnete Türchen zeigen ihr zugeordnetes Bild als Vorschau und lassen sich wieder öffnen. Bei einem Ladefehler bleibt die Nummer sichtbar.
   Der Merkstand liegt in der app-eigenen Speicherung, getrennt nach Kalender und Jahr.
 - Hinter jedem Türchen erscheint ein GIF vor dem Hintergrund. Hörspiele und
   Titelwiedergabe sind nicht enthalten.
@@ -311,8 +311,8 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.4.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.4.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.5.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.5.mupiapp
 ```
 
 Die 55 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,

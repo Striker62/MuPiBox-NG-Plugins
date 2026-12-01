@@ -24,13 +24,26 @@
   }
   function create(sdk,model,speech,doc=document){
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
+    const previews=new Map();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
     const storyVoice=speech.create(sdk,{item:()=>item&&!paused?{calendar:item,day:selected}:null,text:value=>doorText(value.calendar,value.day,model),error:text=>$('advent-status').textContent=text});
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
     function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-loading').hidden=true;$('advent-gif').onload=null;$('advent-gif').onerror=null;$('advent-gif').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();void storyVoice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
     function pause(){paused=true;$('advent-snow').hidden=true;cancel();close();}
-    function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';$('advent').hidden=true;$('advent-background').removeAttribute('src');}
-    function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet':', öffnen')+'. Lange drücken zum Vorlesen.');}}
+    function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';for(const preview of previews.values())if(preview.url)URL.revokeObjectURL(preview.url);previews.clear();$('advent').hidden=true;$('advent-background').removeAttribute('src');}
+    function previewDoor(button,day){
+      if(previews.has(day))return;
+      const current=item,token=run,image=doc.createElement('img'),preview={url:'',image};previews.set(day,preview);
+      image.alt='';image.draggable=false;image.hidden=true;button.append(image);
+      const active=()=>token===run&&item===current&&previews.get(day)===preview;
+      let fallback=false;
+      image.onload=()=>{if(active()){image.hidden=false;button.classList.toggle('has-preview',true);}};
+      image.onerror=()=>{if(!active())return;if(!fallback){fallback=true;image.src='assets/events/'+current.adventDoors[day-1]+'.gif';}else{image.hidden=true;button.classList.toggle('has-preview',false);}};
+      const path=current.adventImages?.[day-1];
+      if(!path){fallback=true;image.src='assets/events/'+current.adventDoors[day-1]+'.gif';return;}
+      void (async()=>{try{const blob=await sdk.shared.read(path);if(!active())return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(model.imageMime(path)==='image/gif')model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(!active())return;preview.url=URL.createObjectURL(new Blob([blob],{type:model.imageMime(path)}));image.src=preview.url;}catch{if(active()){fallback=true;image.src='assets/events/'+current.adventDoors[day-1]+'.gif';}}})();
+    }
+    function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet, Bild ansehen':', öffnen')+'. Lange drücken zum Vorlesen.');if(opened.has(day)&&day<=count)previewDoor(button,day);}}
     async function open(day){
       if(!item||paused||!ready)return;
       if(day>available(item)){$('advent-status').textContent='Dieses Türchen öffnet sich am '+day+'. Dezember.';return;}

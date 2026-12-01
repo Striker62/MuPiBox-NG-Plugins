@@ -30,3 +30,9 @@ body>header,body.background-mode>header{position:absolute;top:8px;left:12px;z-in
 body{touch-action:pan-y}#card,#advent{touch-action:pan-y}#card img,#advent img{-webkit-user-drag:none;user-select:none}
 
 #advent-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#advent-snow i{position:absolute;top:-12px;border-radius:50%;background:white;animation:advent-snowfall 20s linear infinite;pointer-events:none}#advent-doors{z-index:2}#advent-status{z-index:3}@keyframes advent-snowfall{from{transform:translate3d(-12px,-20px,0)}to{transform:translate3d(26px,110vh,0)}}@media(prefers-reduced-motion:reduce){#advent-snow{display:none}}
+
+/* Opened doors show their assigned image, keeping numbers as a load-error fallback. */
+#advent-doors button{position:relative;overflow:hidden}
+#advent-doors button>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#advent-doors button.has-preview{font-size:0;background:#fff9ed;text-shadow:none}
+#advent-doors button.has-preview:after{display:none}
