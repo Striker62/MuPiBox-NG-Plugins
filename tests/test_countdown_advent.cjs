@@ -103,3 +103,10 @@ test('late thumbnail reads are discarded after leaving the calendar',async()=>{
  await h.ui.show(item);const image=h.get('advent-doors').children[0].children[0];assert.equal(image.src,undefined);
  h.ui.hide();resolve(new Blob(['jpeg'],{type:'image/jpeg'}));await new Promise(r=>setImmediate(r));assert.equal(image.src,undefined);assert.equal(image.hidden,true);
 });
+
+test('Waldweihnacht opens packaged images without shared-folder access',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventDoors=model.adventPictures.map(p=>p.id);let reads=0;
+ h.sdk.shared.read=async()=>{reads++;throw Error('not expected');};await h.ui.show(item);
+ h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.equal(h.get('advent-gif').src,model.adventPictures[0].asset);
+ assert.equal(reads,0);h.ui.hide();
+});

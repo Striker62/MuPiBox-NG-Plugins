@@ -1,4 +1,4 @@
-/* Advent calendar uses packaged GIFs, scoped shared images and approved TTS only. */
+/* Advent calendar uses packaged images/GIFs, scoped shared images and approved TTS only. */
 (() => {
   'use strict';
   const calendarYear=item=>Number(new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric'}).format(new Date(item.target)));
@@ -19,7 +19,7 @@
   const dates=['Erster','Zweiter','Dritter','Vierter','Fünfter','Sechster','Siebter','Achter','Neunter','Zehnter','Elfter','Zwölfter','Dreizehnter','Vierzehnter','Fünfzehnter','Sechzehnter','Siebzehnter','Achtzehnter','Neunzehnter','Zwanzigster','Einundzwanzigster','Zweiundzwanzigster','Dreiundzwanzigster','Vierundzwanzigster'];
   function doorText(item,day,model){
     const path=item.adventImages?.[day-1];
-    const title=path?(model.imageTitle(path)||item.adventImageTitles?.[day-1]||''):(model.eventGifs.find(gif=>gif.id===item.adventDoors[day-1])?.label.split(' · ')[0]||'');
+    const title=path?(model.imageTitle(path)||item.adventImageTitles?.[day-1]||''):(model.adventPictures.find(p=>p.id===item.adventDoors[day-1])?.label.split(' · ')[1]||model.eventGifs.find(gif=>gif.id===item.adventDoors[day-1])?.label.split(' · ')[0]||'');
     return dates[day-1]+' Dezember.'+(title?' '+title.replace(/[.!?]+$/,'')+'.':'');
   }
   function create(sdk,model,speech,doc=document){
@@ -38,10 +38,10 @@
       const active=()=>token===run&&item===current&&previews.get(day)===preview;
       let fallback=false;
       image.onload=()=>{if(active()){image.hidden=false;button.classList.toggle('has-preview',true);}};
-      image.onerror=()=>{if(!active())return;if(!fallback){fallback=true;image.src='assets/events/'+current.adventDoors[day-1]+'.gif';}else{image.hidden=true;button.classList.toggle('has-preview',false);}};
+      image.onerror=()=>{if(!active())return;if(!fallback){fallback=true;image.src=model.adventAsset(current.adventDoors[day-1]);}else{image.hidden=true;button.classList.toggle('has-preview',false);}};
       const path=current.adventImages?.[day-1];
-      if(!path){fallback=true;image.src='assets/events/'+current.adventDoors[day-1]+'.gif';return;}
-      void (async()=>{try{const blob=await sdk.shared.read(path);if(!active())return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(model.imageMime(path)==='image/gif')model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(!active())return;preview.url=URL.createObjectURL(new Blob([blob],{type:model.imageMime(path)}));image.src=preview.url;}catch{if(active()){fallback=true;image.src='assets/events/'+current.adventDoors[day-1]+'.gif';}}})();
+      if(!path){fallback=true;image.src=model.adventAsset(current.adventDoors[day-1]);return;}
+      void (async()=>{try{const blob=await sdk.shared.read(path);if(!active())return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(model.imageMime(path)==='image/gif')model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(!active())return;preview.url=URL.createObjectURL(new Blob([blob],{type:model.imageMime(path)}));image.src=preview.url;}catch{if(active()){fallback=true;image.src=model.adventAsset(current.adventDoors[day-1]);}}})();
     }
     function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet, Bild ansehen':', öffnen')+'. Lange drücken zum Vorlesen.');if(opened.has(day)&&day<=count)previewDoor(button,day);}}
     async function open(day){
@@ -53,14 +53,14 @@
       function display(source,fallback=false){
         if(!active())return;
         gif.onload=()=>{if(active()){gif.hidden=false;loading.hidden=true;if(!spoken){spoken=true;void (async()=>{await voice.stop();if(active())await storyVoice.read();})();}}};
-        gif.onerror=()=>{if(!active())return;if(!fallback){$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';display('assets/events/'+current.adventDoors[day-1]+'.gif',true);}else{loading.textContent='Das Bild konnte nicht geladen werden.';}};
+        gif.onerror=()=>{if(!active())return;if(!fallback){$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute Bild wird gezeigt.';display(model.adventAsset(current.adventDoors[day-1]),true);}else{loading.textContent='Das Bild konnte nicht geladen werden.';}};
         gif.src=source;
       }
       const path=current.adventImages?.[day-1];
       if(path){
         try{const blob=await sdk.shared.read(path);if(!active())return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(model.imageMime(path)==='image/gif')model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(!active())return;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL=URL.createObjectURL(new Blob([blob],{type:model.imageMime(path)}));display(surpriseURL);}
-        catch{if(!active())return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';display('assets/events/'+current.adventDoors[day-1]+'.gif',true);}
-      }else display('assets/events/'+current.adventDoors[day-1]+'.gif',true);
+        catch{if(!active())return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute Bild wird gezeigt.';display(model.adventAsset(current.adventDoors[day-1]),true);}
+      }else display(model.adventAsset(current.adventDoors[day-1]),true);
       opened.add(day);paint();
       if(current.adventTest)return;
       const year=calendarYear(current);records=records.filter(r=>r.id!==current.id);records.push({id:current.id,year,days:[...opened].sort((a,b)=>a-b)});records=records.slice(-12);

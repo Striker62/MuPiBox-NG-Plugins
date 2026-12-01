@@ -5,7 +5,7 @@ Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die
 Countdowns in der App-Verwaltung ein.
 
-Testversion **1.1.1-beta.5** · entwickelt von **Striker62**.
+Testversion **1.1.1-beta.6** · entwickelt von **Striker62**.
 Erste Veröffentlichung. Die Aufnahme in den offiziellen Katalog erfolgt
 separat nach Prüfung und Freigabe durch die Maintainer.
 
@@ -311,8 +311,8 @@ Vom Stammverzeichnis des Repositorys aus:
 
 ```sh
 node --test tests/test_countdown.cjs tests/test_countdown_admin.cjs tests/test_countdown_runtime.cjs tests/test_countdown_speech.cjs tests/test_countdown_advent.cjs tests/test_countdown_swipe.cjs
-python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.5.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.5.mupiapp
+python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.1-beta.6.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.1-beta.6.mupiapp
 ```
 
 Die 55 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
@@ -326,3 +326,24 @@ Eine entfernte Browser-Vorschau ersetzt keinen Gerätetest.
 - Adventskalender mit Türchen und Inhalten aus der Verwaltung.
 - Weitere Gestaltungsmöglichkeiten für die Position der Warte-Uhr.
 - Countdown als Bildschirmschoner verwenden.
+
+## Bilderset Waldweihnacht
+
+24 mitgelieferte, neu mit KI erstellte Weihnachtsillustrationen mit einem
+weißen Hasen in türkisfarbener Latzhose, einem Igel und einem Dachs. Die
+Papiercollage-Gestaltung wurde ohne Buchcover oder andere Referenzbilder erstellt.
+Es handelt sich um eigenständige allgemeine Winter- und Weihnachtsmotive.
+Keine Hörspieldateien und keine Abbildungen fremder Buchfiguren sind enthalten.
+
+In **Adventskalender → Waldweihnacht für alle Türchen verwenden** auswählen
+und speichern. Bestehende Kalender werden nicht automatisch verändert.
+Eigene Bildzuordnungen werden erst nach ausdrücklicher Bestätigung ersetzt;
+die Dateien selbst werden nicht gelöscht. Einzelne Motive bleiben über das
+Dropdown des jeweiligen Türchens wählbar. Alle 24 Bilder sind im App-Paket
+enthalten und benötigen keine zusätzliche Berechtigung und keinen Upload.
+Hintergrund, Kalenderjahr und Merkstand bleiben bei der Auswahl erhalten.
+
+Quelle, Motivliste und genaue Prompts: `assets/advent-waldwinter/PROVENANCE.json`.
+Die Herkunftsangaben beschreiben die Erstellung, keine rechtliche Garantie.
+
+![Übersicht der 24 Waldweihnacht-Motive](screenshots/waldweihnacht-uebersicht.jpg)

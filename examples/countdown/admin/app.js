@@ -19,12 +19,22 @@
   for(let day=1;day<=24;day++){
     const card=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select'),file=document.createElement('input'),note=document.createElement('p'),remove=document.createElement('button');
     card.className='door-editor';label.textContent='Türchen '+day;select.id='advent-gift-'+day;file.id='advent-file-'+day;file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif';file.setAttribute('aria-label','Eigenes Bild für Türchen '+day);note.id='advent-image-'+day;remove.type='button';remove.textContent='Eigenes Bild entfernen';remove.id='advent-remove-'+day;
-    for(const gif of model.eventGifs){const option=document.createElement('option');option.value=gif.id;option.textContent=gif.label;select.append(option);}
+    for(const gift of [...model.eventGifs,...model.adventPictures]){const option=document.createElement('option');option.value=gift.id;option.textContent=gift.label;select.append(option);}
     select.addEventListener('input',()=>{const item=events[selected];if(item&&!busy){item.adventDoors[day-1]=select.value;item.adventImages[day-1]='';item.adventImageTitles[day-1]='';uploads.delete(doorKey(item.id,day));file.value='';preview();}});
     file.onchange=()=>{const item=events[selected],image=file.files[0];if(!item||busy||!image)return;item.adventImageTitles[day-1]=model.imageTitle(image.name);uploads.set(doorKey(item.id,day),{file:image,name:image.name});preview();};
     remove.onclick=()=>{const item=events[selected];if(!item||busy)return;item.adventImages[day-1]='';item.adventImageTitles[day-1]='';uploads.delete(doorKey(item.id,day));file.value='';preview();};
     label.append(select);card.append(label,file,note,remove);$('advent-gifts').append(card);
   }
+
+  $('advent-waldwinter').onclick=async()=>{
+    const item=events[selected];if(!item||busy||item.display!=='advent')return;
+    const hasOwn=item.adventImages.some(Boolean)||Array.from({length:24},(_,i)=>uploads.has(doorKey(item.id,i+1))).some(Boolean);
+    if(hasOwn&&!await confirmAction('Die eigenen Türchenbilder durch die 24 Waldweihnacht-Bilder ersetzen? Die Bilddateien bleiben erhalten.'))return;
+    if(busy||events[selected]!==item)return;
+    item.adventDoors=model.adventPictures.map(picture=>picture.id);item.adventImages=Array(24).fill('');
+    for(let day=1;day<=24;day++){uploads.delete(doorKey(item.id,day));$('advent-file-'+day).value='';$('advent-gift-'+day).value=item.adventDoors[day-1];}
+    preview();status('Waldweihnacht ausgewählt. Bitte speichern.');
+  };
 
   const unique=()=>{const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');};
   function confirmAction(text){
@@ -93,7 +103,7 @@
   }
   function preview(){
     const item=events[selected];if(!item)return;
-    for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(item.id,day));$('advent-image-'+day).textContent=pending?pending.name+' · wird beim Speichern hochgeladen':item.adventImages?.[day-1]?'Verknüpft: '+item.adventImages[day-1]:'Eingebautes GIF';$('advent-remove-'+day).disabled=busy||(!pending&&!item.adventImages?.[day-1]);}
+    for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(item.id,day));$('advent-image-'+day).textContent=pending?pending.name+' · wird beim Speichern hochgeladen':item.adventImages?.[day-1]?'Verknüpft: '+item.adventImages[day-1]:'Eingebautes Bild/GIF';$('advent-remove-'+day).disabled=busy||(!pending&&!item.adventImages?.[day-1]);}
     $('preview').className=item.theme;$('preview-symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('preview-title').textContent=item.title;
     if(!Number.isFinite(Date.parse(item.target))){$('preview-time').textContent='Bitte Datum und Uhrzeit vervollständigen.';list();return;}
     const value=model.remaining(item);
