@@ -122,3 +122,16 @@ test('custom speech fully replaces the automatic sentence and updates only its e
  assert.throws(()=>model.validate([event({speechText:'x'.repeat(501)})]));
  assert.throws(()=>model.validate([event({speechText:'{restzeit} {restzeit}'})]));
 });
+
+test('Waldweihnacht assets are explicit local JPEGs and old GIF assignments remain valid',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ assert.equal(model.adventPictures.length,24);assert.equal(new Set(model.adventPictures.map(p=>p.id)).size,24);
+ const original=model.validate([event()])[0];assert.equal(original.adventDoors[0],model.eventGifs[0].id);
+ const upgraded=model.validate([{...original,adventDoors:model.adventPictures.map(p=>p.id)}])[0];
+ for(const picture of model.adventPictures){
+  assert.equal(model.adventAsset(picture.id),picture.asset);assert.match(picture.asset,/^assets\/advent-waldwinter\/\d\d-[a-z-]+\.jpg$/);
+  const bytes=fs.readFileSync(path.join(__dirname,'../examples/countdown',picture.asset));assert.equal(bytes[0],255);assert.equal(bytes[1],216);assert.ok(bytes.length<2*1024*1024);
+ }
+ assert.deepEqual(upgraded.adventDoors,model.adventPictures.map(p=>p.id));assert.equal(model.adventAsset('ostern'),'assets/events/ostern.gif');assert.equal(model.adventAsset('../../private'),'');
+ assert.throws(()=>model.validate([{...original,adventDoors:Array(24).fill('waldwinter-99')}]),/24 Türchen/);
+});

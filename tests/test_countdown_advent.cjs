@@ -55,3 +55,10 @@ test('shuffle is a stable permutation and keeps gifts associated with their numb
  const h=harness();item.adventTest=true;item.adventDoors[6]='ostern';await h.ui.show(item);const door=h.get('advent-doors').children.find(b=>b.dataset.day==='7');door.onclick();assert.equal(h.get('advent-gif').src,'assets/events/ostern.gif');h.ui.close();
  assert.throws(()=>model.validate([{...item,adventShuffle:'yes'}]),/Anordnung/);
 });
+
+test('Waldweihnacht opens packaged images without shared-folder access',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventDoors=model.adventPictures.map(p=>p.id);let reads=0;
+ h.sdk.shared.read=async()=>{reads++;throw Error('not expected');};await h.ui.show(item);
+ h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.equal(h.get('advent-gif').src,model.adventPictures[0].asset);
+ assert.equal(reads,0);h.ui.hide();
+});

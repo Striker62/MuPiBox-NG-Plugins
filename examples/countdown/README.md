@@ -283,7 +283,7 @@ python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0.mupia
 python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0.mupiapp
 ```
 
-Die 45 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 49 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.
@@ -294,3 +294,24 @@ Eine entfernte Browser-Vorschau ersetzt keinen Gerätetest.
 - Adventskalender mit Türchen und Inhalten aus der Verwaltung.
 - Weitere Gestaltungsmöglichkeiten für die Position der Warte-Uhr.
 - Countdown als Bildschirmschoner verwenden.
+
+## Bilderset Waldweihnacht
+
+24 mitgelieferte, neu mit KI erstellte Weihnachtsillustrationen mit einem
+weißen Hasen in türkisfarbener Latzhose, einem Igel und einem Dachs. Die
+Papiercollage-Gestaltung wurde ohne Buchcover oder andere Referenzbilder erstellt.
+Es handelt sich um eigenständige allgemeine Winter- und Weihnachtsmotive.
+Keine Hörspieldateien und keine Abbildungen fremder Buchfiguren sind enthalten.
+
+In **Adventskalender → Waldweihnacht für alle Türchen verwenden** auswählen
+und speichern. Bestehende Kalender werden nicht automatisch verändert.
+Eigene Bildzuordnungen werden erst nach ausdrücklicher Bestätigung ersetzt;
+die Dateien selbst werden nicht gelöscht. Einzelne Motive bleiben über das
+Dropdown des jeweiligen Türchens wählbar. Alle 24 Bilder sind im App-Paket
+enthalten und benötigen keine zusätzliche Berechtigung und keinen Upload.
+Hintergrund, Kalenderjahr und Merkstand bleiben bei der Auswahl erhalten.
+
+Quelle, Motivliste und genaue Prompts: `assets/advent-waldwinter/PROVENANCE.json`.
+Die Herkunftsangaben beschreiben die Erstellung, keine rechtliche Garantie.
+
+![Übersicht der 24 Waldweihnacht-Motive](screenshots/waldweihnacht-uebersicht.jpg)

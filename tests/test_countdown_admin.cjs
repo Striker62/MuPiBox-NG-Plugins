@@ -170,3 +170,18 @@ test('compact display selector roundtrips number, clock and hand combinations wi
   }
  }
 });
+
+test('optional Waldweihnacht selection persists without changing background or date',async()=>{
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();await h.get('save').onclick();
+ const before=structuredClone(h.stored.countdowns[0]);await h.get('advent-waldwinter').onclick();await h.get('save').onclick();
+ const after=h.stored.countdowns[0];assert.deepEqual(Array.from(after.adventDoors),model.adventPictures.map(p=>p.id));assert.equal(after.target,before.target);assert.equal(after.image,before.image);
+ await h.get('reload').onclick();await tick();assert.equal(h.get('advent-gift-1').value,'waldwinter-01');assert.equal(h.get('advent-gift-24').value,'waldwinter-24');
+});
+
+test('Waldweihnacht replacement of a private image is confirmed and cancellation preserves it',async()=>{
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();
+ const file=h.get('advent-file-1');file.files=[{name:'privat.jpg'}];file.onchange();const pending=h.get('advent-waldwinter').onclick();
+ assert.equal(h.get('confirm').hidden,false);h.get('confirm-no').onclick();await pending;assert.match(h.get('advent-image-1').textContent,/privat.jpg/);
+ const accepted=h.get('advent-waldwinter').onclick();h.get('confirm-yes').onclick();await accepted;
+ assert.equal(h.get('advent-gift-1').value,'waldwinter-01');assert.doesNotMatch(h.get('advent-image-1').textContent,/privat.jpg/);
+});

@@ -13,6 +13,33 @@
     ['schwimmbad','Schwimmbad · Mädchen'],['schwimmbad-junge','Schwimmbad · Junge'],['ausflug','Ausflug · Freunde'],
     ['weihnachtsmann','Weihnachtsmann'],['sankt-martin','St. Martin · Laternenumzug'],['halloween','Halloween · freundliche Kostüme']
   ].map(([id,label])=>({id,label}));
+  const adventPictures=[
+    {"id":"waldwinter-01","label":"Waldweihnacht 01 · Winterkalender","asset":"assets/advent-waldwinter/01-winterkalender.jpg"},
+    {"id":"waldwinter-02","label":"Waldweihnacht 02 · Schneeballspaß","asset":"assets/advent-waldwinter/02-schneeballspass.jpg"},
+    {"id":"waldwinter-03","label":"Waldweihnacht 03 · Sterne basteln","asset":"assets/advent-waldwinter/03-sterne-basteln.jpg"},
+    {"id":"waldwinter-04","label":"Waldweihnacht 04 · Schneefreunde","asset":"assets/advent-waldwinter/04-schneefreunde.jpg"},
+    {"id":"waldwinter-05","label":"Waldweihnacht 05 · Die Karottennase","asset":"assets/advent-waldwinter/05-die-karottennase.jpg"},
+    {"id":"waldwinter-06","label":"Waldweihnacht 06 · Hilfe für den Nikolaus","asset":"assets/advent-waldwinter/06-hilfe-fuer-den-nikolaus.jpg"},
+    {"id":"waldwinter-07","label":"Waldweihnacht 07 · Plätzchenbackstube","asset":"assets/advent-waldwinter/07-plaetzchenbackstube.jpg"},
+    {"id":"waldwinter-08","label":"Waldweihnacht 08 · Bunte Wunschbilder","asset":"assets/advent-waldwinter/08-bunte-wunschbilder.jpg"},
+    {"id":"waldwinter-09","label":"Waldweihnacht 09 · Wintermarkt","asset":"assets/advent-waldwinter/09-wintermarkt.jpg"},
+    {"id":"waldwinter-10","label":"Waldweihnacht 10 · Besuch im Hühnerhof","asset":"assets/advent-waldwinter/10-besuch-im-huehnerhof.jpg"},
+    {"id":"waldwinter-11","label":"Waldweihnacht 11 · Schlittenfahrt","asset":"assets/advent-waldwinter/11-schlittenfahrt.jpg"},
+    {"id":"waldwinter-12","label":"Waldweihnacht 12 · Kleine Überraschung","asset":"assets/advent-waldwinter/12-kleine-ueberraschung.jpg"},
+    {"id":"waldwinter-13","label":"Waldweihnacht 13 · Laternenwanderung","asset":"assets/advent-waldwinter/13-laternenwanderung.jpg"},
+    {"id":"waldwinter-14","label":"Waldweihnacht 14 · Kleiner Geschenkehelfer","asset":"assets/advent-waldwinter/14-kleiner-geschenkehelfer.jpg"},
+    {"id":"waldwinter-15","label":"Waldweihnacht 15 · Duftende Ofenäpfel","asset":"assets/advent-waldwinter/15-duftende-ofenaepfel.jpg"},
+    {"id":"waldwinter-16","label":"Waldweihnacht 16 · Erste Runde auf dem Eis","asset":"assets/advent-waldwinter/16-erste-runde-auf-dem-eis.jpg"},
+    {"id":"waldwinter-17","label":"Waldweihnacht 17 · Das Kekshäuschen","asset":"assets/advent-waldwinter/17-das-kekshaeuschen.jpg"},
+    {"id":"waldwinter-18","label":"Waldweihnacht 18 · Gemeinsam singen","asset":"assets/advent-waldwinter/18-gemeinsam-singen.jpg"},
+    {"id":"waldwinter-19","label":"Waldweihnacht 19 · Kleines Winterkonzert","asset":"assets/advent-waldwinter/19-kleines-winterkonzert.jpg"},
+    {"id":"waldwinter-20","label":"Waldweihnacht 20 · Stern am Fenster","asset":"assets/advent-waldwinter/20-stern-am-fenster.jpg"},
+    {"id":"waldwinter-21","label":"Waldweihnacht 21 · Geschenke für Freunde","asset":"assets/advent-waldwinter/21-geschenke-fuer-freunde.jpg"},
+    {"id":"waldwinter-22","label":"Waldweihnacht 22 · Überraschung für die Großeltern","asset":"assets/advent-waldwinter/22-ueberraschung-fuer-die-grosseltern.jpg"},
+    {"id":"waldwinter-23","label":"Waldweihnacht 23 · Bunte Geschenkpäckchen","asset":"assets/advent-waldwinter/23-bunte-geschenkpaeckchen.jpg"},
+    {"id":"waldwinter-24","label":"Waldweihnacht 24 · Fest im Winterwald","asset":"assets/advent-waldwinter/24-fest-im-winterwald.jpg"}
+  ];
+  function adventAsset(id){const picture=adventPictures.find(p=>p.id===id);return picture?picture.asset:eventGifs.some(gif=>gif.id===id)?"assets/events/"+id+".gif":"";}
   function unitsFor(item){
     if(item.units!==undefined){
       if(!Array.isArray(item.units)||!item.units.length||item.units.length>4||new Set(item.units).size!==item.units.length||item.units.some(unit=>!allUnits.includes(unit)))throw Error('Bitte mindestens eine Zeiteinheit auswählen.');
@@ -81,7 +108,7 @@
       const adventImages=item.adventImages===undefined?Array(24).fill(''):item.adventImages;
       if(!Array.isArray(adventImages)||adventImages.length!==24||adventImages.some(path=>!picture(path)))throw Error('Ungültiges eigenes Türchenbild.');
       if(typeof adventTest!=='boolean')throw Error('Ungültiger Adventskalender-Testmodus.');
-      if(!Array.isArray(adventDoors)||adventDoors.length!==24||adventDoors.some(id=>!eventGifs.some(gif=>gif.id===id)))throw Error('Bitte für alle 24 Türchen ein gültiges Ereignis-GIF wählen.');
+      if(!Array.isArray(adventDoors)||adventDoors.length!==24||adventDoors.some(id=>!adventAsset(id)))throw Error('Bitte für alle 24 Türchen ein gültiges Bild/GIF wählen.');
       if(typeof waitStart!=='string'||(waitStart!==''&&!Number.isFinite(Date.parse(waitStart))))throw Error('Ungültiger Startzeitpunkt.');
       if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
       if(![...allUnits,'sleeps'].includes(fingerUnit))throw Error('Ungültige Finger-Zeiteinheit.');
@@ -142,7 +169,7 @@
     if(phrase==='nullmal schlafen')return 'Heute ist es so weit: '+item.title+'.';
     return 'Noch '+phrase+' bis '+item.title+'.';
   }
-  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
+  const api={adventPictures,adventAsset,validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window!=='undefined')window.CountdownModel=api;
 })();

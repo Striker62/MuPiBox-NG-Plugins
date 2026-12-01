@@ -1,4 +1,4 @@
-/* Advent calendar uses packaged GIFs, scoped shared images and approved TTS only. */
+/* Advent calendar uses packaged images/GIFs, scoped shared images and approved TTS only. */
 (() => {
   'use strict';
   const calendarYear=item=>Number(new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric'}).format(new Date(item.target)));
@@ -28,11 +28,11 @@
       if(!item||paused||!ready)return;
       if(day>available(item)){$('advent-status').textContent='Dieses Türchen öffnet sich am '+day+'. Dezember.';return;}
       const current=item,token=run,opening=++openRun;selected=day;$('advent-status').textContent='';$('advent-surprise').hidden=false;$('advent-doors').inert=true;$('advent-close').focus();$('advent-surprise-title').textContent='★ '+day+' ★';
-      const gif=$('advent-gif');gif.onerror=()=>{if(token===run)$('advent-status').textContent='Die Überraschung konnte nicht geladen werden.';};gif.src='assets/events/'+item.adventDoors[day-1]+'.gif';
+      const gif=$('advent-gif');gif.onerror=()=>{if(token===run)$('advent-status').textContent='Die Überraschung konnte nicht geladen werden.';};gif.src=model.adventAsset(item.adventDoors[day-1]);
       const path=current.adventImages?.[day-1];
       if(path){
         try{const blob=await sdk.shared.read(path);if(token!==run||opening!==openRun)return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(path.endsWith('.gif'))model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run||opening!==openRun)return;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL=URL.createObjectURL(new Blob([blob],{type:path.endsWith('.gif')?'image/gif':'image/jpeg'}));gif.src=surpriseURL;}
-        catch{if(token!==run||opening!==openRun)return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute GIF wird gezeigt.';}
+        catch{if(token!==run||opening!==openRun)return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute Bild wird gezeigt.';}
       }
       opened.add(day);paint();
       if(current.adventTest)return;
