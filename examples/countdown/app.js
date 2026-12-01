@@ -14,7 +14,7 @@
   function tick(){
     if(paused)return;
     const current=model.current(events);
-    if(current.length!==events.length){const previous=shown;events=current;index=Math.max(0,events.findIndex(item=>item.id===previous));void render();return;}
+    if(current.length!==events.length||current.some((item,i)=>item.id!==events[i]?.id)){const previous=shown,promoted=current[0]?.display==='advent'&&current[0].id!==events[0]?.id;events=current;index=promoted?0:Math.max(0,events.findIndex(item=>item.id===previous));void render();return;}
     if(events[index]?.display==='advent'){advent?.tick();return;}
     const item=events[index];if(!item||paused)return;
     const time=model.remaining(item);$('numbers').replaceChildren();
@@ -53,7 +53,7 @@
     else if(item.image){try{const blob=await sdk.shared.read(item.image);if(run!==loadRun)return;if(!(blob instanceof Blob)||blob.size>2*1024*1024)throw Error('Ungültiges Bild');const gif=item.image.endsWith('.gif');if(gif)model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(run!==loadRun)return;imageURL=URL.createObjectURL(new Blob([blob],{type:gif?'image/gif':'image/jpeg'}));const image=$(item.imageLayout==='background'?'background-picture':'picture');displayImage(image,imageURL,run);}catch{if(run===loadRun){document.body.classList.remove('has-artwork');document.body.classList.remove('background-mode');notice='Das eigene Bild konnte nicht geladen werden.';$('message').textContent=notice;}}}
   }
   async function load(){
-    try{const config=await sdk.config.get();const previous=shown;events=model.current(model.validate(config.countdowns||[]));index=Math.max(0,events.findIndex(item=>item.id===previous));await render();}
+    try{const config=await sdk.config.get();const previous=shown,previousFirst=events[0]?.id;events=model.current(model.validate(config.countdowns||[]));const promoted=events[0]?.display==='advent'&&events[0].id!==previousFirst;index=promoted?0:Math.max(0,events.findIndex(item=>item.id===previous));await render();}
     catch(error){notice='Countdowns konnten nicht geladen werden: '+error.message;$('message').textContent=notice;}
   }
   function move(offset){const next=Math.max(0,Math.min(events.length-1,index+offset));if(next!==index){index=next;void render();}}

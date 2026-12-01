@@ -283,7 +283,7 @@ python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0.mupia
 python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0.mupiapp
 ```
 
-Die 49 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 51 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.
@@ -315,3 +315,5 @@ Quelle, Motivliste und genaue Prompts: `assets/advent-waldwinter/PROVENANCE.json
 Die Herkunftsangaben beschreiben die Erstellung, keine rechtliche Garantie.
 
 ![Übersicht der 24 Waldweihnacht-Motive](screenshots/waldweihnacht-uebersicht.jpg)
+
+Ab dem 1. Dezember steht der Adventskalender des aktuellen Kalenderjahres vor den normalen Countdowns. Maßgeblich ist seine eingestellte Zeitzone. Andere Countdowns bleiben nach Zieltermin sortiert. Der Wechsel wird auch bei laufender App erkannt.

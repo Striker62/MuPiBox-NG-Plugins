@@ -31,3 +31,17 @@ test('child runtime navigates, pauses, resumes and celebrates completed targets 
  now=Date.parse(events[0].target)-5*3600000;tickFn();assert.equal(get('hand-b').hidden,true);assert.equal(get('hand-a-open-5').style.display,'');
  now=Date.parse(events[0].target);tickFn();assert.equal(get('hands-goal').hidden,false);assert.equal(get('hand-a-open-1').style.display,'none');assert.equal(get('hand-a-closed-1').style.display,'');
 });
+
+test('December promotion updates a running screen once and still allows browsing other countdowns',async()=>{
+ const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{children:[],style:{},hidden:true,classList:{add(){},remove(){},toggle(){}},addEventListener(){},replaceChildren(){this.children=[];},append(x){this.children.push(x);},removeAttribute(){},setAttribute(){}});return nodes.get(id);};
+ let now=Date.parse('2026-11-30T22:59:59Z'),interval,shownCalendar='';const handlers={};
+ const base={zone:'Europe/Berlin',theme:'winter',mode:'days',image:'',animation:false};
+ const events=[{...base,id:'near',title:'Morgen',target:'2026-12-02T12:00:00Z'},{...base,id:'advent',title:'Advent',display:'advent',target:'2026-12-31T22:59:59Z'}];
+ const sdk={config:{get:async()=>({countdowns:events})},on(){},exit:async()=>{}};
+ const context={window:{MuPiBoxSDK:sdk,CountdownModel:{...model,current:items=>model.current(items,now)},CountdownSpeech:{create:()=>({stop:async()=>{},bind(){}})},CountdownAdvent:{create:()=>({show:async item=>{shownCalendar=item.id;},hide(){shownCalendar='';},tick(){}})},addEventListener(){}},document:{getElementById:get,querySelector:get,createElement:()=>get(Math.random()),body:get('body'),addEventListener(name,fn){handlers[name]=fn;}},Intl,Date,Set,Map,URL,Blob,console,setInterval(fn){interval=fn;return 1;},clearInterval(){}};
+ get('advent-surprise').hidden=true;
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../examples/countdown/app.js'),'utf8'),context);await tick();assert.equal(get('title').textContent,'Morgen');
+ now+=1000;interval();await tick();assert.equal(shownCalendar,'advent');assert.equal(get('card').hidden,true);
+ handlers.keydown({key:'ArrowRight'});await tick();assert.equal(get('title').textContent,'Morgen');assert.equal(get('card').hidden,false);
+ interval();await tick();assert.equal(get('card').hidden,false,'normal browsing is not overridden every second');
+});
