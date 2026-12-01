@@ -102,6 +102,8 @@
       if(speechText.split('{restzeit}').length>2)throw Error('Bitte die Restzeit nur einmal im Vorlesetext einsetzen.');
       if(!['numbers','dial','hands','advent'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
       const adventDoors=item.adventDoors===undefined?Array.from({length:24},(_,i)=>eventGifs[i%eventGifs.length].id):item.adventDoors;
+      const adventResetToken=item.adventResetToken===undefined?'':item.adventResetToken;
+      if(typeof adventResetToken!=='string'||(adventResetToken!==''&&!/^[a-f0-9]{24}$/.test(adventResetToken)))throw Error('Ungültiger Türchen-Reset.');
       const adventTest=item.adventTest===undefined?false:item.adventTest;
       const adventShuffle=item.adventShuffle===undefined?false:item.adventShuffle;
       if(typeof adventShuffle!=='boolean')throw Error('Ungültige Türchen-Anordnung.');
@@ -113,7 +115,7 @@
       if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
       if(![...allUnits,'sleeps'].includes(fingerUnit))throw Error('Ungültige Finger-Zeiteinheit.');
       const units=['dial','hands'].includes(display)&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
-      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim(),adventDoors:[...adventDoors],adventImages:[...adventImages],adventTest,adventShuffle};
+      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim(),adventDoors:[...adventDoors],adventImages:[...adventImages],adventResetToken,adventTest,adventShuffle};
     });
   }
   function day(date,zone){

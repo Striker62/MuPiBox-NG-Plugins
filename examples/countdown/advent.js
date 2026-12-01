@@ -36,7 +36,7 @@
       }
       opened.add(day);paint();
       if(current.adventTest)return;
-      const year=calendarYear(current);records=records.filter(r=>r.id!==current.id);records.push({id:current.id,year,days:[...opened].sort((a,b)=>a-b)});records=records.slice(-12);
+      const year=calendarYear(current);records=records.filter(r=>r.id!==current.id);records.push({id:current.id,year,reset:current.adventResetToken||'',days:[...opened].sort((a,b)=>a-b)});records=records.slice(-12);
       const saved=records.map(record=>({...record,days:[...record.days]}));writes=writes.catch(()=>{}).then(()=>sdk.storage.set('advent-opened',saved));
       try{await writes;}catch{if(token===run)$('advent-status').textContent='Geöffnet; der Merkstand konnte nicht gespeichert werden.';}
     }
@@ -53,7 +53,11 @@
         button.onclick=()=>{if(held){held=false;return;}void open(day);};$('advent-doors').append(button);
       }
       opened=new Set();paint();
-      try{await writes.catch(()=>{});const data=await sdk.storage.get('advent-opened');if(token!==run)return;records=Array.isArray(data)?data.filter(r=>r&&typeof r.id==='string'&&r.id.length<=64&&Number.isInteger(r.year)&&Array.isArray(r.days)&&r.days.length<=24).slice(-12):[];const record=records.find(r=>r.id===item.id&&r.year===calendarYear(item));opened=new Set((record?.days||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=24));paint();}catch{if(token===run)$('advent-status').textContent='Geöffnete Türchen können gerade nicht geladen werden.';}
+      try{await writes.catch(()=>{});const data=await sdk.storage.get('advent-opened');if(token!==run)return;records=Array.isArray(data)?data.filter(r=>r&&typeof r.id==='string'&&r.id.length<=64&&Number.isInteger(r.year)&&Array.isArray(r.days)&&r.days.length<=24).slice(-12):[];const record=records.find(r=>r.id===item.id&&r.year===calendarYear(item));const reset=item.adventResetToken||'';opened=new Set((record?.days||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=24));
+        if(reset&&record?.reset!==reset){
+          opened=new Set();records=records.filter(r=>r.id!==item.id);records.push({id:item.id,year:calendarYear(item),days:[],reset});records=records.slice(-12);
+          const saved=records.map(r=>({...r,days:[...r.days]}));writes=writes.catch(()=>{}).then(()=>sdk.storage.set('advent-opened',saved));await writes;if(token!==run)return;
+        }paint();}catch{if(token===run)$('advent-status').textContent='Geöffnete Türchen können gerade nicht geladen werden.';}
       if(token!==run)return;ready=true;for(const button of $('advent-doors').children)button.disabled=false;
       if(value.image){try{const blob=await sdk.shared.read(value.image);if(token!==run)return;if(!(blob instanceof Blob)||blob.size>2*1024*1024)throw Error('Bild');if(value.image.endsWith('.gif'))model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run)return;url=URL.createObjectURL(new Blob([blob],{type:value.image.endsWith('.gif')?'image/gif':'image/jpeg'}));background.src=url;}catch{if(token===run)$('advent-status').textContent='Eigenes Bild nicht verfügbar; das Muppi-Motiv wird verwendet.';}}
     }

@@ -185,3 +185,11 @@ test('Waldweihnacht replacement of a private image is confirmed and cancellation
  const accepted=h.get('advent-waldwinter').onclick();h.get('confirm-yes').onclick();await accepted;
  assert.equal(h.get('advent-gift-1').value,'waldwinter-01');assert.doesNotMatch(h.get('advent-image-1').textContent,/privat.jpg/);
 });
+
+test('reset requires confirmation and only changes a reset marker when saved',async()=>{
+ const h=setup();await tick();h.get('page-advent').onclick();h.get('add').onclick();await h.get('save').onclick();const before=structuredClone(h.stored.countdowns[0]);
+ let pending=h.get('advent-reset').onclick();h.get('confirm-no').onclick();await pending;await h.get('save').onclick();assert.equal(h.stored.countdowns[0].adventResetToken,'');
+ pending=h.get('advent-reset').onclick();h.get('confirm-yes').onclick();await pending;assert.equal(h.stored.countdowns[0].adventResetToken,'','not persisted before save');
+ await h.get('save').onclick();const after=h.stored.countdowns[0];assert.match(after.adventResetToken,/^[a-f0-9]{24}$/);assert.equal(after.image,before.image);assert.deepEqual(after.adventImages,before.adventImages);assert.deepEqual(after.adventDoors,before.adventDoors);assert.equal(after.target,before.target);
+ h.get('save-template').onclick();await h.get('save').onclick();assert.equal(h.stored.countdownTemplates[0].adventResetToken,'','templates do not carry a reset command');
+});

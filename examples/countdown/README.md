@@ -283,7 +283,7 @@ python3 tools/mupiapp.py pack examples/countdown dist/Wie-lange-noch-1.1.0.mupia
 python3 tools/mupiapp.py validate dist/Wie-lange-noch-1.1.0.mupiapp
 ```
 
-Die 51 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
+Die 53 automatisierten Tests für Zeitberechnung, Verwaltung, Vorlagen,
 Darstellungslogik und Sprachausgabe bestanden im aktuellen Entwicklungsstand;
 das Paket wurde validiert. Der Nutzer hat die Kinderansicht einschließlich
 GIFs und TTS sowie die Bedienung der Verwaltung auf seiner Box erprobt.
@@ -317,3 +317,7 @@ Die Herkunftsangaben beschreiben die Erstellung, keine rechtliche Garantie.
 ![Übersicht der 24 Waldweihnacht-Motive](screenshots/waldweihnacht-uebersicht.jpg)
 
 Ab dem 1. Dezember steht der Adventskalender des aktuellen Kalenderjahres vor den normalen Countdowns. Maßgeblich ist seine eingestellte Zeitzone. Andere Countdowns bleiben nach Zieltermin sortiert. Der Wechsel wird auch bei laufender App erkannt.
+
+### Alle Türchen zurücksetzen
+
+In der Adventskalender-Verwaltung **Alle Türchen zurücksetzen** wählen, bestätigen und speichern. Danach die App auf der Box neu öffnen. Nur der Merkstand dieses Kalenders wird zurückgesetzt; Bilder, Zuordnungen und andere Kalender bleiben erhalten. Das Datum gilt weiterhin: bereits freigegebene Tage lassen sich erneut öffnen. Die Rücksetzung wird nur einmal angewendet.

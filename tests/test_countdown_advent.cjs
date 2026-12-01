@@ -62,3 +62,14 @@ test('Waldweihnacht opens packaged images without shared-folder access',async()=
  h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.equal(h.get('advent-gif').src,model.adventPictures[0].asset);
  assert.equal(reads,0);h.ui.hide();
 });
+
+test('reset command closes only its calendar once and preserves subsequently reopened doors',async()=>{
+ const h=harness(),item=sample();item.target='2020-12-31T12:00:00Z';item.adventResetToken='a'.repeat(24);item.adventImages[0]='bilder/own.jpg';
+ let records=[{id:item.id,year:2020,days:[1,2]},{id:'other',year:2020,days:[3]}];
+ h.sdk.storage.get=async()=>structuredClone(records);h.sdk.storage.set=async(key,value)=>{assert.equal(key,'advent-opened');records=structuredClone(value);};
+ await h.ui.show(item);assert.deepEqual(records.find(r=>r.id===item.id).days,[]);assert.deepEqual(records.find(r=>r.id==='other').days,[3]);assert.equal(item.adventImages[0],'bilder/own.jpg');
+ h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.deepEqual(records.find(r=>r.id===item.id).days,[1]);assert.equal(records.find(r=>r.id===item.id).reset,item.adventResetToken);
+ h.ui.hide();await h.ui.show(item);assert.deepEqual(records.find(r=>r.id===item.id).days,[1]);
+ item.adventResetToken='b'.repeat(24);await h.ui.show(item);assert.deepEqual(records.find(r=>r.id===item.id).days,[]);assert.deepEqual(records.find(r=>r.id==='other').days,[3]);h.ui.hide();
+ assert.throws(()=>model.validate([{...item,adventResetToken:'not valid'}]),/Reset/);
+});

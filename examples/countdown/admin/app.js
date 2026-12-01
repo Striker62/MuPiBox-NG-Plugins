@@ -26,6 +26,13 @@
     label.append(select);card.append(label,file,note,remove);$('advent-gifts').append(card);
   }
 
+  $('advent-reset').onclick=async()=>{
+    const item=events[selected];if(!item||busy||item.display!=='advent')return;
+    if(!await confirmAction('Alle geöffneten Türchen dieses Kalenders schließen? Bilder und Zuordnungen bleiben erhalten. Bereits freigegebene Tage können danach erneut geöffnet werden.'))return;
+    if(busy||events[selected]!==item)return;
+    item.adventResetToken=unique();preview();status('Zurücksetzen vorgemerkt. Bitte speichern und die App auf der Box neu öffnen.');
+  };
+
   $('advent-waldwinter').onclick=async()=>{
     const item=events[selected];if(!item||busy||item.display!=='advent')return;
     const hasOwn=item.adventImages.some(Boolean)||Array.from({length:24},(_,i)=>uploads.has(doorKey(item.id,i+1))).some(Boolean);
@@ -200,7 +207,7 @@
     const item=events[selected];if(busy||!settings||!item||templates.length>=12)return;
     try{
       const value=model.validate([item])[0],name=$('template-name').value.trim()||value.title;
-      const template=model.validate([{...value,id:unique(),title:name,units:[...value.units],adventDoors:[...value.adventDoors],adventImages:[...value.adventImages],adventTest:false}])[0];
+      const template=model.validate([{...value,id:unique(),title:name,units:[...value.units],adventDoors:[...value.adventDoors],adventImages:[...value.adventImages],adventTest:false,adventResetToken:''}])[0];
       templates.push(template);copyUploads(item.id,template.id);const pending=uploads.get(item.id);if(pending)uploads.set(template.id,pending);
       render();status('Vorlage „'+name+'“ angelegt. Mit „Alles speichern“ dauerhaft sichern.');
     }catch(error){status('Vorlage konnte nicht angelegt werden: '+error.message,true);}
