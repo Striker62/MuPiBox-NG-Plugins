@@ -112,10 +112,10 @@
       "description": "Interaktive Bilderbücher mit drei großen Vorlesetasten: Seite einmal vorlesen, beim Blättern vorlesen oder automatisch ganzes Buch lesen. Eigene SMB-Bücher werden unterstützt.",
       "category": "learning",
       "author": "MuPiBox Community",
-      "version": "1.0.0",
-      "releaseTag": "v0.1.0-preview.59",
+      "version": "1.1.1",
+      "releaseTag": "v0.1.0-preview.69",
       "asset": "buecherkiste.mupiapp",
-      "sha256": "d3ea29b05f2384178c491227722c500b4de5f17fe07f932f5984e7a4b1a63ab0",
+      "sha256": "7c8c5260425e592ed5c8453f8e456a6028ee7ab2b197cec3409f326bf8a8423c",
       "permissions": [
         "shared-assets",
         "audio"
@@ -305,19 +305,21 @@
       "icon": "examples/mupi-run/cover.png"
     },
     {
-      "id": "community.usb-cd-player",
-      "name": "MuPi CD-Player",
-      "description": "Experimentelle Vorschau ohne Hardwaretest: USB-Audio-CDs lokal über mpv/PipeWire wiedergeben, CD-Titel und Laufzeiten anzeigen, Laufwerk steuern und Albuminfos optional abrufen. Benötigt MuPiBox NG mit optical-media-Host-Unterstützung (PR #154); auf bisherigen Alpha-Versionen nicht nutzbar.",
+      "id": "community.countdown",
+      "name": "Wie lange noch?",
+      "description": "Kinder-Countdowns für Geburtstag, Weihnachten und Urlaub – eingerichtet von Eltern.",
       "category": "tools",
-      "author": "MuPiBox Community",
-      "version": "0.2.0",
-      "releaseTag": "v0.1.0-preview.67",
-      "asset": "usb-cd-player.mupiapp",
-      "sha256": "8c9b4d9d4b5b5361d02c97cf2e60b7d34e1d69b37d79b0a24c65637ea91e80fd",
+      "author": "Striker62",
+      "version": "1.1.0",
+      "releaseTag": "v0.1.0-preview.70",
+      "asset": "wie-lange-noch.mupiapp",
+      "sha256": "f71f163c753bb58dbb79b110af5c070b100fa2c1ceb49d52d7bed974451d96ff",
       "permissions": [
-        "optical-media"
+        "storage",
+        "shared-assets",
+        "audio"
       ],
-      "icon": "examples/usb-cd-player/cover.png"
+      "icon": "examples/countdown/assets/icon.png"
     }
   ]
 }

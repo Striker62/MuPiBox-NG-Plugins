@@ -87,3 +87,7 @@ node --test tests/usb_cd_player.test.cjs tests/test_sdk_platform.js
 Manifest benötigt `optical-media` als einzige Berechtigung.
 Die Web-Vorschau hat **keinen** Zugriff auf diese Funktion. Ohne Host
 mit den neuen SDK-Methoden zeigt die App nur einen Aktualisierungshinweis.
+
+## CD-Import ab NG Alpha 93
+
+Der experimentelle WAV-Import ist eine separate Host-Funktion der geschützten Admin-Medienbibliothek, kein neues App-Recht. Nur erlaubte, ungeschützte Audio-CDs nach Bestätigung importieren. Kopierschutz ist nicht zuverlässig automatisch erkennbar. Keine Umgehung, keine Mixed-Mode-/Daten-CDs. Bei Lesefehlern Abbruch. Physische Hardwareabnahme offen. Die Vorschau wird über den separaten Capability-Katalog angeboten; der Basiskatalog bleibt unverändert.
