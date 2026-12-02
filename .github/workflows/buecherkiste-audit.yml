@@ -6,11 +6,13 @@ on:
     paths:
       - 'examples/Buecherkiste/**'
       - 'tests/test_buecherkiste_shared.js'
+      - 'tests/test_buecherkiste_admin_store.cjs'
       - '.github/workflows/buecherkiste-audit.yml'
   pull_request:
     paths:
       - 'examples/Buecherkiste/**'
       - 'tests/test_buecherkiste_shared.js'
+      - 'tests/test_buecherkiste_admin_store.cjs'
       - '.github/workflows/buecherkiste-audit.yml'
 permissions:
   contents: read
@@ -26,6 +28,15 @@ jobs:
         run: |
           node --check examples/Buecherkiste/app.js
           node --check examples/Buecherkiste/admin/app.js
+          node --check examples/Buecherkiste/admin/book-store.js
+      - name: Test book administration persistence
+        run: node --test tests/test_buecherkiste_admin_store.cjs
+      - name: Test administration in opaque-origin browser sandbox
+        env:
+          MUPIBOX_RUN_BROWSER_SMOKE: '1'
+        run: |
+          command -v google-chrome || command -v chromium
+          python3 -m unittest discover -s tests -p test_buecherkiste_admin_browser.py -v
       - name: Test additional SMB books and SDK
         run: node --test tests/test_buecherkiste_shared.js tests/test_sdk_shared.js
       - name: Check CSS brace and comment structure
