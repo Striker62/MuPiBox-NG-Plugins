@@ -2,8 +2,7 @@
 
 Die Community-App **MuPi CD-Player** für MuPiBox NG verwendet die lokal
 angeschlossenen USB-CD/DVD-Laufwerke. Audio-CDs werden **direkt über
-mpv/PipeWire** abgespielt – ohne Music Assistant, externen Player, Ripping oder
-Datei-Upload. Kategorie: Werkzeuge.
+mpv/PipeWire** abgespielt – ohne Music Assistant, externen Player oder Datei-Upload in der Community-App. Kategorie: Werkzeuge.
 
 ## Funktionen (Softwarestand; ohne reale CD-Hardware getestet)
 
@@ -40,19 +39,15 @@ Auflösung, Hosts, Laufzeit, Redirects und Anfragerate.
 Die App wird als **öffentliche Vorschau ohne abgeschlossene Hardwareabnahme**
 angeboten. Die veröffentlichte .mupiapp ist softwareseitig geprüft, aber
 nicht an einem echten USB-CD-Laufwerk getestet. Ohne NG-Host mit
-`optical-media` (MuPiBox-NG Host-PR #154, abhängig von #153) lässt sie
+`optical-media` lässt sie
 sich nicht verwenden; ältere NG-Versionen können die Installation wegen
 der fehlenden Berechtigung ablehnen. Das ist eine bekannte Einschränkung.
 
 ## Installation: Reihenfolge und Sicherheit
 
-1. Zuerst **NG-Host PR #153** (gesicherte Community-App-Administration)
-   nach der aktuellen Alpha-Basis übernehmen und testen.
-2. Danach **NG-Host PR #154** (optical bridge) übernehmen. Beide
-   PRs sind noch Draft; die Hardwareprüfung kann mangels Laufwerk nicht
-   bestätigt werden.
-3. Dann dieses `.mupiapp` aus Plugins PR #120 installieren und
-   `optical-media` bei der Installation/unter Berechtigungen genehmigen.
+1. MuPiBox NG Alpha 93 oder neuer für den Capability-Katalog und CD-Import verwenden.
+2. CD-Player aus dem Community-Katalog installieren (alternativ das veröffentlichte Vorschaupaket manuell).
+3. `optical-media` bei Installation/unter Berechtigungen genehmigen.
 4. Ein extern versorgtes oder geeignet mit USB-Strom versorgtes optisches
    Laufwerk sowie eine Audio-CD anschließen. Laufwerksberechtigungen
    ausschließlich eng über die Linux-Gruppe `cdrom` bzw. `0660`
