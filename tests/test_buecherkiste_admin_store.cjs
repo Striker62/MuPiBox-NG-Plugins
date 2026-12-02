@@ -122,6 +122,25 @@ test('external text edits are rejected before publishing another generation',asy
   assert.equal(f.writes.length,0);
 });
 
+test('switching a full-page book to image-and-text starts with its existing speech texts',async()=>{
+  const f=fixture(), input=draft(await f.store.load('buch'));
+  input.layout='image-and-text';
+  await f.store.save(input);
+  const updated=await f.store.load('buch');
+  assert.deepEqual(updated.pages.slice(1).map(p=>p.displayText),['Lang '.repeat(500),'']);
+});
+
+test('last stored page uses revision-guarded trash; stale image content is retained',async()=>{
+  const f=fixture(), loaded=await f.store.load('buch');
+  let trashed;
+  f.sdk.files.trash=async(path,options)=>{trashed={path,options}};
+  await f.store.trashLastPage(loaded);
+  assert.deepEqual(trashed,{path:'books/buch/images/02.png',options:{confirmName:'02.png',expectedRevision:loaded.pages.at(-1).revision}});
+  trashed=null;f.put('books/buch/images/02.png',new Blob(['changed']));
+  await assert.rejects(f.store.trashLastPage(loaded),/Bild wurde zwischenzeitlich/);
+  assert.equal(trashed,null);
+});
+
 test('trash uses the approved scoped operation, removes only its catalog ID and rejects stale books',async()=>{
   const f=fixture(), loaded=await f.store.load('buch');
   f.put('books/index.json',{books:['buch','anderes'],label:'Liste'});
