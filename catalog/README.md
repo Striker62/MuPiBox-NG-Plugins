@@ -60,3 +60,7 @@ A catalog entry with the `camera` permission must explain why it needs an attach
 capabilities. Hosts predating these capabilities continue to read only
 `apps.json`, whose strict permission validation would otherwise reject the
 whole catalog. Both files reference the same verified GitHub Release assets.
+
+## Capability-specific catalog
+
+From NG Alpha 93, `capability-apps.json` is an optional feed for explicitly supported permissions. Older clients never read it. Keep entries requiring new rights out of `apps.json`; the host validates known IDs, exact permissions, versions and artifact hashes.
