@@ -87,3 +87,5 @@ body{height:100vh;} #book-admin #editor-refresh{width:100%;margin:0 0 8px;}
 #book-admin #editor-error strong{font-size:20px;}#book-admin #editor-error p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;}#book-admin #editor-error span{font-size:15px;}
 #book-admin #editor-save-status{font-size:16px;font-weight:600;max-width:none;overflow-wrap:anywhere;}
 #book-admin #admin-message{font-size:15px;}
+
+#confirm-dialog {max-width: min(32rem,90vw);border:1px solid #abc8bd;border-radius:12px;padding:24px;color:#164b54;background:#fffdf6} #confirm-dialog::backdrop {background:#1238} #confirm-dialog div {display:flex;gap:12px;margin-top:16px} #new-book {padding:12px;border:1px solid #abc8bd;border-radius:8px;margin:12px 0} #new-form {display:grid;gap:8px} [hidden] {display:none!important}

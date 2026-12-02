@@ -6,16 +6,16 @@
     "description": "MuPis musikalisches Jump-and-Run",
     "category": "games",
     "author": "MuPiBox",
-    "version": "0.1.0-alpha.10",
+    "version": "0.1.0-alpha.36",
     "permissions": [
       "controller",
       "audio",
       "storage"
     ],
-    "releaseTag": "v0.1.0-alpha.10",
+    "releaseTag": "v0.1.0-alpha.36",
     "asset": "lost-notes.mupiapp",
-    "sha256": "594a21db2ba076744d26cc959bd5b36f3afa759843c7fce431f85deb1e4e4f61",
+    "sha256": "cfebb4646eb58b596d853421a6690a29fa0eb349119332211b151da394698044",
     "icon": "examples/lost-notes/cover.jpg"
   },
-  "signature": "nR0eWlB1zvH3snzg/FIn5lsxLrmH/IJVkhNGIpi4nripbGfWqTR/bTg8e3+jV6DmJ9soumQXHEOGaldfU30LBA=="
+  "signature": "uOx1+y14XlPxg420hT1iTziGC7xwmKJv8EyB3XWzgsN2m1EHK4/g5lgazPHyj4GmgiVu2ZnhO2+aMa3vFfzECw=="
 }

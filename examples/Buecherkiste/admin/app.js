@@ -31,6 +31,26 @@
   let selected = -1;
   let importing = false;
   let importVersion = 0;
+  let savedDraft = '';
+  function snapshot() {
+    return JSON.stringify([loadedId,get('admin-title').value,get('layout').value,get('editor-cover').checked,
+      pages.map(p => [p.path || p.file.name,p.file.size,p.text,p.displayText])]);
+  }
+  function dirty() { return snapshot() !== savedDraft; }
+  function confirmTrash(message,id='') {
+    const dialog=get('confirm-dialog'), field=get('confirm-id'), submit=get('confirm-submit');
+    get('confirm-message').textContent=message;
+    get('confirm-label').hidden=!id;field.hidden=!id;field.value='';submit.disabled=Boolean(id);
+    field.oninput=()=>{submit.disabled=Boolean(id)&&field.value!==id};
+    return new Promise(resolve=>{
+      const finish=confirmed=>{
+        dialog.oncancel=null; get('confirm-cancel').onclick=null;submit.onclick=null;
+        dialog.close();resolve(confirmed&&(!id||field.value===id));
+      };
+      dialog.oncancel=event=>{event.preventDefault();finish(false)};
+      get('confirm-cancel').onclick=()=>finish(false);submit.onclick=()=>finish(true);dialog.showModal();
+    });
+  }
 
   function message(text) {
     get('admin-message').textContent = text;
@@ -46,6 +66,8 @@
       get('admin-page-heading').textContent = 'Seite ' + (selected + 1 - (get('editor-cover').checked ? 1 : 0));
       get('admin-original-name').textContent = page.file.name;
       get('admin-page-text').value = page.text;
+      get('display-text-editor').hidden = get('layout').value !== 'image-and-text';
+      get('admin-display-text').value = page.displayText ?? page.text;
       const isCover = get('editor-cover').checked && selected === 0;
       get('admin-page-text').disabled = isCover;
       if (isCover) get('admin-page-heading').textContent = 'Cover (00)';
@@ -107,9 +129,15 @@
     pages[selected].text = get('admin-page-text').value;
     get('admin-text-count').textContent = Array.from(pages[selected].text).length + ' Zeichen';
   };
+  get('admin-display-text').oninput = () => {
+    if (pages[selected]) pages[selected].displayText = get('admin-display-text').value;
+  };
+  get('layout').onchange = renderSelection;
   get('admin-up').onclick = () => { selected = movePage(pages, selected, -1); renderPages(); };
   get('admin-down').onclick = () => { selected = movePage(pages, selected, 1); renderPages(); };
-  get('admin-remove').onclick = () => {
+  get('admin-remove').onclick = async () => {
+    if (busy || importing || !pages[selected]) return;
+    if (!await confirmTrash('Seite aus dem Entwurf entfernen? Die Änderung wird mit „Buch speichern“ übernommen.')) return;
     if (selected === 0 && get('editor-cover').checked) get('editor-cover').checked = false;
     const [removed] = pages.splice(selected, 1);
     if (removed) URL.revokeObjectURL(removed.url);
@@ -121,6 +149,8 @@
     loadedId = null;
     loadedRevision = null;
     previous = null;
+    get('layout').value = 'full-page';
+    get('trash').disabled = true;
     get('editor-cover').checked = false;
     importVersion++;
     for (const page of pages) URL.revokeObjectURL(page.url);
@@ -131,18 +161,59 @@
     get('admin-discard').hidden = true;
     updateFolder();
     renderPages();
+    savedDraft = snapshot();
     message('Neuer Entwurf. Wähle die Bilder für dein Buch.');
     get('admin-title').focus();
   }
   function confirmDiscard(action) {
-    if (pages.length || get('admin-title').value) {
+    if (dirty()) {
       pendingAction = action;
       get('admin-discard-heading').textContent = 'Aktuellen Entwurf verlassen?';
       get('admin-discard').hidden = false;
       get('admin-keep').focus();
     } else action();
   }
-  get('admin-new').onclick = () => confirmDiscard(clearDraft);
+  get('admin-new').onclick = () => {
+    if (busy || importing) return;
+    confirmDiscard(() => {
+      get('new-book').hidden=false;get('new-title').value='';get('new-slug').value='';get('new-title').focus();
+    });
+  };
+  get('new-title').oninput=()=>{get('new-slug').value=folderName(get('new-title').value)};
+  get('new-cancel').onclick=()=>{if(!busy)get('new-book').hidden=true};
+  get('new-form').onkeydown=event=>{
+    if(event.key==='Enter'&&event.target.tagName==='INPUT'){event.preventDefault();get('new-submit').click()}
+  };
+  get('new-submit').onclick=async()=>{
+    if(busy||importing)return;
+    setBusy(true);
+    try{
+      const created=await store.createBook(get('new-title').value.trim(),get('new-slug').value.trim());
+      clearDraft();loadedId=created.id;previous=created;loadedRevision=created.revision;
+      get('admin-title').value=created.info.title;get('new-book').hidden=true;
+      updateFolder();savedDraft=snapshot();await loadLibrary();
+      message('Neues Buch angelegt. Jetzt Seitenbilder hinzufügen.');
+    }catch(error){showError(error)}finally{setBusy(false)}
+  };
+  get('trash').onclick=async()=>{
+    if(busy||importing||!loadedId)return;
+    const id=loadedId;
+    if(!await confirmTrash('Zum Verschieben bitte die Buch-ID eingeben: '+id,id)){message('Löschen abgebrochen.');return}
+    setBusy(true);
+    try{await store.trashBook(previous);clearDraft();await loadLibrary();message('Buch '+id+' in den Papierkorb verschoben.');}
+    catch(error){showError(error)}finally{setBusy(false)}
+  };
+  get('trash-last').onclick=async()=>{
+    if(busy||importing||!previous?.pages.length)return;
+    if(dirty()){message('Bitte Änderungen zuerst speichern oder den Entwurf verwerfen.');return}
+    setBusy(true);
+    try {
+      if(!await confirmTrash('Letzte gespeicherte Seite wirklich in den Papierkorb verschieben?'))return;
+      await store.trashLastPage(previous);
+      const id=loadedId;setBusy(false);await openBook(id);
+      message('Letzte Seite in den Papierkorb verschoben.');
+    }catch(error){showError(error)}finally{setBusy(false)}
+  };
   get('admin-keep').onclick = () => { pendingAction = null; get('admin-discard').hidden = true; };
   get('admin-discard-confirm').onclick = () => {
     get('admin-discard').hidden = true;
@@ -228,7 +299,9 @@
   }
   function setBusy(value) {
     busy = value;
-    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new']) get(id).disabled = value;
+    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = value;
+    get('trash').disabled = value || !loadedId;
+    get('trash-last').disabled = value || !previous?.pages?.length;
     get('admin-page-editor').inert = value;
     get('admin-pages').inert = value;
   }
@@ -250,7 +323,7 @@
       const data = await store.load(id);
       for (const page of data.pages) {
         const file = new File([page.blob],page.path.split('/').pop(),{type:page.blob.type});
-        incoming.push({file,url:URL.createObjectURL(file),text:page.text,path:page.path});
+        incoming.push({file,url:URL.createObjectURL(file),text:page.text,displayText:page.displayText,path:page.path});
       }
       for (const page of pages) URL.revokeObjectURL(page.url);
       pages = incoming;
@@ -259,8 +332,10 @@
       loadedRevision = data.revision;
       selected = 0;
       get('admin-title').value = data.info.title;
+      get('layout').value = data.info.layout || 'full-page';
+      savedDraft = ''; 
       get('editor-cover').checked = data.coverOnly;
-      updateFolder(); renderPages();
+      updateFolder(); renderPages(); savedDraft = snapshot();
       get('editor-save-status').textContent = 'Buch geladen. Änderungen werden erst mit „Buch speichern“ übernommen.';
       message('Seiten und Vorlesetexte geladen. Ein separates Cover hat keinen Vorlesetext.');
     } catch (error) {
@@ -288,11 +363,12 @@
     get('editor-save-status').textContent = 'Buch wird gespeichert …';
     try {
       const result = await store.save({id:get('admin-folder').value,title:get('admin-title').value,
-        pages,coverOnly:get('editor-cover').checked,previous},message);
+        pages,layout:get('layout').value,coverOnly:get('editor-cover').checked,previous},message);
       loadedId = result.id;
       previous = result;
       pages.forEach((page,i) => { page.path = result.pages[i].path; });
       loadedRevision = result.revision;
+      savedDraft = snapshot();
       get('editor-save-status').textContent = result.warning || 'Buch und index.json gespeichert.';
       message(result.warning || 'Gespeichert. Vorlesetexte bleiben vollständig erhalten.');
       if (result.warning) showError(result.warning);
@@ -304,8 +380,8 @@
     } finally { setBusy(false); }
   };
   window.addEventListener('beforeunload',event => {
-    if (pages.length || get('admin-title').value) { event.preventDefault(); event.returnValue = ''; }
+    if (dirty()) { event.preventDefault(); event.returnValue = ''; }
   });
-  updateFolder(); renderPages();
+  updateFolder(); renderPages(); savedDraft = snapshot();
   loadLibrary().catch(showError);
 })();

@@ -112,7 +112,7 @@ Kehre nach Änderungen aus einem Buch ins Regal zurück oder starte die App neu.
 ## Gerätetest
 
 Der App-Entwickler hat die drei Vorlesetasten und eigene SMB-Bücher auf MuPiBox NG Alpha 65 getestet.
-# Buchverwaltung im vertrauten Editor-Layout (1.1.1-beta.1)
+## Buchverwaltung 1.1.2-beta.1
 
 Die Verwaltung verwendet das Layout des lokalen Bucheditors: Bücherliste,
 Titel und Ordnerkennung links, Seitenminiaturen darunter sowie große
@@ -132,8 +132,8 @@ TTS-Blöcke ist auch in diesem Paket enthalten; die Verwaltung kürzt Texte
 nicht. Leere Seitentexte bleiben erhalten.
 
 „Buch speichern“ übernimmt den gesamten Entwurf und aktualisiert die
-`index.json` unter Erhalt vorhandener Einträge. Die Bearbeitung unterstützt
-derzeit `full-page`; `image-and-text` wird mit einem Hinweis abgewiesen.
+`index.json` unter Erhalt vorhandener Einträge. Die Bearbeitung unterstützt `full-page` und `image-and-text`. Beim zweiten
+Layout bleiben sichtbarer Text und Vorlesetext getrennt bearbeitbar.
 OCR bleibt im lokalen Flask-Editor, da die Admin-SDK keine OCR anbietet.
 Ungespeicherte Entwürfe gehen beim Neuladen verloren.
 
@@ -148,3 +148,22 @@ wird das gespeicherte Buch mit einer sichtbaren Warnung gemeldet; erneutes
 Speichern versucht den Listeneintrag nochmals. Bei Konflikten mit SMB-
 Änderungen das Buch neu öffnen. Ein fehlgeschlagener Upload kann ungenutzte
 Dateien hinterlassen, verändert aber noch nicht das veröffentlichte Buch.
+
+### Abgleich mit dem offiziellen Stand für Alpha 93
+
+Die integrierte Anlage neuer Bücher mit Buchtitel und Ordnername bleibt erhalten.
+Bücher und die letzte gespeicherte Seite können nach Bestätigung über die SDK
+in den Papierkorb verschoben werden; für ein ganzes Buch muss die Buch-ID
+eingegeben werden. Unvollständige Buchordner bleiben in der Liste sichtbar.
+Fehler lassen Formulare und Entwürfe geöffnet. Nur ungespeicherte Änderungen
+lösen beim Buchwechsel eine Rückfrage aus.
+
+Parallele Änderungen an Buchbeschreibung sowie geladenen Textdateien werden vor
+dem Speichern erkannt. Bestehende Bilder werden durch das Speichern nicht
+überschrieben. Die Rechte, App-ID und Bücherordner bleiben gegenüber 1.1.1 gleich.
+Der Katalogeintrag beschreibt weiterhin die bereits veröffentlichte 1.1.1.
+
+Dieser Pull Request ist auf den Bucheditor begrenzt. Die separat entwickelte
+Aufnahme-Erweiterung wird hier nicht eingeführt; diese bleibt auf ihrem eigenen
+Entwicklungszweig. Ein Hardwaretest dieses zusammengeführten Editors auf Alpha 93
+steht noch aus.

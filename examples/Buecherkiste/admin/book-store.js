@@ -42,11 +42,12 @@
       const base = 'books/' + id + '/';
       const result = await readJSON(base + 'book.json');
       const info = result.value;
-      if ((info.layout || 'full-page') !== 'full-page') throw Error('Dieses Layout bearbeitet derzeit Vollseitenbücher. Bild-und-Text-Bücher bleiben unverändert.');
+      if (!['full-page','image-and-text'].includes(info.layout || 'full-page')) throw Error('Nicht unterstütztes Buchlayout.');
       const pattern = info.imagePattern || 'images/{page:02d}.jpg';
       const matches = [...pattern.matchAll(/\{(page|page_plus_one)(?::0?([1-4])d)?\}/g)];
       if (matches.length !== 1 || !imagePath(pattern.replace(matches[0][0], '01'))) throw Error('Nicht unterstütztes Bildmuster.');
-      const rows = await listing(base + 'images');
+      const folders = await listing(base.slice(0,-1));
+      const rows = folders.some(row => row.name === 'images' && row.isDir) ? await listing(base + 'images') : [];
       const names = new Set(rows.filter(row => !row.isDir).map(row => 'images/' + row.name));
       const paths = [];
       let misses = 0;
@@ -57,14 +58,25 @@
         const actual = [path, ...['jpg','jpeg','png','webp','gif','JPG','JPEG','PNG','WEBP','GIF'].map(ext => stem + '.' + ext)].find(candidate => names.has(candidate));
         if (actual) { paths.push(actual); misses = 0; } else misses++;
       }
-      if (!paths.length) throw Error('Keine Buchseiten gefunden.');
+      
       let texts = [];
-      const speech = info.tts || info.text;
+      const textRevisions = {};
+      let displayTexts = [];
+      const speech = info.tts || info.text || (folders.some(row => row.name === 'tts') ? 'tts/pages.json' : folders.some(row => row.name === 'text') ? 'text/pages.json' : null);
       if (speech) {
         if (!textPath(speech)) throw Error('Ungültiger Vorlesetext-Pfad.');
-        const data = (await readJSON(base + speech)).value;
+        const source = await readJSON(base + speech);
+        textRevisions[speech] = source.revision;
+        const data = source.value;
         if (!Array.isArray(data.pages)) throw Error('Die Vorlesetexte enthalten keine Seitenliste.');
         texts = data.pages.map(item => typeof item === 'string' ? item : String(item?.text || ''));
+      }
+      if (info.layout === 'image-and-text' && info.text) {
+        if (!textPath(info.text)) throw Error('Ungültiger Anzeigetext-Pfad.');
+        const shown = await readJSON(base + info.text);
+        textRevisions[info.text] = shown.revision;
+        if (!Array.isArray(shown.value.pages)) throw Error('Ungültige Anzeigetexte.');
+        displayTexts = shown.value.pages.map(item => typeof item === 'string' ? item : String(item?.text || ''));
       }
       const coverOnly = imagePath(info.cover) && names.has(info.cover) && !paths.includes(info.cover);
       const ordered = coverOnly ? [info.cover, ...paths] : paths;
@@ -72,14 +84,16 @@
       for (let i = 0; i < ordered.length; i++) {
         const path = ordered[i];
         const file = await sdk.files.read(base + path);
-        pages.push({path, blob:file.blob, text:coverOnly && i === 0 ? '' : texts[i - (coverOnly ? 1 : 0)] || ''});
+        pages.push({path, revision:file.revision, blob:file.blob, displayText:displayTexts[i - (coverOnly ? 1 : 0)] || '', text:coverOnly && i === 0 ? '' : texts[i - (coverOnly ? 1 : 0)] || ''});
       }
-      return {id, info, revision:result.revision, pages, coverOnly};
+      return {id, info, revision:result.revision, textRevisions, pages, coverOnly};
     }
     async function save(draft, progress = () => {}) {
       let stage = 'Buchdaten prüfen';
       try {
       const {id, title, pages, coverOnly, previous} = draft;
+      const layout = draft.layout || previous?.info?.layout || 'full-page';
+      if (!['full-page','image-and-text'].includes(layout)) throw Error('Ungültiges Buchlayout.');
       if (!slug(id) || !title.trim() || title.length > 300) throw Error('Bitte einen gültigen Buchtitel eingeben.');
       if (!pages.length || pages.length > 200 || (coverOnly && pages.length < 2)) throw Error('Bitte mindestens eine Inhaltsseite hinzufügen (höchstens 200 Bilder).');
       const lines = (coverOnly ? pages.slice(1) : pages).map(page => ({text:page.text}));
@@ -95,6 +109,9 @@
         stage = 'Buchrevision prüfen';
         const current = await readJSON('books/' + id + '/book.json');
         if (current.revision !== previous.revision) throw Error('Das Buch wurde zwischenzeitlich geändert. Bitte neu öffnen.');
+        for (const [path,revision] of Object.entries(previous.textRevisions || {})) {
+          if ((await readJSON('books/' + id + '/' + path)).revision !== revision) throw Error('Die Texte wurden zwischenzeitlich geändert. Bitte neu öffnen.');
+        }
       }
       const generation = 'edit-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
       const base = 'books/' + id + '/';
@@ -117,10 +134,19 @@
       const tts = 'tts/' + generation + '.json';
       stage = 'Vorlesetexte speichern: ' + base + tts;
       progress('Vorlesetexte speichern …');
-      await sdk.files.write(base + tts, speech, {expectedRevision:''});
+      const speechSaved = await sdk.files.write(base + tts, speech, {expectedRevision:''});
+      const textRevisions = {[tts]:speechSaved.revision};
+      let displayPath = '';
+      if (layout === 'image-and-text') {
+        displayPath = 'text/' + generation + '.json';
+        const display = jsonBlob({pages:(coverOnly ? pages.slice(1) : pages).map(page => ({text:page.displayText ?? page.text}))});
+        const shown = await sdk.files.write(base + displayPath, display, {expectedRevision:''});
+        textRevisions[displayPath] = shown.revision;
+      }
       const ext = output[coverOnly ? 1 : 0].split('.').pop();
-      const info = {...(previous?.info || {}), id, title, layout:'full-page', firstPage:1,
+      const info = {...(previous?.info || {}), id, title, layout, firstPage:1,
         cover:output[0], imagePattern:reuse ? previous.info.imagePattern : 'images/' + generation + '-{page:02d}.' + ext, tts};
+      if (displayPath) info.text = displayPath;
       stage = 'Buchbeschreibung speichern: ' + base + 'book.json';
       progress('Buchbeschreibung speichern …');
       const saved = await sdk.files.write(base + 'book.json', jsonBlob(info), {expectedRevision:previous?.revision || ''});
@@ -131,8 +157,8 @@
         if (!index.value.books.includes(id)) index.value.books.push(id);
         await sdk.files.write('books/index.json', jsonBlob(index.value), {expectedRevision:index.revision});
       } catch (error) { warning = 'Buch gespeichert, aber index.json nicht aktualisiert: ' + error.message + ' Bitte erneut speichern.'; }
-      return {id, info, revision:saved.revision, warning, coverOnly,
-        pages:pages.map((page,i) => ({path:output[i],text:page.text,blob:page.file}))};
+      return {id, info, revision:saved.revision, textRevisions, warning, coverOnly,
+        pages:pages.map((page,i) => ({path:output[i],text:page.text,displayText:page.displayText,blob:page.file}))};
       } catch (error) {
         const detail = error?.message || String(error);
         const explanation = /read.only file system|EROFS/i.test(detail)
@@ -140,7 +166,38 @@
         throw Error(stage + ': ' + detail + explanation);
       }
     }
-    return {list, load, save};
+    async function createBook(title,id) {
+      if (!slug(id) || !title || title.length > 300) throw Error('Buchtitel und gültiger Ordnername erforderlich (Buchstaben, Zahlen, _ und -).');
+      const rows = await listing('books');
+      if (rows.some(row => row.name === id)) throw Error('Buch existiert bereits.');
+      const info={title,cover:'images/01.jpg',imagePattern:'images/{page:02d}.jpg',layout:'full-page'};
+      const saved=await sdk.files.write('books/'+id+'/book.json',jsonBlob(info),{expectedRevision:''});
+      return {id,info,revision:saved.revision,pages:[],coverOnly:false};
+    }
+    async function trashBook(previous) {
+      if (!previous || !slug(previous.id)) throw Error('Kein Buch ausgewählt.');
+      const path='books/'+previous.id;
+      if ((await readJSON(path+'/book.json')).revision !== previous.revision) throw Error('Das Buch wurde zwischenzeitlich geändert. Bitte neu öffnen.');
+      // Remove only this ID; stale catalog writes must not erase another book.
+      const index=await catalog();
+      index.value.books=index.value.books.filter(id=>id!==previous.id);
+      await sdk.files.write('books/index.json',jsonBlob(index.value),{expectedRevision:index.revision});
+      try { await sdk.files.trash(path,{confirmName:previous.id}); }
+      catch(error) {
+        try { index.value.books.push(previous.id); const current=await catalog(); if(!current.value.books.includes(previous.id)){current.value.books.push(previous.id);await sdk.files.write('books/index.json',jsonBlob(current.value),{expectedRevision:current.revision});} } catch {}
+        throw error;
+      }
+    }
+    async function trashLastPage(previous) {
+      if (!previous || !slug(previous.id) || !previous.pages.length) throw Error('Keine gespeicherte Seite vorhanden.');
+      const page=previous.pages.at(-1), base='books/'+previous.id+'/';
+      if (!imagePath(page.path)) throw Error('Ungültiger Seitenpfad.');
+      if ((await readJSON(base+'book.json')).revision !== previous.revision) throw Error('Das Buch wurde zwischenzeitlich geändert. Bitte neu öffnen.');
+      const current=await sdk.files.read(base+page.path);
+      if (page.revision && current.revision !== page.revision) throw Error('Das Bild wurde zwischenzeitlich geändert. Bitte neu öffnen.');
+      await sdk.files.trash(base+page.path,{confirmName:page.path.split('/').pop(),expectedRevision:current.revision});
+    }
+    return {list, load, save, createBook, trashBook, trashLastPage};
   }
   if (typeof module !== 'undefined') module.exports = {create};
   if (typeof window !== 'undefined') window.BookStore = {create};

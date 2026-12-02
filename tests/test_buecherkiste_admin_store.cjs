@@ -89,3 +89,49 @@ test('read-only failures name the saving step and retain the published book',asy
   });
   assert.equal(f.data.get('books/buch/book.json'),original);
 });
+
+test('new-book form can create an empty book, rejects duplicate IDs and propagates write failures',async()=>{
+  const f=fixture();
+  const created=await f.store.createBook('Ein neues Buch','neu');
+  assert.equal(created.info.title,'Ein neues Buch');
+  assert.deepEqual((await f.store.load('neu')).pages,[]);
+  await assert.rejects(f.store.createBook('Anderes Buch','neu'),/existiert/);
+  await assert.rejects(f.store.createBook('Ungültig','../neu'),/gültiger/);
+  f.sdk.files.write=async()=>{throw Error('read-only file system')};
+  await assert.rejects(f.store.createBook('Noch eines','weiter'),/read-only/);
+});
+
+test('image-and-text books preserve separate display and speech texts across save and reorder',async()=>{
+  const f=fixture();
+  const info=JSON.parse(await f.data.get('books/buch/book.json').blob.text());
+  f.put('books/buch/book.json',{...info,layout:'image-and-text',text:'text/pages.json'});
+  f.put('books/buch/text/pages.json',{pages:[{text:'Sichtbar A'},{text:'Sichtbar B'}]});
+  const loaded=await f.store.load('buch'), input=draft(loaded);
+  [input.pages[1],input.pages[2]]=[input.pages[2],input.pages[1]];
+  const saved=await f.store.save(input);
+  assert.equal(saved.info.layout,'image-and-text');
+  const updated=await f.store.load('buch');
+  assert.deepEqual(updated.pages.slice(1).map(p=>p.displayText),['Sichtbar B','Sichtbar A']);
+  assert.deepEqual(updated.pages.slice(1).map(p=>p.text),['','Lang '.repeat(500)]);
+});
+
+test('external text edits are rejected before publishing another generation',async()=>{
+  const f=fixture(), input=draft(await f.store.load('buch'));
+  f.put('books/buch/tts/pages.json',{pages:[{text:'Parallel geändert'}]});
+  await assert.rejects(f.store.save(input),/Texte wurden zwischenzeitlich/);
+  assert.equal(f.writes.length,0);
+});
+
+test('trash uses the approved scoped operation, removes only its catalog ID and rejects stale books',async()=>{
+  const f=fixture(), loaded=await f.store.load('buch');
+  f.put('books/index.json',{books:['buch','anderes'],label:'Liste'});
+  let trashed;
+  f.sdk.files.trash=async(path,options)=>{trashed={path,options}};
+  await f.store.trashBook(loaded);
+  assert.deepEqual(trashed,{path:'books/buch',options:{confirmName:'buch'}});
+  assert.deepEqual(JSON.parse(await f.data.get('books/index.json').blob.text()),{books:['anderes'],label:'Liste'});
+  f.put('books/buch/book.json',{...loaded.info,title:'Parallel geändert'});
+  trashed=null;
+  await assert.rejects(f.store.trashBook(loaded),/zwischenzeitlich/);
+  assert.equal(trashed,null);
+});
