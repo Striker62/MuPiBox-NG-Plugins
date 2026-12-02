@@ -31,7 +31,7 @@
     },
     "community.buecherkiste": {
       "publishedAt": "2026-11-08T21:33:28Z",
-      "updatedAt": "2026-11-20T22:58:27Z"
+      "updatedAt": "2026-11-26T15:42:16Z"
     },
     "community.mupi-beatbox": {
       "publishedAt": "2026-11-14T01:33:14Z",
@@ -80,6 +80,10 @@
     "community.mupi-run-native": {
       "publishedAt": "2026-11-21T06:41:27Z",
       "updatedAt": "2026-11-22T21:16:08Z"
+    },
+    "community.countdown": {
+      "publishedAt": "2026-12-01T23:27:01Z",
+      "updatedAt": "2026-12-01T23:27:01Z"
     }
   }
 }

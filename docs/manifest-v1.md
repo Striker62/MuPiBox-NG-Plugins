@@ -47,31 +47,30 @@ Example manifest:
 | `runtime` | `"web"` or experimental `"qtquick-scene"` (declarative JSON; no QML code) |
 | `entry`, `icon` | Relative paths inside the package, no absolute paths or `..` |
 | `cover` | Optional raster home-tile image (PNG/JPG/JPEG/WebP) relative to the package root; not the app background |
-| `permissions` | Requested privileges, **not grants**: `storage`, `controller`, `audio`, `camera`, `photo-save`, `shared-assets`, `links`, `homeassistant`, `device-status`, `playback`, `playback-control` (`network` is reserved in the packaging schema for backwards compatibility but not supported by the host; see [SDK API reference](sdk-api-reference.md)) |
-| `permissionReasons` | Optional developer explanations per requested permission (plain text, nonblank, up to 300 UTF-8 bytes each); does not grant any privileges. Requires a host supporting this field. |
+| `permissions` | Requested privileges, **not grants**: `storage`, `controller`, `audio`, `camera`, `photo-save`, `shared-assets`, `links`, `homeassistant`, `device-status`, `playback`, `playback-control`, `cover-art`, `coloring-pages` (`network` is reserved in the packaging schema for backwards compatibility but not supported by the host; see [SDK API reference](sdk-api-reference.md)) |
 | `networkHosts` | Explicit hostname allowlist **required** when requesting `network` |
 | `category` | Preferred native menu location: `games`, `creative`, `learning`, `tools`, or `other` (defaults to `games`) |
 | `display` | Preferred orientation, minimum size and optional native MuPiBox chrome settings |
 | `galleryDirectories` | Optional, scoped album directory declarations; requires `photo-save` |
 | `sharedDirectories` | Optional explicit SMB directory allowlist; requires `shared-assets`; max 8 paths |
 
+**Owner-managed settings pages (declarative):** Apps may optionally declare
+`adminSettings` in the manifest. MuPiBox renders a form in its existing
+authenticated Admin UI, with typed fields and defaults. The app can read only
+its own non-secret values via `MuPiBoxSDK.config.get()` when `storage` is
+approved. There is no second sign-in, app-authored Admin HTML or write method
+in the normal SDK. [Full German developer/AI guide](admin-settings-ai-guide.de.md)
+and [working example](../examples/admin-settings-demo/README.md).
+
+**Custom management pages:** Optional `admin.entry` adds a fully interactive
+app-owned page in the existing NG Admin interface without a second login.
+The page runs in an opaque-origin iframe and calls only the host-provided
+`MuPiBoxAdminSDK` for explicitly approved scoped file and settings
+operations. Optional `permissionReasons` explain requested permission
+grants to the user. [German security, API and AI developer guide](admin-pages-ai-guide.de.md).
+Since NG Alpha 87, `admin.capabilities` may include `audio.record`, with a required `permissionReasons["admin.audio.record"]`, `shared-assets` and scoped directories. [Recording API and demo](community-admin-audio-recording.md).
+
 **Compatibility:** An app supporting API `1` must not assume later additions or the presence of a physical controller. A host must reject unsupported API versions and unknown permission names, and may deny any requested privilege.
-
-### Developer permission explanations
-
-NG hosts with the Community App security approval UI (alpha.83 development) can display app-authored reasons in the permission view. Example fragment:
-
-```json
-{
-  "permissions": ["controller", "storage"],
-  "permissionReasons": {
-    "controller": "Select a board cell and confirm a move with the gamepad.",
-    "storage": "Remember the selected difficulty locally."
-  }
-}
-```
-
-Only keys already present in `permissions` are allowed. Each reason is plain text, nonblank and at most 300 UTF-8 bytes. Reasons are optional for existing manifests; describe every requested permission in new first-party releases. The Admin still independently grants or revokes permissions. The text is a developer claim, not a security guarantee. Hosts with strict manifest decoding that predate support can reject this field; verify the target NG release before publishing an update.
 
 **Packaging restrictions implemented by the validator:** 200 files max, 50 MiB total uncompressed, 20 MiB per file, max 1 MiB manifest, no absolute paths, traversal paths, symbolic links, duplicate paths or case-insensitive collisions. Host enforcement must repeat checks and enforce time/CPU/memory/file limits. Invalid packages must never be extracted directly into system directories.
 

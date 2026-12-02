@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "app": {
+    "id": "official.mupi-lost-notes",
+    "name": "MuPi und die verlorenen Noten",
+    "description": "MuPis musikalisches Jump-and-Run",
+    "category": "games",
+    "author": "MuPiBox",
+    "version": "0.1.0-alpha.36",
+    "permissions": [
+      "controller",
+      "audio",
+      "storage"
+    ],
+    "releaseTag": "v0.1.0-alpha.36",
+    "asset": "lost-notes.mupiapp",
+    "sha256": "cfebb4646eb58b596d853421a6690a29fa0eb349119332211b151da394698044",
+    "icon": "examples/lost-notes/cover.jpg"
+  },
+  "signature": "uOx1+y14XlPxg420hT1iTziGC7xwmKJv8EyB3XWzgsN2m1EHK4/g5lgazPHyj4GmgiVu2ZnhO2+aMa3vFfzECw=="
+}
