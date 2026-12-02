@@ -1,4 +1,4 @@
-/* Beispielcode zu einer vorgeschlagenen API, NICHT auf NG main lauffähig. */
+/* Admin SDK example for NG Alpha 92. */
 (() => {
   'use strict';
 
@@ -19,7 +19,8 @@
   async function loadSettings() {
     const result = await sdk.settings.get();
     currentSettings = result.value && typeof result.value === 'object' ? result.value : {};
-    revision = result.revision ?? null;
+    if (typeof result.revision !== "string") throw Error("Ungültige Revision");
+    revision = result.revision;
     el('display-name').value = String(currentSettings.displayName ?? '');
     el('auto-read').checked = currentSettings.autoRead === true;
   }
@@ -51,6 +52,7 @@
       };
       const result = await sdk.settings.set(next, {expectedRevision: revision});
       currentSettings = next;
+      if (typeof result.revision !== "string") throw Error("Bitte gespeicherten Stand neu laden");
       revision = result.revision;
       status('Einstellungen sicher gespeichert.');
     } catch (error) {

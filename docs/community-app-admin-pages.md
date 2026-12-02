@@ -1,131 +1,46 @@
-# Community-Apps: eigene lokale Admin-Seiten (Entwicklerleitfaden / RFC)
+# Community-Apps: eigene lokale Admin-Seiten
 
-**Status: VORSCHLAG – die beschriebenen Host-Routen und MuPiBoxAdminSDK-Methoden existieren auf main noch nicht. Nicht als bereits verfügbar bewerben.** Der Paket-Validator lehnt das vorgeschlagene Manifest-Feld admin derzeit mit „unknown manifest fields: admin“ ab; Host und Validator müssen gemeinsam erweitert werden.
-Host-Spezifikation: MuPiBox-NG/docs/community-app-admin-pages-rfc.md.
+**Verfügbar in MuPiBox NG Alpha 92.** Die ursprüngliche RFC ist durch den
+implementierten Admin-SDK-Vertrag abgelöst. Die laufzeitunabhängige
+Verwaltung ist ab Alpha 84 dokumentiert; Audioaufnahme ab Alpha 87.
 
-## Für wen?
+Die vollständige, aktuelle Spezifikation einschließlich Manifest,
+Admin-Capabilities, Revisionsschutz, Dateigrenzen und Sicherheitsmodell:
+[Eigene Admin-Webseiten für Community-Apps](admin-pages-ai-guide.de.md).
+Für Audioaufnahme siehe [Audioaufnahme im Admin-SDK](community-admin-audio-recording.md).
 
-Jede Community-App kann künftig optional eine eigene Webseite bereitstellen, die im MuPiBox-NG-Adminbereich unter **Community-Apps → Installierte Apps → Einstellungen** erscheint. Sie benötigt **keinen** separaten Webserver und keinen zusätzlichen Port. Die normale Web-/Qt-Community-App kann weiterhin ohne Admin-Seite betrieben werden.
+## Minimales, ausführbares Beispiel
 
-Die Admin-Seite soll ausschließlich von authentifizierten Administratoren im Browser geöffnet werden. Die normale App, der Kinder-Touchscreen und die reguläre Browser-Vorschau bleiben in ihren bisherigen SDK-Rechten.
+[docs/examples/community-admin](examples/community-admin/) enthält ein
+kleines installierbares Beispiel: normale App ohne Admin-Rechte,
+separate Admin-Seite mit Einstellungen und Liste eigener Bücher.
+Die Admin-Seite wird ausschließlich über die bestehende, authentifizierte
+MuPiBox-Verwaltung geöffnet; ein eigener Webserver ist nicht erforderlich.
 
-## Deklaration im Manifest (geplanter Vertrag)
+```bash
+python3 tools/mupiapp.py pack docs/examples/community-admin dist/community-admin.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/community-admin.mupiapp
+node --check docs/examples/community-admin/admin/admin.js
+```
 
-~~~json
-{
-  "apiVersion": "1",
-  "id": "community.buecherkiste",
-  "name": "Bücherkiste",
-  "version": "1.1.0",
-  "runtime": "web",
-  "entry": "index.html",
-  "permissions": ["shared-assets", "audio"],
-  "sharedDirectories": ["books"],
-  "admin": {
-    "entry": "admin/index.html",
-    "capabilities": [
-      "settings.read", "settings.write",
-      "files.list", "files.read", "files.write", "files.trash"
-    ],
-    "directories": ["books"]
-  }
-}
-~~~
+Die Admin-API wird vom Host injiziert, nicht vom Plugin simuliert.
+Bei verweigerter Freigabe, fehlender Sitzung, Revisionskonflikt oder
+fehlendem SDK darf die App keinen erfolgreichen Schreibvorgang anzeigen.
+Vor dem Speichern den aktuellen Revisionswert lesen. Bei HTTP 409
+den Stand neu laden und Änderungen bewusst erneut anwenden.
+Bei neuen Dateien ist expectedRevision eine leere Zeichenkette, keine
+Null. Es gibt keinen beliebigen Dateisystem- oder Netzwerkzugriff.
 
-admin.entry = einziger Einstiegspunkt der Administrationsseite; admin.capabilities = genau benötigte, deklarierte Features; admin.directories = Teilmenge bereits genehmigter sharedDirectories. Ohne admin-Feld läuft die App unverändert. Eine Admin-Seite ist kein Ersatz für eine Manifest-Berechtigung und kein automatischer Admin-Zugriff für die normale App.
+## Abnahme auf dem Zielgerät
 
-## Struktur des App-Pakets
+1. Paket mit Admin-Rechten installieren, benötigte Capabilities einzeln prüfen.
+2. App-Verwaltung öffnen, Einstellungen laden und speichern, neu öffnen.
+3. Schreibrecht widerrufen: ein erneuter Schreibversuch muss scheitern.
+4. Eine zweite Sitzung ändert Einstellungen: der ältere Revisionswert
+   darf nicht überschreiben.
+5. Die normale Touch-App darf keine Admin-Bridge besitzen.
+6. App aktualisieren; Einstellungen und app-eigene Dateien müssen erhalten bleiben.
 
-~~~text
-community.buecherkiste/
-├── manifest.json
-├── index.html                 # Kinder-/Lesemodus
-├── app.js
-└── admin/
-    ├── index.html             # Browser-Verwaltung
-    ├── admin.js
-    └── admin.css
-~~~
-
-Die **Daten** liegen nicht im App-Paket, sondern persistent unter CommunityApps/community.buecherkiste/books/ bzw. in privaten, durch den Host verwalteten App-Einstellungen. Dadurch überstehen sie ein Update der .mupiapp-Datei.
-
-## Geplante Methoden im separaten Admin-SDK
-
-~~~js
-const admin = window.MuPiBoxAdminSDK;
-
-// Einstellungen (app-privates JSON)
-const {value, revision} = await admin.settings.get();
-const saved = await admin.settings.set(
-  {...value, readingSpeed: 1.0},
-  {expectedRevision: revision}
-);
-
-// Dateiliste, app-gebundene freigegebene Verzeichnisse
-const listing = await admin.files.list("books");
-// listing = {entries:[{name,path,isDir,size,modified}], truncated:false}
-
-// Datei mit Revision lesen
-const {blob, revision: fileRevision} =
-  await admin.files.read("books/mein-buch/book.json");
-const json = JSON.parse(await blob.text());
-
-// Neue Datei nur anlegen, wenn sie noch nicht existiert
-const created = await admin.files.write(
-  "books/neues-buch/book.json",
-  new Blob([JSON.stringify({title:"Neues Buch"}, null, 2)],
-           {type:"application/json"}),
-  {expectedRevision:null}
-);
-
-// Bestehende Datei nur überschreiben, falls Revision unverändert ist
-await admin.files.write(
-  "books/mein-buch/book.json",
-  new Blob([JSON.stringify({...json, title:"Neuer Titel"})],
-           {type:"application/json"}),
-  {expectedRevision:fileRevision}
-);
-
-// Vollständigen eigenen Buchordner nach klarer Nutzerbestätigung
-// in den hostverwalteten Papierkorb verschieben:
-await admin.files.trash("books/mein-buch");
-~~~
-
-Die **Methodennamen sind noch nicht implementiert**. Für unbekannte/ältere Hosts muss die Oberfläche eine Fehlermeldung wie „Admin-SDK wird von dieser MuPiBox-Version nicht unterstützt“ zeigen und darf keine Pseudodaten speichern oder Erfolg vortäuschen.
-
-## Beispiele für den Entwickler
-
-Im Verzeichnis docs/examples/community-admin/ liegen:
-- manifest.json: Beispiel-Deklaration (noch nicht installierbar als fertiges Feature).
-- index.html: minimales Administrationsformular.
-- admin.js: settings.get/set und Capability-/Fehlerbehandlung mit Revisionsschutz.
-
-In einer realen App diese admin-Dateien ins Paket kopieren und den Manifest-Einstiegspunkt setzen. Die Webseite wird nicht separat über einen Port veröffentlicht; nach Einführung der Host-Funktion öffnet die MuPiBox-Administration sie über ihren „Einstellungen“-Button.
-
-## Integration in die Bücherkiste
-
-1. Den derzeitigen Entwickler-Stand des Buch-Editors sichern; **keine zweite Editorimplementierung beginnen**.
-2. Editor aus der Kinder-Webansicht optional nach admin/index.html übernehmen. Die dreifache Tassen-Geste darf keine Admin-Rechte freischalten.
-3. Beim Öffnen via admin.files.list("books") vorhandene Ordner auflisten; aus book.json und images/, tts/pages.json bzw. text/pages.json befüllen.
-4. Bearbeitung von Titel, Bildern, Seitenreihenfolge und Texten über die bestehende UI; vor Speichern prüfen, ob der Buchdatensatz seit Öffnen verändert wurde.
-5. Dateien innerhalb der Buch-Unterordner schreiben, erst danach den Index aktualisieren; fehlgeschlagenes Speichern nachvollziehbar melden.
-6. Entfernen: eindeutige Bestätigung, anschließend files.trash des vollständigen eigenen Buchordners; eingebettete Demo-Bücher sind unveränderlich.
-7. Nach erfolgreichem Speichern Regal neu laden; weder durch App- noch durch NG-Update dürfen persönliche SMB-Bücher verlorengehen.
-
-## Sicherheitsgrenzen
-
-- Die Admin-Cookies verbleiben im vertrauenswürdigen MuPiBox-Parent; iframe besitzt eine isolierte, **nicht same-origin** Sandbox.
-- App-Code erhält keine System-/Dateipfade, keine Home-Assistant-/Spotify-/Music-Assistant-Tokens, keine freien HTTP-Anfragen mit Admin-Cookies.
-- Dateifunktionen werden hostseitig bei **jeder** Operation authentifiziert, app-spezifisch begrenzt, über Erweiterung/Signatur validiert und atomar ausgeführt.
-- V1: max. 8 MiB pro Bild, 256 KiB pro JSON, 64 KiB Einstellungen; app-bezogenes Gesamtkontingent und Trash-Retention vor Implementierung finalisieren.
-- Nach Änderungen und Updates nur mit Admin-Login weiterarbeiten. Keine Speicherung von Nutzerdaten in LocalStorage als alleinige Datenquelle.
-- Bei fehlender Berechtigung, Revisionskonflikt (409), beschädigter JSON oder fehlender Datei immer einen sichtbaren Fehler melden.
-
-## Akzeptanzkriterien / Definition of Done
-
-- Host enthält unterstützten Manifest-Parser, isolierten Admin-Runner, gesicherte Dateischnittstelle, persistenten Einstellungsdatenspeicher und Admin-UI-Button.
-- SDK enthält eigenständiges MuPiBoxAdminSDK mit Tests und klarer Fehlerbehandlung.
-- Kein app-admin-Zugriff vom normalen Plugin-iframe/Touchscreen.
-- Bücherkiste kann eigene Bücher anlegen, neu laden, verändern und sicher entfernen, ohne Paket- oder andere App-Dateien zu verändern.
-- Automatisierte Negativtests: Cross-App-Zugriff, Path Traversal, Symlink, CSRF, ohne Admin-Sitzung, ungültige Dateien, große Daten, Konflikte und Race Conditions.
-- Dokumentation, reale Geräte-Tests und Update-/Restore-Test abgeschlossen. Erst dann als fertiges Feature ankündigen und veröffentlichen.
+Automatische Paketvalidierung und Syntaxprüfung ersetzen diese
+Geräteabnahme nicht. Für ein umfassenderes Praxisbeispiel siehe
+[Bücherkiste](../examples/Buecherkiste/) und deren Admin-Code.

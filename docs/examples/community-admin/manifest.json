@@ -2,15 +2,31 @@
   "apiVersion": "1",
   "id": "community.admin-demo",
   "name": "Admin-Demo",
-  "description": "Dokumentationsbeispiel für eine künftige lokale Admin-Seite",
+  "description": "Minimalbeispiel einer lokalen, authentifizierten App-Verwaltung",
   "version": "0.1.0",
   "runtime": "web",
   "entry": "index.html",
-  "permissions": ["shared-assets"],
-  "sharedDirectories": ["books"],
+  "permissions": [
+    "shared-assets"
+  ],
+  "sharedDirectories": [
+    "books"
+  ],
   "admin": {
     "entry": "admin/index.html",
-    "capabilities": ["settings.read", "settings.write", "files.list"],
-    "directories": ["books"]
+    "capabilities": [
+      "settings.read",
+      "settings.write",
+      "files.list"
+    ],
+    "directories": [
+      "books"
+    ]
+  },
+  "permissionReasons": {
+    "shared-assets": "Listet den eigenen Bücherordner auf.",
+    "admin.settings.read": "Lädt die gespeicherten Demo-Einstellungen.",
+    "admin.settings.write": "Speichert die ausdrücklich bearbeiteten Demo-Einstellungen.",
+    "admin.files.list": "Listet ausschließlich den eigenen Bücherordner auf."
   }
 }
