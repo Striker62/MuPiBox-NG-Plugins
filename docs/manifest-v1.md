@@ -1,5 +1,6 @@
 # `.mupiapp` format: v1 (Developer Preview)
 
+
 A `.mupiapp` is a ZIP archive with `manifest.json` **at archive root**. The root also contains the app's HTML entry point and every referenced CSS/JS/WASM/image asset. No remote CDN is required for the reference app.
 
 Example:
