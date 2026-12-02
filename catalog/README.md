@@ -64,3 +64,7 @@ whole catalog. Both files reference the same verified GitHub Release assets.
 ## Capability-specific catalog
 
 From NG Alpha 93, `capability-apps.json` is an optional feed for explicitly supported permissions. Older clients never read it. Keep entries requiring new rights out of `apps.json`; the host validates known IDs, exact permissions, versions and artifact hashes.
+
+## Alpha release policy
+
+NG Alpha is the public testing channel, not a stable release. Features available in Alpha do not need additional experimental or preview labels solely because real-device or integration tests remain open. Document concrete limitations and outstanding tests separately; security, privacy, licensing and package validation remain mandatory.
