@@ -13,6 +13,33 @@
     ['schwimmbad','Schwimmbad · Mädchen'],['schwimmbad-junge','Schwimmbad · Junge'],['ausflug','Ausflug · Freunde'],
     ['weihnachtsmann','Weihnachtsmann'],['sankt-martin','St. Martin · Laternenumzug'],['halloween','Halloween · freundliche Kostüme']
   ].map(([id,label])=>({id,label}));
+  const adventPictures=[
+    {"id":"waldwinter-01","label":"Waldweihnacht 01 · Winterkalender","asset":"assets/advent-waldwinter/01-winterkalender.jpg"},
+    {"id":"waldwinter-02","label":"Waldweihnacht 02 · Schneeballspaß","asset":"assets/advent-waldwinter/02-schneeballspass.jpg"},
+    {"id":"waldwinter-03","label":"Waldweihnacht 03 · Sterne basteln","asset":"assets/advent-waldwinter/03-sterne-basteln.jpg"},
+    {"id":"waldwinter-04","label":"Waldweihnacht 04 · Schneefreunde","asset":"assets/advent-waldwinter/04-schneefreunde.jpg"},
+    {"id":"waldwinter-05","label":"Waldweihnacht 05 · Die Karottennase","asset":"assets/advent-waldwinter/05-die-karottennase.jpg"},
+    {"id":"waldwinter-06","label":"Waldweihnacht 06 · Hilfe für den Nikolaus","asset":"assets/advent-waldwinter/06-hilfe-fuer-den-nikolaus.jpg"},
+    {"id":"waldwinter-07","label":"Waldweihnacht 07 · Plätzchenbackstube","asset":"assets/advent-waldwinter/07-plaetzchenbackstube.jpg"},
+    {"id":"waldwinter-08","label":"Waldweihnacht 08 · Bunte Wunschbilder","asset":"assets/advent-waldwinter/08-bunte-wunschbilder.jpg"},
+    {"id":"waldwinter-09","label":"Waldweihnacht 09 · Wintermarkt","asset":"assets/advent-waldwinter/09-wintermarkt.jpg"},
+    {"id":"waldwinter-10","label":"Waldweihnacht 10 · Besuch im Hühnerhof","asset":"assets/advent-waldwinter/10-besuch-im-huehnerhof.jpg"},
+    {"id":"waldwinter-11","label":"Waldweihnacht 11 · Schlittenfahrt","asset":"assets/advent-waldwinter/11-schlittenfahrt.jpg"},
+    {"id":"waldwinter-12","label":"Waldweihnacht 12 · Kleine Überraschung","asset":"assets/advent-waldwinter/12-kleine-ueberraschung.jpg"},
+    {"id":"waldwinter-13","label":"Waldweihnacht 13 · Laternenwanderung","asset":"assets/advent-waldwinter/13-laternenwanderung.jpg"},
+    {"id":"waldwinter-14","label":"Waldweihnacht 14 · Kleiner Geschenkehelfer","asset":"assets/advent-waldwinter/14-kleiner-geschenkehelfer.jpg"},
+    {"id":"waldwinter-15","label":"Waldweihnacht 15 · Duftende Ofenäpfel","asset":"assets/advent-waldwinter/15-duftende-ofenaepfel.jpg"},
+    {"id":"waldwinter-16","label":"Waldweihnacht 16 · Erste Runde auf dem Eis","asset":"assets/advent-waldwinter/16-erste-runde-auf-dem-eis.jpg"},
+    {"id":"waldwinter-17","label":"Waldweihnacht 17 · Das Kekshäuschen","asset":"assets/advent-waldwinter/17-das-kekshaeuschen.jpg"},
+    {"id":"waldwinter-18","label":"Waldweihnacht 18 · Gemeinsam singen","asset":"assets/advent-waldwinter/18-gemeinsam-singen.jpg"},
+    {"id":"waldwinter-19","label":"Waldweihnacht 19 · Kleines Winterkonzert","asset":"assets/advent-waldwinter/19-kleines-winterkonzert.jpg"},
+    {"id":"waldwinter-20","label":"Waldweihnacht 20 · Stern am Fenster","asset":"assets/advent-waldwinter/20-stern-am-fenster.jpg"},
+    {"id":"waldwinter-21","label":"Waldweihnacht 21 · Geschenke für Freunde","asset":"assets/advent-waldwinter/21-geschenke-fuer-freunde.jpg"},
+    {"id":"waldwinter-22","label":"Waldweihnacht 22 · Überraschung für die Großeltern","asset":"assets/advent-waldwinter/22-ueberraschung-fuer-die-grosseltern.jpg"},
+    {"id":"waldwinter-23","label":"Waldweihnacht 23 · Bunte Geschenkpäckchen","asset":"assets/advent-waldwinter/23-bunte-geschenkpaeckchen.jpg"},
+    {"id":"waldwinter-24","label":"Waldweihnacht 24 · Fest im Winterwald","asset":"assets/advent-waldwinter/24-fest-im-winterwald.jpg"}
+  ];
+  function adventAsset(id){const picture=adventPictures.find(p=>p.id===id);return picture?picture.asset:eventGifs.some(gif=>gif.id===id)?"assets/events/"+id+".gif":"";}
   function unitsFor(item){
     if(item.units!==undefined){
       if(!Array.isArray(item.units)||!item.units.length||item.units.length>4||new Set(item.units).size!==item.units.length||item.units.some(unit=>!allUnits.includes(unit)))throw Error('Bitte mindestens eine Zeiteinheit auswählen.');
@@ -73,12 +100,22 @@
       if(eventGif!==''&&!eventGifs.some(gif=>gif.id===eventGif))throw Error('Ungültiges Ereignis-GIF.');
       if(typeof speechText!=='string'||speechText.length>500||speechText.includes('\0'))throw Error('Der eigene Vorlesetext darf höchstens 500 Zeichen enthalten.');
       if(speechText.split('{restzeit}').length>2)throw Error('Bitte die Restzeit nur einmal im Vorlesetext einsetzen.');
-      if(!['numbers','dial','hands'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
+      if(!['numbers','dial','hands','advent'].includes(display))throw Error('Ungültige Countdown-Darstellung.');
+      const adventDoors=item.adventDoors===undefined?Array.from({length:24},(_,i)=>eventGifs[i%eventGifs.length].id):item.adventDoors;
+      const adventResetToken=item.adventResetToken===undefined?'':item.adventResetToken;
+      if(typeof adventResetToken!=='string'||(adventResetToken!==''&&!/^[a-f0-9]{24}$/.test(adventResetToken)))throw Error('Ungültiger Türchen-Reset.');
+      const adventTest=item.adventTest===undefined?false:item.adventTest;
+      const adventShuffle=item.adventShuffle===undefined?false:item.adventShuffle;
+      if(typeof adventShuffle!=='boolean')throw Error('Ungültige Türchen-Anordnung.');
+      const adventImages=item.adventImages===undefined?Array(24).fill(''):item.adventImages;
+      if(!Array.isArray(adventImages)||adventImages.length!==24||adventImages.some(path=>!picture(path)))throw Error('Ungültiges eigenes Türchenbild.');
+      if(typeof adventTest!=='boolean')throw Error('Ungültiger Adventskalender-Testmodus.');
+      if(!Array.isArray(adventDoors)||adventDoors.length!==24||adventDoors.some(id=>!adventAsset(id)))throw Error('Bitte für alle 24 Türchen ein gültiges Bild/GIF wählen.');
       if(typeof waitStart!=='string'||(waitStart!==''&&!Number.isFinite(Date.parse(waitStart))))throw Error('Ungültiger Startzeitpunkt.');
       if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
       if(![...allUnits,'sleeps'].includes(fingerUnit))throw Error('Ungültige Finger-Zeiteinheit.');
       const units=['dial','hands'].includes(display)&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
-      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim()};
+      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim(),adventDoors:[...adventDoors],adventImages:[...adventImages],adventResetToken,adventTest,adventShuffle};
     });
   }
   function day(date,zone){
@@ -106,8 +143,17 @@
     else if(progress<1){const radians=angle*Math.PI/180,x=120+100*Math.sin(radians),y=120-100*Math.cos(radians);sector=`M120 120 L${x} ${y} A100 100 0 ${progress<.5?1:0} 1 120 20 Z`;}
     return {progress,angle,sector};
   }
-  function chronological(items){return [...items].sort((a,b)=>{const x=Date.parse(a.target),y=Date.parse(b.target);return (Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||0;});}
-  function current(items,now=Date.now()){return chronological(items.filter(item=>!Number.isFinite(Date.parse(item.target))||now<Date.parse(item.target)+3600000));}
+  function adventPriority(item,now){
+    if(item.display!=='advent'||!Number.isFinite(Date.parse(item.target)))return 0;
+    const format=new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric',month:'numeric'});
+    const parts=format.formatToParts(new Date(now)),target=format.formatToParts(new Date(item.target));
+    return parts.find(p=>p.type==='month').value==='12'&&parts.find(p=>p.type==='year').value===target.find(p=>p.type==='year').value?1:0;
+  }
+  function chronological(items,now=Date.now()){
+    const priority=new Map(items.map(item=>[item,adventPriority(item,now)]));
+    return [...items].sort((a,b)=>{const x=Date.parse(a.target),y=Date.parse(b.target);return priority.get(b)-priority.get(a)||(Number.isFinite(x)?x:Infinity)-(Number.isFinite(y)?y:Infinity)||0;});
+  }
+  function current(items,now=Date.now()){return chronological(items.filter(item=>!Number.isFinite(Date.parse(item.target))||now<Date.parse(item.target)+3600000),now);}
   function fingerValue(item,now=Date.now()){
     const unit=item.fingerUnit||(item.mode==='sleeps'?'sleeps':unitsFor(item)[0]);
     if(unit==='sleeps')return remaining(item,now).sleeps;
@@ -134,7 +180,7 @@
     if(phrase==='nullmal schlafen')return 'Heute ist es so weit: '+item.title+'.';
     return 'Noch '+phrase+' bis '+item.title+'.';
   }
-  const api={validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
+  const api={adventPictures,adventAsset,validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window!=='undefined')window.CountdownModel=api;
 })();

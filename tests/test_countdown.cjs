@@ -122,3 +122,29 @@ test('custom speech fully replaces the automatic sentence and updates only its e
  assert.throws(()=>model.validate([event({speechText:'x'.repeat(501)})]));
  assert.throws(()=>model.validate([event({speechText:'{restzeit} {restzeit}'})]));
 });
+
+test('Waldweihnacht assets are explicit local JPEGs and old GIF assignments remain valid',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ assert.equal(model.adventPictures.length,24);assert.equal(new Set(model.adventPictures.map(p=>p.id)).size,24);
+ const original=model.validate([event()])[0];assert.equal(original.adventDoors[0],model.eventGifs[0].id);
+ const upgraded=model.validate([{...original,adventDoors:model.adventPictures.map(p=>p.id)}])[0];
+ for(const picture of model.adventPictures){
+  assert.equal(model.adventAsset(picture.id),picture.asset);assert.match(picture.asset,/^assets\/advent-waldwinter\/\d\d-[a-z-]+\.jpg$/);
+  const bytes=fs.readFileSync(path.join(__dirname,'../examples/countdown',picture.asset));assert.equal(bytes[0],255);assert.equal(bytes[1],216);assert.ok(bytes.length<2*1024*1024);
+ }
+ assert.deepEqual(upgraded.adventDoors,model.adventPictures.map(p=>p.id));assert.equal(model.adventAsset('ostern'),'assets/events/ostern.gif');assert.equal(model.adventAsset('../../private'),'');
+ assert.throws(()=>model.validate([{...original,adventDoors:Array(24).fill('waldwinter-99')}]),/24 Türchen/);
+});
+
+test('current-year advent calendars come first from local December midnight without changing other date ordering',()=>{
+ const calendar=event({id:'advent',display:'advent',target:'2026-12-31T22:59:59Z'}),near=event({id:'near',target:'2026-12-02T12:00:00Z'}),later=event({id:'later',target:'2026-12-10T12:00:00Z'}),future=event({id:'future',display:'advent',target:'2027-12-31T22:59:59Z'});
+ const items=[later,calendar,future,near],before=Date.parse('2026-11-30T22:59:59Z'),after=before+1000;
+ assert.deepEqual(model.current(items,before).map(x=>x.id),['near','later','advent','future']);
+ assert.deepEqual(model.current(items,after).map(x=>x.id),['advent','near','later','future']);
+ assert.deepEqual(model.chronological(items,after).map(x=>x.id),['advent','near','later','future']);
+ const west={...calendar,id:'west',zone:'America/New_York'};
+ assert.deepEqual(model.current([west,near],Date.parse('2026-12-01T04:59:59Z')).map(x=>x.id),['near','west']);
+ assert.deepEqual(model.current([west,near],Date.parse('2026-12-01T05:00:00Z')).map(x=>x.id),['west','near']);
+ assert.deepEqual(items.map(x=>x.id),['later','advent','future','near']);
+ assert.deepEqual(model.chronological([{...calendar,target:'2026-12-31T23:59:59Z',zone:'UTC'},event({id:'newyear',target:'2026-12-31T23:59:58Z'})],Date.parse('2027-01-01T00:00:00Z')).map(x=>x.id),['newyear','advent']);
+});
