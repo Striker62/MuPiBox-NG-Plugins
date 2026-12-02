@@ -84,7 +84,7 @@
       for (let i = 0; i < ordered.length; i++) {
         const path = ordered[i];
         const file = await sdk.files.read(base + path);
-        pages.push({path, revision:file.revision, blob:file.blob, displayText:displayTexts[i - (coverOnly ? 1 : 0)] || '', text:coverOnly && i === 0 ? '' : texts[i - (coverOnly ? 1 : 0)] || ''});
+        pages.push({path, revision:file.revision, blob:file.blob, displayText:info.layout === 'image-and-text' ? displayTexts[i - (coverOnly ? 1 : 0)] || '' : undefined, text:coverOnly && i === 0 ? '' : texts[i - (coverOnly ? 1 : 0)] || ''});
       }
       return {id, info, revision:result.revision, textRevisions, pages, coverOnly};
     }

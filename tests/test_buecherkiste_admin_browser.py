@@ -60,6 +60,12 @@ const wait=async predicate=>{for(let i=0;i<100;i++){
   await wait(()=>el('admin-message').textContent.includes('Neues Buch angelegt')&&!el('new-submit').disabled);
   assert(writes===1&&el('new-book').hidden,'create');
   assert(JSON.parse(db.values().next().value).title==='Über MuPi','metadata');
+  el('editor-existing').value='uber-mupi';el('editor-load').click();
+  assert(el('admin-discard').hidden,'saved book triggers discard warning');
+  await wait(()=>el('editor-save-status').textContent.includes('Buch geladen')&&!el('editor-load').disabled);
+  el('admin-title').value='Geänderter Entwurf';el('editor-load').click();
+  assert(!el('admin-discard').hidden,'dirty draft has no confirmation');
+  el('admin-keep').click();assert(el('admin-title').value==='Geänderter Entwurf','keep loses draft');
   el('trash').click();assert(el('confirm-dialog').open,'trash dialog missing');
   assert(el('confirm-submit').disabled,'unsafe confirmation');
   el('confirm-cancel').click();
