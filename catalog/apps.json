@@ -303,6 +303,23 @@
       "asset": "mupi-run-native.mupiapp",
       "sha256": "39a4485a4f708669580128539d008374ac8e2a0896ca9ff68cd4676276d6d242",
       "icon": "examples/mupi-run/cover.png"
+    },
+    {
+      "id": "community.countdown",
+      "name": "Wie lange noch?",
+      "description": "Kinder-Countdowns für Geburtstag, Weihnachten und Urlaub – eingerichtet von Eltern.",
+      "category": "tools",
+      "author": "Striker62",
+      "version": "1.1.0",
+      "releaseTag": "v0.1.0-preview.70",
+      "asset": "wie-lange-noch.mupiapp",
+      "sha256": "f71f163c753bb58dbb79b110af5c070b100fa2c1ceb49d52d7bed974451d96ff",
+      "permissions": [
+        "storage",
+        "shared-assets",
+        "audio"
+      ],
+      "icon": "examples/countdown/assets/icon.png"
     }
   ]
 }

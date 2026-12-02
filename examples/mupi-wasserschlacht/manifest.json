@@ -23,5 +23,10 @@
     "showSystemInfo": false,
     "fullScreen": true,
     "background": "app"
+  },
+  "permissionReasons": {
+    "controller": "Ermöglicht das Platzieren der Schiffe, die Auswahl von Zielfeldern und das Abgeben von Schüssen per Gamepad.",
+    "audio": "Spielt Hintergrundmusik, Spiel- und Treffereffekte sowie akustische Rückmeldungen ab.",
+    "storage": "Speichert die persönlichen Musik- und Soundeinstellungen einschließlich Stummschaltung lokal."
   }
 }

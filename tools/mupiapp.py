@@ -179,8 +179,13 @@ def validate_permission_reasons(reasons: object, permissions: list[str]) -> None
     if not isinstance(reasons, dict):
         raise PackageError("permissionReasons must be a map")
     for key, value in reasons.items():
-        if (key not in permissions or not isinstance(value, str)
-                or not 1 <= len(value.encode("utf-8")) <= 300 or not value.strip()):
+        if key not in permissions or not isinstance(value, str) or not value.strip():
+            raise PackageError("invalid permission reason")
+        try:
+            size = len(value.encode("utf-8"))
+        except UnicodeEncodeError as exc:
+            raise PackageError("invalid permission reason encoding") from exc
+        if not 1 <= size <= 300:
             raise PackageError("invalid permission reason")
 
 
