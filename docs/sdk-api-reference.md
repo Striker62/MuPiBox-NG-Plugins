@@ -1,8 +1,8 @@
-# MuPiBox NG Community-App-SDK – Plattformfunktionen (Revision 1.1)
+# MuPiBox NG Community-App-SDK – Plattformfunktionen (Revision 1.2)
 
 Die bestehende `apiVersion: "1"` bleibt kompatibel. Seit SDK-Revision **1.1**
 können Community-Apps geprüfte MuPiBox-Plattformfunktionen ohne eigene
-HTTP-Requests aufrufen. Die SDK-Revision allein schaltet auf alten Boxen keine
+HTTP-Requests aufrufen. Revision 1.2 ergänzt Player-Steuerung, lokale/NAS-Bibliothek und Gerätemetriken. Die SDK-Revision allein schaltet auf alten Boxen keine
 Funktionen frei: Die NG-Host-Version muss die jeweilige Bridge-Methode ebenfalls
 unterstützen.
 
@@ -29,14 +29,29 @@ ausführbarer Vorgang zu einer abgelehnten Promise (typischerweise HTTP 409/503)
 | `sdk.device.system()` | `device.system` | `device-status` | Internet, WLAN-Qualität, Akku. Keine IP, MAC, Hostnamen oder Zugangsdaten. |
 | `sdk.device.display()` | `device.display` | `device-status` | Effektive Helligkeit, Nachtmodus, konfigurierte UI-Drehung. |
 | `sdk.device.audio()` | `device.audio` | `device-status` | Konfigurierte Start-/Maximallautstärke sowie ggf. Player-Lautstärke. Nur lesend. |
+| `sdk.device.metrics()` | `device.metrics` | `device-status` | CPU-/RAM-/Speicherplatz-Auslastung in Prozent, Temperatur in °C, Zeitstempel; fünf Sekunden Cache. |
 | `sdk.playback.status()` | `playback.status` | `playback` | Aktiver Titel, Quelle, Zustand, Interpret, Position, Dauer, Cover. |
-| `sdk.playback.queue()` | `playback.queue` | `playback` | Aktuell geladene lokale/NAS-Titelliste, max. 100 Einträge; keine Bibliothekssuche. |
+| `sdk.playback.queue()` | `playback.queue` | `playback` | Aktuell geladene lokale/NAS-Titelliste, max. 100 Einträge; keine Bibliothekssuche über die Queue. |
 | `sdk.playback.transport(action)` | `playback.transport` | `playback-control` | Wiedergabe-Toggle, nächster/voriger Titel, Lautstärke hoch/runter. |
+| `sdk.playback.control(action)` | `playback.control` | `playback-control` | Explizit play/pause/stop der aktiven Quelle; Spotify unterstützt kein Stop. |
+| `sdk.playback.seek(positionMs)` | `playback.seek` | `playback-control` | Position in Millisekunden; lokal und Spotify, nicht für Live-Radio oder Music Assistant. |
+| `sdk.playback.volume(value, relative=false)` | `playback.volume` | `playback-control` | Absolut 0–100 oder relativ −100 bis 100; Host begrenzt auf Maximallautstärke. |
+| `sdk.playback.select(session,index)` | `playback.select` | `playback-control` | Titel aus aktueller lokaler/NAS-Warteschlange wählen; Session aus queue(), Index 0–99. |
 
 Gültige Transport-Aktionen: `play_pause`, `next`, `previous`,
 `volume_up`, `volume_down`. Die Box verwendet die bestehende,
 quellenübergreifende Transportlogik (einschließlich Spotify/Sendspin),
-Kindersicherung und Lautstärkebegrenzung. Andere Aktionen sind verboten.
+Kindersicherung und Lautstärkebegrenzung. Andere Aktionen sind in transport() verboten. Ab SDK-Revision 1.2 gibt es die getrennten Methoden oben. Vor Nutzung mit supports() prüfen; ältere Hosts lehnen sie ab. Play, Seek und Titelauswahl beachten Elternschutz. Bibliotheksfunktionen sind getrennt und benötigen neue Rechte; keine beliebigen URLs. Softwaretests ersetzen keine Hardwareabnahme.
+
+### Lokale und NAS-Medienbibliothek (SDK 1.2)
+
+| SDK-Methode | Bridge | Manifest-Berechtigung |
+| --- | --- | --- |
+| `sdk.library.folders(query='',offset=0,limit=50)` | `library.folders` | `media-library` |
+| `sdk.library.tracks(folderId,offset=0,limit=50)` | `library.tracks` | `media-library` |
+| `sdk.library.play(folderId,index?)` | `library.play` | `media-library-control` |
+
+Nur der bereits indizierte lokale/NAS-Bestand: keine Pfade, Dateiinhalte, Netzadressen oder externen Provider-Suchen. Die Ordnersuche berücksichtigt den Namen, nicht sämtliche Metadaten. Je Seite höchstens 100 Treffer, Ordnersuche prüft höchstens 500 Einträge; bei `nextOffset >= 0` weiterblättern (auch bei einer leeren Seite), bei `-1` ist das Ende erreicht. Die Antwort enthält `folders:[{id,title,provider,trackCount}]` bzw. `tracks:[{index,title}]`. Bei Bibliotheksänderungen Seite neu laden. `play()` startet den Ordner von Anfang an bzw. beim gewählten nullbasierten Titel. Zugriff auf gesperrte Provider wird verweigert; ID muss im aktuellen Bestand existieren. Beide neuen Rechte werden unabhängig voneinander und nur mit Admin-Zustimmung erteilt.
 
 ### Berechtigungen
 
@@ -96,7 +111,7 @@ unabhängig. Häufige Polling-Schleifen vermeiden, insbesondere auf Pi 4.
 ```js
 try {
   const capabilities = await sdk.capabilities();
-  if (capabilities.sdkRevision === '1.1') {
+  if (capabilities.sdkRevision === '1.2') {
     // capabilities.methods[i].available prüfen
   }
 } catch (error) {
@@ -186,6 +201,10 @@ vorhandenen lokalen Ausmalbilder-Ordner. `sdk.coloring.get(id)` liefert eine
 transparente PNG-Kontur als Data-URL, höchstens 1024 × 768 Pixel. Kein
 Schreibzugriff, keine beliebigen Pfade und keine Netzwerkfreigabe. Apps müssen
 auch ohne diese optionale Funktion freies Malen anbieten.
+
+## Kamera und Galerie
+
+Die schon hostseitig vorhandenen Methoden für Kameramodi, Live-Vorschau und Albumimport sind nun auch im kanonischen SDK enthalten. Details und Berechtigungen: [Kamera- und Foto-SDK](photo-camera-sdk.md). Weiterhin ausschließlich lokal mit expliziter Freigabe.
 
 ## Admin-SDK: Audioaufnahmen (Alpha 87+)
 
