@@ -267,3 +267,41 @@ wird das gespeicherte Buch mit einer sichtbaren Warnung gemeldet; erneutes
 Speichern versucht den Listeneintrag nochmals. Bei Konflikten mit SMB-
 Änderungen das Buch neu öffnen. Ein fehlgeschlagener Upload kann ungenutzte
 Dateien hinterlassen, verändert aber noch nicht das veröffentlichte Buch.
+
+
+## Hörspiele aus den Box-Inhalten zuordnen (1.2.0-beta.7)
+
+Voraussetzung ist ein Host mit den SDK-1.2-Bibliotheksmethoden, etwa die dafür
+vorgesehene 1.0.3-alpha.1. Beim App-Update storage, media-library,
+media-library-control und playback-control separat genehmigen. Die vorhandenen
+Admin-Aufnahmerechte und die App-ID community.buecherkiste bleiben erhalten.
+
+Im Regal dreimal innerhalb von 1,6 Sekunden auf die blaue Stifttasse rechts
+tippen oder klicken. Dies ist ein versteckter Zugang, kein Passwortschutz.
+Buch und gegebenenfalls Seite auswählen, nach einem lokalen/NAS-Hörspielordner
+suchen, Ordner oder Starttitel wählen und die Zuordnung speichern. Leere
+Suchseiten können weitere Treffer haben; dann Weitere Ordner wählen.
+Die Auswahl betrifft nur bereits indizierte lokale und NAS-Inhalte, keine
+Streaming-Provider und keine app-isolierten eigenen Mikrofonaufnahmen.
+
+Im Buch erscheint eine separate Hörspiel-Taste. Sie startet erst nach Antippen
+den Box-Player; Vorlesetext bleibt über die bisherigen TTS-Tasten verfügbar.
+Die Box startet ab dem gewählten Titel und kann folgende Titel weiter abspielen.
+Es gibt keinen automatischen Seitenwechsel und keine Begrenzung auf eine
+einzelne Audiodatei. Beim Blättern oder Zurückgehen läuft ein bereits gestartetes
+Hörspiel im globalen Player weiter. Stopp hält den aktuellen MuPiBox-Player an,
+auch wenn dessen Titel inzwischen anderweitig gewechselt wurde.
+
+Zuordnungen werden getrennt von Buchbildern, Texten und Aufnahmen in der
+app-eigenen SDK-Storage gespeichert. Eine eigene Seitenzuordnung hat Vorrang
+vor der Buchzuordnung; nach ihrem Entfernen gilt wieder die Buchzuordnung.
+Bei geänderten Bilddateinamen oder neu erzeugten Seitenbildern müssen die
+betroffenen Seiten neu zugeordnet werden. Vor Wiedergabe wird geprüft, ob
+der gespeicherte Titelindex noch denselben Namen trägt; gleiche Namen können
+nicht sicher unterschieden werden, solange die SDK keine stabile Titel-ID liefert.
+Fehlende Titel, Rechte, Speicherfehler und Konflikte werden sichtbar gemeldet.
+Vorhandene Buchdateien und Mikrofonaufnahmen werden nicht überschrieben.
+
+Die spätere Auswahl in der authentifizierten Adminseite ist als
+[Feature Request #138](https://github.com/splitti/MuPiBox-NG-Plugins/issues/138)
+angefragt. Bis dahin erfolgt die Einrichtung auf dem Box-Display.

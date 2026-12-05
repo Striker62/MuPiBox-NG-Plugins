@@ -4,12 +4,16 @@
   "name": "Bücherkiste",
   "description": "Bilderbücher mit automatischem Vorlesen und eigenen SMB-Büchern",
   "author": "MuPiBox Community",
-  "version": "1.2.0-beta.6",
+  "version": "1.2.0-beta.7",
   "runtime": "web",
   "entry": "index.html",
   "permissions": [
     "shared-assets",
-    "audio"
+    "audio",
+    "storage",
+    "media-library",
+    "media-library-control",
+    "playback-control"
   ],
   "sharedDirectories": [
     "books"
@@ -25,7 +29,11 @@
   "permissionReasons": {
     "shared-assets": "Liest die Bücher und Bilder aus dem app-eigenen Bücherordner.",
     "audio": "Liest Buchtexte auf Wunsch vor und steuert die Sprachausgabe.",
-    "admin.audio.record": "Buchseiten mit einem ausdrücklich ausgewählten PC- oder Box-Mikrofon einsprechen."
+    "admin.audio.record": "Buchseiten mit einem ausdrücklich ausgewählten PC- oder Box-Mikrofon einsprechen.",
+    "storage": "Speichert Hörspiel-Zuordnungen pro Buch und Seite, ohne Buchdateien zu verändern.",
+    "media-library": "Zeigt die indizierten lokalen und NAS-Hörspielordner und Titel zur bewussten Auswahl an.",
+    "media-library-control": "Startet ausdrücklich zugeordnete Hörspiele nach Antippen der Hörspiel-Taste.",
+    "playback-control": "Erlaubt der sichtbaren Stopp-Taste, die Wiedergabe im MuPiBox-Player zu stoppen."
   },
   "admin": {
     "entry": "admin/index.html",

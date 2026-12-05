@@ -1,0 +1,76 @@
+"""Exercise the actual picker in an opaque sandbox with a deterministic SDK."""
+import json,os,shutil,subprocess,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+BROWSER=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
+
+@unittest.skipUnless(BROWSER and os.environ.get('MUPIBOX_RUN_BROWSER_SMOKE')=='1','requires enabled Chromium')
+class LibraryBrowserTest(unittest.TestCase):
+ def test_picker_triple_tap_persistence_play_and_discard(self):
+  app=ROOT/'examples/Buecherkiste'
+  html=(app/'index.html').read_text(encoding='utf-8')
+  html=html[:html.index('<script src="mupibox-sdk.js">')]
+  css=(app/'style.css').read_text(encoding='utf-8')
+  html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
+  mock=r"""
+const values=new Map(),plays=[],events={};let failSave=false;
+const folderId='a'.repeat(32),page='books/test/images/01.jpg';
+window.MuPiBoxSDK={isHosted:true,supports:async()=>true,on:(n,f)=>events[n]=f,
+ storage:{get:async k=>values.get(k)??null,set:async(k,v)=>{if(failSave)throw Error('quota');values.set(k,structuredClone(v));}},
+ library:{folders:async(q,o,l)=>o===0?{folders:[],nextOffset:500}:{folders:[{id:folderId,title:'Testhörspiel',trackCount:3}],nextOffset:-1},
+ tracks:async(id,o,l)=>({tracks:Array.from({length:Math.min(l,3-o)},(_,i)=>({index:o+i,title:'Kapitel '+(o+i+1)})),nextOffset:-1}),
+ play:async(id,index)=>{plays.push({id,index});return {ok:true}}},playback:{control:async action=>plays.push({action})}};
+const el=id=>document.getElementById(id),assert=(v,m)=>{if(!v)throw Error(m)};
+const wait=async predicate=>{for(let i=0;i<200;i++){if(predicate())return;await new Promise(r=>setTimeout(r,10));}throw Error('timeout '+el('media-status').textContent)};
+"""
+  probe=r"""
+(async()=>{try{
+el('reader').hidden=true;let current={id:'test',path:page};
+const ui=window.BookLibraryUI.create({sdk:window.MuPiBoxSDK,getBooks:()=>[{id:'test',title:'Testbuch'}],prepareBook:async()=>({pages:[page,'books/test/images/02.jpg']}),getCurrent:()=>current,beforePlayback:async()=>{}});
+const tap=()=>el('media-cup').click();
+tap();tap();assert(el('media-setup').hidden,'opens before third tap');tap();
+await wait(()=>el('media-target').options.length===3&&!el('media-close').disabled);
+assert(!el('media-setup').hidden&&el('shelf').inert,'picker not modal');
+el('media-search').value='Test';el('media-search-go').click();
+await wait(()=>!el('media-folders-next').disabled);
+assert(el('media-folders').children.length===0,'expected empty first search page');
+el('media-folders-next').click();await wait(()=>el('media-folders').children.length===1&&!el('media-close').disabled);
+el('media-folders').firstElementChild.click();await wait(()=>el('media-tracks').options.length===4&&!el('media-save').disabled);
+el('media-tracks').value='1';el('media-tracks').dispatchEvent(new Event('change'));
+failSave=true;el('media-save').click();await wait(()=>el('media-status').textContent.includes('quota')&&!el('media-close').disabled);
+assert(values.size===0&&!el('media-setup').hidden,'failed save closed or persisted');
+failSave=false;el('media-save').click();await wait(()=>el('media-status').textContent.includes('gespeichert')&&!el('media-close').disabled);
+assert(values.size===1,'book assignment missing');
+el('media-close').click();assert(el('media-setup').hidden&&!el('shelf').inert,'close');
+await ui.refresh();assert(!el('linked-audio').hidden,'assigned audio missing');
+el('linked-audio-play').click();await wait(()=>plays.length===1);
+assert(plays[0].index===1&&plays[0].id===folderId,'wrong track');
+el('linked-audio-stop').click();await wait(()=>plays.length===2);assert(plays[1].action==='stop','stop');
+tap();tap();tap();await wait(()=>!el('media-close').disabled&&el('media-assigned').textContent.includes('Kapitel 2'));
+el('media-target').value=page;el('media-target').dispatchEvent(new Event('change'));
+el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();
+await wait(()=>el('media-folders').children.length===1&&!el('media-close').disabled);el('media-folders').firstElementChild.click();
+await wait(()=>el('media-tracks').options.length===4&&!el('media-save').disabled);
+el('media-tracks').value='2';el('media-tracks').dispatchEvent(new Event('change'));el('media-save').click();
+await wait(()=>el('media-status').textContent.includes('gespeichert')&&!el('media-close').disabled);
+assert([...values.values()][0].pages[page].index===2,'page association missing');
+el('media-remove').click();await wait(()=>!el('media-close').disabled&&el('media-status').textContent.includes('entfernt'));
+assert([...values.values()][0].bookLink.index===1&&!Object.hasOwn([...values.values()][0].pages,page),'remove touched whole book');
+el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();
+await wait(()=>el('media-folders').children.length===1&&!el('media-close').disabled);el('media-folders').firstElementChild.click();
+await wait(()=>el('media-tracks').options.length===4&&!el('media-close').disabled);el('media-close').click();
+assert(!el('media-discard').hidden,'dirty choice lost without question');el('media-discard-no').click();assert(!el('media-setup').hidden,'keep closed');
+el('media-close').click();el('media-discard-yes').click();assert(el('media-setup').hidden,'discard did not close');
+parent.postMessage('PASS','*');
+}catch(error){parent.postMessage('FAIL: '+error.message+' '+error.stack,'*')}})();
+"""
+  scripts='\n'.join((app/name).read_text(encoding='utf-8') for name in ['book-library.js','book-library-ui.js'])
+  html+='<script>'+mock+scripts+'\n'+probe+'</script></body></html>'
+  outer="<!doctype html><body data-result='pending'><iframe sandbox='allow-scripts' id='app' style='width:800px;height:480px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('app').contentWindow)document.body.dataset.result=e.data});document.getElementById('app').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script>'
+  with tempfile.TemporaryDirectory() as tmp:
+   p=Path(tmp)/'probe.html';p.write_text(outer,encoding='utf-8')
+   run=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--user-data-dir='+str(Path(tmp)/'profile'),'--virtual-time-budget=12000','--dump-dom',p.as_uri()],capture_output=True,text=True,timeout=60)
+  self.assertEqual(run.returncode,0,run.stderr[-2000:])
+  self.assertIn('data-result="PASS"',run.stdout[:3000],run.stdout[:3000]+'\n'+run.stderr[-2000:])
+
+if __name__=='__main__':unittest.main()
