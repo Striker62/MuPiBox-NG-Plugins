@@ -333,3 +333,5 @@
 
 /* Keep the title paging button reachable on the 800x480 display. */
 .media-title-column{overflow:auto}#media-folder-name{overflow-wrap:anywhere;flex-shrink:0}
+
+#media-cup{left:90%;top:48%;width:10%;height:18%;color:white;font-size:14px;font-weight:bold;text-shadow:0 1px 4px #000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}

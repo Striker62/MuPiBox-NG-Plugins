@@ -27,9 +27,9 @@ jobs:
           python3 -m unittest discover -s tests -p test_buecherkiste_library_browser.py -v
       - name: Build and validate package
         run: |
-          python3 tools/mupiapp.py pack examples/Buecherkiste dist/Buecherkiste-1.2.0-beta.7.mupiapp --exclude README.md
-          python3 tools/mupiapp.py validate dist/Buecherkiste-1.2.0-beta.7.mupiapp
+          python3 tools/mupiapp.py pack examples/Buecherkiste dist/Buecherkiste-1.2.0-beta.8.mupiapp --exclude README.md
+          python3 tools/mupiapp.py validate dist/Buecherkiste-1.2.0-beta.8.mupiapp
       - uses: actions/upload-artifact@v4
         with:
-          name: Buecherkiste-library-beta7
-          path: dist/Buecherkiste-1.2.0-beta.7.mupiapp
+          name: Buecherkiste-library-beta8
+          path: dist/Buecherkiste-1.2.0-beta.8.mupiapp

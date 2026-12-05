@@ -5,6 +5,12 @@
   const $=id=>document.getElementById(id),root=$('media-setup');
   let version=0,book=null,baseline=null,folder=null,nextFolder=-1,nextTrack=-1,query='',dirty=false,busy=false;
   let saved=null,currentLink=null,readingVersion=0,playBusy=false,paused=false,presses=[];
+  let pressReset=null;
+  function resetPresses() {
+   if(pressReset!==null)clearTimeout(pressReset);pressReset=null;presses=[];
+   $('media-cup').textContent='';
+   $('media-cup').setAttribute('aria-label','Hörspiele zuordnen – dreimal auf die Tasse tippen');
+  }
   const status=(text,error=false)=>{$('media-status').textContent=text;$('media-status').classList.toggle('error',error)};
   const lock=value=>{
    busy=value;
@@ -75,12 +81,15 @@
   function close(force=false) {
    if(busy)return;
    if(dirty&&!force){$('media-discard').hidden=false;$('media-discard-yes').focus();return}
-   ++version;root.hidden=true;dirty=false;presses=[];
+   ++version;root.hidden=true;dirty=false;resetPresses();
    $('shelf').inert=false;$('reader').inert=false;$('app-exit').inert=false;$('media-cup').focus();
   }
   $('media-cup').addEventListener('click',()=>{
-   const now=Date.now();presses=presses.filter(time=>now-time<1600);presses.push(now);
-   if(presses.length===3){presses=[];void open()}
+   const now=Date.now();presses=presses.filter(time=>now-time<4000);presses.push(now);
+   const cup=$('media-cup');cup.textContent=presses.length+'/3';cup.setAttribute('aria-label',presses.length+' von 3 Klicks für die Hörspiel-Zuordnung');
+   if(pressReset!==null)clearTimeout(pressReset);
+   pressReset=setTimeout(resetPresses,4000);
+   if(presses.length===3){resetPresses();void open()}
   });
   $('media-cup').addEventListener('contextmenu',event=>event.preventDefault());
   $('media-close').onclick=()=>close();
@@ -157,7 +166,7 @@
    try{await core.stop();$('linked-audio-status').textContent='MuPiBox-Player gestoppt.'}
    catch(error){$('linked-audio-status').textContent=error.message}
   };
-  function cancel() {++readingVersion;core.cancel();presses=[];currentLink=null;$('linked-audio').hidden=true}
+  function cancel() {++readingVersion;core.cancel();resetPresses();currentLink=null;$('linked-audio').hidden=true}
   sdk?.on?.('lifecycle.pause',()=>{paused=true;cancel();++version;lock(false)});
   sdk?.on?.('lifecycle.resume',()=>{paused=false;void refresh()});
   window.addEventListener('pagehide',cancel);

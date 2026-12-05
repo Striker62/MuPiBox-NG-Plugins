@@ -28,7 +28,12 @@ const wait=async predicate=>{for(let i=0;i<200;i++){if(predicate())return;await 
 el('reader').hidden=true;let current={id:'test',path:page};
 const ui=window.BookLibraryUI.create({sdk:window.MuPiBoxSDK,getBooks:()=>[{id:'test',title:'Testbuch'}],prepareBook:async()=>({pages:[page,'books/test/images/02.jpg']}),getCurrent:()=>current,beforePlayback:async()=>{}});
 const tap=()=>el('media-cup').click();
-tap();tap();assert(el('media-setup').hidden,'opens before third tap');tap();
+const hit=el('media-cup').getBoundingClientRect();
+assert(document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)===el('media-cup'),'cup is covered by another element');
+const realNow=Date.now,start=realNow();let offset=0;Date.now=()=>start+offset;
+tap();assert(el('media-cup').textContent==='1/3','first tap has no feedback');
+offset=1700;tap();assert(el('media-cup').textContent==='2/3','second tap has no feedback');
+assert(el('media-setup').hidden,'opens before third tap');offset=3200;tap();Date.now=realNow;
 await wait(()=>el('media-target').options.length===3&&!el('media-close').disabled);
 assert(!el('media-setup').hidden&&el('shelf').inert,'picker not modal');
 el('media-search').value='Test';el('media-search-go').click();

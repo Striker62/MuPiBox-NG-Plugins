@@ -269,14 +269,14 @@ Speichern versucht den Listeneintrag nochmals. Bei Konflikten mit SMB-
 Dateien hinterlassen, verändert aber noch nicht das veröffentlichte Buch.
 
 
-## Hörspiele aus den Box-Inhalten zuordnen (1.2.0-beta.7)
+## Hörspiele aus den Box-Inhalten zuordnen (1.2.0-beta.8)
 
 Voraussetzung ist ein Host mit den SDK-1.2-Bibliotheksmethoden, etwa die dafür
 vorgesehene 1.0.3-alpha.1. Beim App-Update storage, media-library,
 media-library-control und playback-control separat genehmigen. Die vorhandenen
 Admin-Aufnahmerechte und die App-ID community.buecherkiste bleiben erhalten.
 
-Im Regal dreimal innerhalb von 1,6 Sekunden auf die blaue Stifttasse rechts
+Im Regal dreimal innerhalb von vier Sekunden auf die blaue Stifttasse rechts
 tippen oder klicken. Dies ist ein versteckter Zugang, kein Passwortschutz.
 Buch und gegebenenfalls Seite auswählen, nach einem lokalen/NAS-Hörspielordner
 suchen, Ordner oder Starttitel wählen und die Zuordnung speichern. Leere
@@ -305,3 +305,6 @@ Vorhandene Buchdateien und Mikrofonaufnahmen werden nicht überschrieben.
 Die spätere Auswahl in der authentifizierten Adminseite ist als
 [Feature Request #138](https://github.com/splitti/MuPiBox-NG-Plugins/issues/138)
 angefragt. Bis dahin erfolgt die Einrichtung auf dem Box-Display.
+
+Die Tassen-Klickfläche ist vergrößert. Die ersten beiden Klicks zeigen 1/3 bzw.
+2/3 als Rückmeldung; nach vier Sekunden ohne vollständige Folge wird zurückgesetzt.
