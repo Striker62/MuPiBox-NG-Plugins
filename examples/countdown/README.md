@@ -321,3 +321,15 @@ Ab dem 1. Dezember steht der Adventskalender des aktuellen Kalenderjahres vor de
 ### Alle Türchen zurücksetzen
 
 In der Adventskalender-Verwaltung **Alle Türchen zurücksetzen** wählen, bestätigen und speichern. Danach die App auf der Box neu öffnen. Nur der Merkstand dieses Kalenders wird zurückgesetzt; Bilder, Zuordnungen und andere Kalender bleiben erhalten. Das Datum gilt weiterhin: bereits freigegebene Tage lassen sich erneut öffnen. Die Rücksetzung wird nur einmal angewendet.
+
+
+## Stable-Abgleich mit SDK 1.2 (5. Dezember 2026)
+
+Countowns, Adventskalender, Bilder/GIFs, TTS und Türchenzustände benötigen keine neuen Rechte. SDK 1.2 ermöglicht als nächsten Schritt die Auswahl und Wiedergabe indizierter lokaler/NAS-Hörspiele hinter Türchen; diese Zuordnung ist noch nicht eingebaut.
+
+Neue Methoden müssen vom Host ausdrücklich über seine Fähigkeiten gemeldet werden.
+Die öffentliche SDK allein aktiviert sie auf einer älteren Box nicht. Für die
+Bibliothekssuche und das Starten von Hörspielen sind die getrennten Rechte
+`media-library` und `media-library-control` erforderlich. Sie werden erst mit
+der entsprechenden App-Funktion angefordert; dieser Abgleich erweitert die
+bestehenden App-Berechtigungen nicht.

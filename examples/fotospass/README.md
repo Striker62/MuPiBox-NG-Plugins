@@ -465,3 +465,15 @@ Der allgemeine MuPiBox-Fotoalbum-Import ist nicht Teil dieser Änderung.
 Solange der Admin-Upload durch den bekannten Host-Schreibschutz blockiert
 ist, können die Bilder per SMB in `originale` kopiert werden. Dann in der
 App „Vorlagen“ wählen und bei Bedarf „Aktualisieren“ drücken.
+
+
+## Stable-Abgleich mit SDK 1.2 (5. Dezember 2026)
+
+Kameramodi, Vorschau, getrennte Fotoordner und Albumimport sind jetzt Bestandteil der offiziellen SDK 1.2. Der Aufnahmeablauf bleibt unverändert; eine Vorbereitung des Fotostreams während des Countdowns ist noch nicht dokumentiert. Die separat getestete Helligkeitskorrektur bleibt auf ihrem eigenen Zweig erhalten.
+
+Neue Methoden müssen vom Host ausdrücklich über seine Fähigkeiten gemeldet werden.
+Die öffentliche SDK allein aktiviert sie auf einer älteren Box nicht. Für die
+Bibliothekssuche und das Starten von Hörspielen sind die getrennten Rechte
+`media-library` und `media-library-control` erforderlich. Sie werden erst mit
+der entsprechenden App-Funktion angefordert; dieser Abgleich erweitert die
+bestehenden App-Berechtigungen nicht.

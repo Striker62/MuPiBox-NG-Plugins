@@ -167,3 +167,15 @@ Dieser Pull Request ist auf den Bucheditor begrenzt. Die separat entwickelte
 Aufnahme-Erweiterung wird hier nicht eingeführt; diese bleibt auf ihrem eigenen
 Entwicklungszweig. Ein Hardwaretest dieses zusammengeführten Editors auf Alpha 93
 steht noch aus.
+
+
+## Stable-Abgleich mit SDK 1.2 (5. Dezember 2026)
+
+Die vorhandenen Lese-, TTS- und Verwaltungsfunktionen verwenden weiterhin dieselben Rechte. SDK 1.2 bietet zusätzlich library.folders(), library.tracks() und library.play() für bereits indizierte lokale/NAS-Hörspiele. Eine Zuordnung von Buchseiten zu diesen Titeln ist damit als Erweiterung möglich, in diesem Editor-Stand aber noch nicht eingebaut. Eigene, app-isolierte Mikrofonaufnahmen sind dadurch nicht automatisch abspielbar.
+
+Neue Methoden müssen vom Host ausdrücklich über seine Fähigkeiten gemeldet werden.
+Die öffentliche SDK allein aktiviert sie auf einer älteren Box nicht. Für die
+Bibliothekssuche und das Starten von Hörspielen sind die getrennten Rechte
+`media-library` und `media-library-control` erforderlich. Sie werden erst mit
+der entsprechenden App-Funktion angefordert; dieser Abgleich erweitert die
+bestehenden App-Berechtigungen nicht.
