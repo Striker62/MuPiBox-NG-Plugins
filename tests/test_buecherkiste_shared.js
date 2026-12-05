@@ -48,9 +48,23 @@ function setup(mode='ok'){
   }};
  // Expose lexical app functions only in this test VM, without changing shipped code.
  const exposed=source.replace(/\}\)\(\);\s*$/,`;globalThis.app={loadShelf,loadSharedShelf,scanPages,open,show,turn,validSharedInfo,sharedImage,releaseCovers,releasePage,renderShelf,splitSpeechText,bookSpeech,bookInfo,pageFiles,bookTexts,sharedBooks,readCover:(entry,button)=>readCoverAloud(entry,button,coverRender),get entries(){return shelfEntries},get current(){return current}};})();`);
+ if(mode==='library')context.window.BookLibraryUI={create(options){context.window.libraryOptions=options;return {refresh(){},cancel(){},interrupt(){}}}};
  vm.runInNewContext(exposed,context);
  return {...context,app:context.app,get,calls,urls,revoked,events,spoken,stopped,prepared};
 }
+test('library setup receives stable book identities, actual page paths and TTS stop hook',async()=>{
+ const h=setup('library');await tick();await tick();
+ const options=h.window.libraryOptions;
+ assert.ok(options.getBooks().some(b=>b.id==='smb:ole'&&b.title));
+ assert.equal(options.getCurrent(),null);
+ const data=await options.prepareBook('smb:ole');
+ assert.equal(data.pages.length,3);assert.equal(data.pages[0],'books/ole/images/01.jpg');
+ await h.app.open('smb:ole');
+ assert.equal(options.getCurrent().id,'smb:ole');assert.equal(options.getCurrent().path,'books/ole/images/01.jpg');
+ h.app.turn(1);assert.equal(options.getCurrent().path,'books/ole/images/02.jpg');
+ const before=h.stopped.length;await options.beforePlayback();assert.equal(h.stopped.length,before+1);
+});
+
 test('shelf speech uses cover text, falls back to title and does not open the book',async()=>{
  const h=setup('smb-speech');await tick();await tick();
  const button={classList:{add(){},remove(){}}};

@@ -18,7 +18,7 @@
    const link=existing();
    $('media-assigned').textContent=link?'Gespeichert: '+link.folderTitle+(link.index===null?' · ganzer Ordner':' · '+link.trackTitle):$('media-target').value!=='book'&&saved?.bookLink?'Keine eigene Seitenzuordnung. Es gilt das Hörspiel des ganzen Buchs.':'Noch kein Hörspiel zugeordnet. Vorlesetext bleibt verfügbar.';
   }
-  function resetChoice() {dirty=false;folder=null;$('media-folders').replaceChildren();clearTracks();$('media-discard').hidden=true;describe()}
+  function resetChoice() {dirty=false;folder=null;$('media-folder-name').textContent='Kein Ordner ausgewählt';$('media-folders').replaceChildren();clearTracks();$('media-discard').hidden=true;describe()}
   async function chooseBook(id) {
    const run=++version;lock(true);
    try {
@@ -51,7 +51,7 @@
    try {
     const data=await core.tracks(entry.id,offset);
     if(run!==version||root.hidden)return;
-    folder=entry;clearTracks();
+    folder=entry;clearTracks();$('media-folder-name').textContent=entry.title;
     const select=$('media-tracks');select.append(new Option('Ganzer Ordner – von Anfang an','folder'));
     for(const track of data.tracks){const option=new Option((track.index+1)+'. '+track.title,String(track.index));option.dataset.title=track.title;select.append(option)}
     nextTrack=data.nextOffset;dirty=true;
@@ -60,16 +60,17 @@
   }
   async function open() {
    if(busy||paused||!root.hidden)return;
+   const run=++version;
    root.hidden=false;$('shelf').inert=true;$('reader').inert=true;$('app-exit').inert=true;
    $('media-discard').hidden=true;lock(true);status('Freigaben prüfen …');
    try {
     await core.available();
-    if(root.hidden)return;
+    if(root.hidden||paused||run!==version)return;
     const books=getBooks(),select=$('media-book');select.replaceChildren();
     for(const item of books)select.append(new Option(item.title,item.id));
     if(!books.length){status('Noch keine Bücher geladen. Zurückgehen und erneut öffnen.',true);return}
     lock(false);await chooseBook(select.value);$('media-close').focus();
-   }catch(error){status(error.message,true)}finally{lock(false)}
+   }catch(error){if(run===version)status(error.message,true)}finally{if(run===version)lock(false)}
   }
   function close(force=false) {
    if(busy)return;
@@ -87,9 +88,10 @@
   $('media-discard-no').onclick=()=>{$('media-discard').hidden=true;$('media-close').focus()};
   root.addEventListener('keydown',event=>{
    event.stopPropagation();
-   if(event.key==='Escape'){event.preventDefault();close()}
+   if(event.key==='Escape'){event.preventDefault();if(!$('media-discard').hidden)$('media-discard-no').click();else close()}
    if(event.key==='Tab'){
-    const nodes=[...root.querySelectorAll('button,input,select')].filter(n=>!n.disabled&&n.getClientRects().length);
+    const scope=$('media-discard').hidden?root:$('media-discard');
+    const nodes=[...scope.querySelectorAll('button,input,select')].filter(n=>!n.disabled&&n.getClientRects().length);
     const first=nodes[0],last=nodes.at(-1);
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
     if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
@@ -145,12 +147,13 @@
   }
   $('linked-audio-play').onclick=async()=>{
    if(playBusy||!currentLink)return;
-   playBusy=true;const link=currentLink;$('linked-audio-play').disabled=true;
-   try {await beforePlayback();const result=await core.play(link);if(result)$('linked-audio-status').textContent='Hörspiel läuft im MuPiBox-Player.'}
-   catch(error){$('linked-audio-status').textContent=error.message}
+   playBusy=true;const link=currentLink,request=readingVersion;$('linked-audio-play').disabled=true;
+   try {await beforePlayback();if(request!==readingVersion||paused)return;const result=await core.play(link);if(result&&request===readingVersion)$('linked-audio-status').textContent='Hörspiel läuft im MuPiBox-Player.'}
+   catch(error){if(request===readingVersion)$('linked-audio-status').textContent=error.message}
    finally{playBusy=false;$('linked-audio-play').disabled=false}
   };
   $('linked-audio-stop').onclick=async()=>{
+   ++readingVersion;
    try{await core.stop();$('linked-audio-status').textContent='MuPiBox-Player gestoppt.'}
    catch(error){$('linked-audio-status').textContent=error.message}
   };
@@ -158,7 +161,7 @@
   sdk?.on?.('lifecycle.pause',()=>{paused=true;cancel();++version;lock(false)});
   sdk?.on?.('lifecycle.resume',()=>{paused=false;void refresh()});
   window.addEventListener('pagehide',cancel);
-  return {refresh,cancel,open};
+  return {refresh,cancel,open,interrupt:()=>{++readingVersion;core.cancel()}};
  }
  window.BookLibraryUI={create};
 })();

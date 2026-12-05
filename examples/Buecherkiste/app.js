@@ -181,6 +181,7 @@ async function readPageAloud(version){
  updateSpeakControl();
 }
 async function selectSpeechMode(mode){
+ libraryUI?.interrupt();
  if(speechMode===mode){await haltSpeech().done;return}
  if(!readablePage())return;
  speechMode=mode;
@@ -486,6 +487,7 @@ let touchStart=null,lastShelfSwipe=0;
 shelf.addEventListener('touchstart',e=>{if(e.touches.length===1)touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 shelf.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){lastShelfSwipe=Date.now();changeShelfPage(dx<0?1:-1)}},{passive:true});
 $('app-exit').onclick=async()=>{
+ libraryUI?.cancel();
  const button=$('app-exit');
  if(button.disabled)return;
  button.disabled=true;
