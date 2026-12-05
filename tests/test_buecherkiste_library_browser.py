@@ -82,7 +82,7 @@ parent.postMessage('PASS','*');
   scripts='\n'.join((app/name).read_text(encoding='utf-8') for name in ['book-library.js','book-library-ui.js'])
   errors="window.addEventListener('error',e=>parent.postMessage('FAIL SCRIPT: '+e.message,'*'));window.addEventListener('unhandledrejection',e=>parent.postMessage('FAIL PROMISE: '+e.reason,'*'));"
   html+='<script>'+errors+mock+scripts+'\n'+probe+'</script></body></html>'
-  outer="<!doctype html><body data-result='pending'><iframe sandbox='allow-scripts' id='app' style='width:800px;height:480px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('app').contentWindow)document.body.dataset.result=e.data});document.getElementById('app').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script>'
+  outer="<!doctype html><body data-result='pending'><iframe sandbox='allow-scripts' id='app' style='width:800px;height:400px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('app').contentWindow)document.body.dataset.result=e.data});document.getElementById('app').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script>'
   with tempfile.TemporaryDirectory() as tmp:
    p=Path(tmp)/'probe.html';p.write_text(outer,encoding='utf-8')
    run=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-site-isolation-trials','--no-first-run','--disable-background-networking','--user-data-dir='+str(Path(tmp)/'profile'),'--virtual-time-budget=15000','--dump-dom',p.as_uri()],capture_output=True,text=True,timeout=60)

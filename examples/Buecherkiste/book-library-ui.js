@@ -37,6 +37,7 @@
    for(const node of root.querySelectorAll('button,input,select'))node.disabled=value;
    $('media-folders-next').disabled=value||nextFolder<0;
    $('media-tracks-next').disabled=value||nextTrack<0||!folder;
+   $('media-tracks-next').hidden=nextTrack<0;
    pageNavigation();
   };
   const clearTracks=()=>{$('media-tracks').replaceChildren();nextTrack=-1;$('media-tracks-next').disabled=true};
