@@ -4,7 +4,7 @@
     {
       "id": "community.usb-cd-player",
       "name": "MuPi CD-Player",
-      "description": "Experimentelle Vorschau ohne Hardwareabnahme: USB-Audio-CDs lokal wiedergeben, Titel und Laufzeiten anzeigen und Laufwerk steuern. Ab NG Alpha 93 ist der separate, geschützte CD-Import in der Admin-Medienbibliothek verfügbar.",
+      "description": "USB-Audio-CDs lokal wiedergeben, Titel und Laufzeiten anzeigen und Laufwerk steuern. Ab NG Alpha 93 ist der separate, geschützte CD-Import in der Admin-Medienbibliothek verfügbar.",
       "category": "tools",
       "author": "MuPiBox Community",
       "version": "0.2.0",

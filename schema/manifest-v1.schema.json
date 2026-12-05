@@ -68,7 +68,6 @@
           "audio",
           "camera",
           "photo-save",
-          "photo-import",
           "shared-assets",
           "network",
           "links",
@@ -78,10 +77,13 @@
           "playback-control",
           "optical-media",
           "cover-art",
-          "coloring-pages"
+          "coloring-pages",
+          "media-library",
+          "media-library-control",
+          "photo-import"
         ]
       },
-      "maxItems": 16
+      "maxItems": 18
     },
     "networkHosts": {
       "type": "array",
