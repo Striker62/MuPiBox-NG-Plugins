@@ -465,3 +465,12 @@ Der allgemeine MuPiBox-Fotoalbum-Import ist nicht Teil dieser Änderung.
 Solange der Admin-Upload durch den bekannten Host-Schreibschutz blockiert
 ist, können die Bilder per SMB in `originale` kopiert werden. Dann in der
 App „Vorlagen“ wählen und bei Bedarf „Aktualisieren“ drücken.
+
+
+## Helligkeitskorrektur: Stable-Abgleich 1.3.1-beta.3
+
+Diese separate Testversion enthält die offizielle SDK 1.2. Die Einzelaufnahme
+in der gewählten Auflösung und der optionale Helligkeitsregler bleiben erhalten.
+100 Prozent ist unverändert. Die Gamma-Korrektur wird vor dem Speichern in das
+Fotobild gerechnet. Die Berechtigungen bleiben unverändert. Das Paket wird
+nicht automatisch auf der Box installiert oder im offiziellen Katalog veröffentlicht.
