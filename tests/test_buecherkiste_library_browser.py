@@ -26,7 +26,7 @@ const wait=async predicate=>{for(let i=0;i<200;i++){if(predicate())return;await 
   probe=r"""
 (async()=>{try{
 el('reader').hidden=true;let current={id:'test',path:page};
-const ui=window.BookLibraryUI.create({sdk:window.MuPiBoxSDK,getBooks:()=>[{id:'test',title:'Testbuch'}],prepareBook:async()=>({pages:[page,'books/test/images/02.jpg']}),getCurrent:()=>current,beforePlayback:async()=>{}});
+const ui=window.BookLibraryUI.create({sdk:window.MuPiBoxSDK,getBooks:()=>[{id:'test',title:'Testbuch'}],prepareBook:async()=>({pages:Array.from({length:24},(_,i)=>'books/test/images/'+String(i+1).padStart(2,'0')+'.jpg')}),getCurrent:()=>current,beforePlayback:async()=>{}});
 const tap=()=>el('media-cup').click();
 const hit=el('media-cup').getBoundingClientRect();
 assert(document.elementFromPoint(hit.x+hit.width/2,hit.y+hit.height/2)===el('media-cup'),'cup is covered by another element');
@@ -34,13 +34,23 @@ const realNow=Date.now,start=realNow();let offset=0;Date.now=()=>start+offset;
 tap();assert(el('media-cup').textContent==='1/3','first tap has no feedback');
 offset=1700;tap();assert(el('media-cup').textContent==='2/3','second tap has no feedback');
 assert(el('media-setup').hidden,'opens before third tap');offset=3200;tap();Date.now=realNow;
-await wait(()=>el('media-target').options.length===3&&!el('media-close').disabled);
+await wait(()=>el('media-target').options.length===25&&!el('media-close').disabled);
 assert(!el('media-setup').hidden&&el('shelf').inert,'picker not modal');
+assert(el('media-target').options[24].text==='Seite 24 von 24','last page missing');
+for(let i=0;i<24;i++)el('media-page-next').click();
+assert(el('media-target').selectedIndex===24&&el('media-page-next').disabled,'cannot reach page 24');
+el('media-page-prev').click();assert(el('media-target').selectedIndex===23,'previous page');
+el('media-target').value='book';el('media-target').dispatchEvent(new Event('change'));
+const visible=id=>{const box=el(id).getBoundingClientRect();return box.width>0&&box.height>0&&box.top>=0&&box.bottom<=innerHeight&&box.right<=innerWidth};
+assert(visible('media-save')&&visible('media-page-next')&&visible('media-search'),'controls outside screen');
+
 el('media-search').value='Test';el('media-search-go').click();
 await wait(()=>!el('media-folders-next').disabled);
 assert(el('media-folders').children.length===0,'expected empty first search page');
 el('media-folders-next').click();await wait(()=>el('media-folders').children.length===1&&!el('media-close').disabled);
 el('media-folders').firstElementChild.click();await wait(()=>el('media-tracks').options.length===4&&!el('media-save').disabled);
+assert(el('media-folders').hidden&&el('media-search-row').hidden&&!el('media-title-column').hidden,'both lists displayed');
+assert(visible('media-save')&&el('media-tracks').getBoundingClientRect().height>=100,'title list too small');
 el('media-tracks').value='1';el('media-tracks').dispatchEvent(new Event('change'));
 failSave=true;el('media-save').click();await wait(()=>el('media-status').textContent.includes('quota')&&!el('media-close').disabled);
 assert(values.size===0&&!el('media-setup').hidden,'failed save closed or persisted');
@@ -53,7 +63,7 @@ assert(plays[0].index===1&&plays[0].id===folderId,'wrong track');
 el('linked-audio-stop').click();await wait(()=>plays.length===2);assert(plays[1].action==='stop','stop');
 tap();tap();tap();await wait(()=>!el('media-close').disabled&&el('media-assigned').textContent.includes('Kapitel 2'));
 el('media-target').value=page;el('media-target').dispatchEvent(new Event('change'));
-el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();
+el('media-show-folders').click();el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();
 await wait(()=>el('media-folders').children.length===1&&!el('media-close').disabled);el('media-folders').firstElementChild.click();
 await wait(()=>el('media-tracks').options.length===4&&!el('media-save').disabled);
 el('media-tracks').value='2';el('media-tracks').dispatchEvent(new Event('change'));el('media-save').click();
@@ -61,7 +71,7 @@ await wait(()=>el('media-status').textContent.includes('gespeichert')&&!el('medi
 assert([...values.values()][0].pages[page].index===2,'page association missing');
 el('media-remove').click();await wait(()=>!el('media-close').disabled&&el('media-status').textContent.includes('entfernt'));
 assert([...values.values()][0].bookLink.index===1&&!Object.hasOwn([...values.values()][0].pages,page),'remove touched whole book');
-el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();
+el('media-show-folders').click();el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();
 await wait(()=>el('media-folders').children.length===1&&!el('media-close').disabled);el('media-folders').firstElementChild.click();
 await wait(()=>el('media-tracks').options.length===4&&!el('media-close').disabled);el('media-close').click();
 assert(!el('media-discard').hidden,'dirty choice lost without question');el('media-discard-no').click();assert(!el('media-setup').hidden,'keep closed');

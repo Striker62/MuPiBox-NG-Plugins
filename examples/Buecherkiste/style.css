@@ -335,3 +335,29 @@
 .media-title-column{overflow:auto}#media-folder-name{overflow-wrap:anywhere;flex-shrink:0}
 
 #media-cup{left:90%;top:48%;width:10%;height:18%;color:white;font-size:14px;font-weight:bold;text-shadow:0 1px 4px #000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+
+/* A single large picker instead of two cramped lists on the touch display. */
+#media-setup{padding:10px;gap:6px;overflow:hidden}
+#media-setup header{flex-shrink:0}#media-setup h2{font-size:20px}
+#media-setup .media-note{position:absolute;right:175px;top:20px;z-index:2}
+#media-setup .media-note[open]{left:10px;right:10px;top:56px;background:#fff9ed;border:1px solid #9bb9bb;border-radius:8px;padding:10px}
+#media-setup .media-note summary{cursor:pointer}
+.media-selectors{gap:10px;flex-shrink:0;min-width:0}.media-selectors label{min-width:0;font-size:13px}
+.media-page-choice{display:flex;align-items:center;gap:5px;min-width:0}
+#media-setup .media-page-choice button{flex:0 0 44px;font-size:25px;padding:0}
+#media-setup .media-page-choice select{min-width:0;flex:1}
+#media-assigned{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.media-steps{display:flex;gap:6px;flex-shrink:0}
+#media-setup .media-steps button{min-height:36px;padding:4px 12px}
+#media-setup .media-steps button[aria-pressed=true]{background:#167c75;color:white}
+#media-setup .media-results{display:flex;min-height:70px;gap:0;flex:1}
+#media-folders,.media-title-column{width:100%;min-width:0}
+#media-setup [hidden]{display:none!important}
+#media-setup #media-tracks{min-height:70px;font-size:16px}
+#media-folder-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.media-title-column>label{display:none}
+#media-status{min-height:16px;font-size:12px;flex-shrink:0}
+#media-setup footer{flex-wrap:nowrap;flex-shrink:0}
+#media-setup footer button{font-size:13px;min-height:42px;padding:6px 10px}
+
+.media-track-heading{display:flex;align-items:center;gap:8px;min-width:0}.media-track-heading strong{flex:1;min-width:0}#media-setup .media-track-heading button{min-height:36px;padding:4px 10px;flex-shrink:0}

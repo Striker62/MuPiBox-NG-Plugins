@@ -2,6 +2,13 @@
 
 Mit der Bücherkiste können Kinder Bilderbücher auswählen, durchblättern, vergrößern und vorlesen lassen. Die App bringt **Ole und der verschwundene Knopf** (16 Bildseiten) und **Henne und Adler** (10 Bild- und Textseiten plus eine Urheberseite) mit. Eigene Bücher erscheinen zusätzlich im Regal.
 
+## 1.2.0-beta.10: übersichtliche Hörspiel-Zuordnung
+
+Ordner und Titel werden nacheinander in einer großen Liste ausgewählt.
+Die Seitenwahl zeigt „Seite … von …“; zusätzliche Pfeiltasten erreichen jede
+Seite, auch bei Büchern mit 24 oder mehr Seiten. Hinweise sind einklappbar.
+Gespeicherte Zuordnungen bleiben erhalten.
+
 ## 1.2.0-beta.9: SDK 1.2 und zusammengeführte Buchverwaltung
 
 Die Hörspiel-Zuordnung (beta.8), Mikrofonaufnahmen, Covertexte und der kompakte

@@ -12,11 +12,32 @@
    $('media-cup').setAttribute('aria-label','Hörspiele zuordnen – dreimal auf die Tasse tippen');
   }
   const status=(text,error=false)=>{$('media-status').textContent=text;$('media-status').classList.toggle('error',error)};
+  function pageNavigation() {
+   const select=$('media-target'),index=select.selectedIndex;
+   $('media-page-prev').disabled=busy||dirty||index<=0;
+   $('media-page-next').disabled=busy||dirty||index>=select.options.length-1;
+   $('media-show-tracks').disabled=busy||!folder;
+  }
+  function showStep(tracks=false) {
+   $('media-folders').hidden=tracks;
+   $('media-search-row').hidden=tracks;
+   $('media-title-column').hidden=!tracks;
+   $('media-show-folders').setAttribute('aria-pressed',String(!tracks));
+   $('media-show-tracks').setAttribute('aria-pressed',String(tracks));
+  }
+  $('media-show-folders').onclick=()=>showStep(false);
+  $('media-show-tracks').onclick=()=>showStep(true);
+  for(const [id,direction] of [['media-page-prev',-1],['media-page-next',1]])$(id).onclick=()=>{
+   if(busy||dirty)return;
+   const select=$('media-target');select.selectedIndex=Math.max(0,Math.min(select.options.length-1,select.selectedIndex+direction));
+   select.onchange();
+  };
   const lock=value=>{
    busy=value;
    for(const node of root.querySelectorAll('button,input,select'))node.disabled=value;
    $('media-folders-next').disabled=value||nextFolder<0;
    $('media-tracks-next').disabled=value||nextTrack<0||!folder;
+   pageNavigation();
   };
   const clearTracks=()=>{$('media-tracks').replaceChildren();nextTrack=-1;$('media-tracks-next').disabled=true};
   function existing() {return $('media-target').value==='book'?saved?.bookLink:saved?.pages?.[$('media-target').value]}
@@ -24,7 +45,7 @@
    const link=existing();
    $('media-assigned').textContent=link?'Gespeichert: '+link.folderTitle+(link.index===null?' · ganzer Ordner':' · '+link.trackTitle):$('media-target').value!=='book'&&saved?.bookLink?'Keine eigene Seitenzuordnung. Es gilt das Hörspiel des ganzen Buchs.':'Noch kein Hörspiel zugeordnet. Vorlesetext bleibt verfügbar.';
   }
-  function resetChoice() {dirty=false;folder=null;$('media-folder-name').textContent='Kein Ordner ausgewählt';$('media-folders').replaceChildren();clearTracks();$('media-discard').hidden=true;describe()}
+  function resetChoice() {dirty=false;folder=null;$('media-folder-name').textContent='Kein Ordner ausgewählt';$('media-folders').replaceChildren();clearTracks();$('media-discard').hidden=true;showStep(false);pageNavigation();describe()}
   async function chooseBook(id) {
    const run=++version;lock(true);
    try {
@@ -34,13 +55,13 @@
     book={id,...data};baseline=stored;saved=JSON.parse(JSON.stringify(stored));resetChoice();
     const target=$('media-target');target.replaceChildren(new Option('Ganzes Buch','book'));
     targetBefore='book';
-    data.pages.forEach((path,index)=>target.append(new Option('Seite '+(index+1),path)));
+    data.pages.forEach((path,index)=>target.append(new Option('Seite '+(index+1)+' von '+data.pages.length,path)));
     describe();status('Hörspielordner suchen, dann Titel wählen und speichern.');
    }catch(error){book=null;saved=null;baseline=null;status(error.message,true)}
    finally{if(run===version)lock(false)}
   }
   async function findFolders(offset=0) {
-   const run=++version;lock(true);
+   showStep(false);const run=++version;lock(true);
    try {
     const data=await core.folders(query,offset);
     if(run!==version||root.hidden)return;
@@ -60,7 +81,7 @@
     folder=entry;clearTracks();$('media-folder-name').textContent=entry.title;
     const select=$('media-tracks');select.append(new Option('Ganzer Ordner – von Anfang an','folder'));
     for(const track of data.tracks){const option=new Option((track.index+1)+'. '+track.title,String(track.index));option.dataset.title=track.title;select.append(option)}
-    nextTrack=data.nextOffset;dirty=true;
+    nextTrack=data.nextOffset;dirty=true;showStep(true);
     status('Gewählt: '+entry.title+'. Speichern übernimmt die Zuordnung.');
    }catch(error){status(error.message,true)}finally{if(run===version)lock(false)}
   }
@@ -113,14 +134,14 @@
   let targetBefore='book';
   $('media-target').onchange=()=>{
    if(dirty){$('media-target').value=targetBefore;status('Bitte zuerst speichern oder die Auswahl zurücksetzen.',true);return}
-   targetBefore=$('media-target').value;describe();
+   targetBefore=$('media-target').value;describe();pageNavigation();
   };
   $('media-reset-choice').onclick=()=>{resetChoice();status('Auswahl verworfen. Gespeicherte Zuordnung unverändert.')};
   $('media-search-go').onclick=()=>{query=$('media-search').value.trim();void findFolders()};
   $('media-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('media-search-go').click()}});
   $('media-folders-next').onclick=()=>findFolders(nextFolder);
   $('media-tracks-next').onclick=()=>loadTracks(folder,nextTrack);
-  $('media-tracks').onchange=()=>{dirty=true};
+  $('media-tracks').onchange=()=>{dirty=true;pageNavigation()};
   async function persist(remove=false) {
    if(busy||!book||!saved)return;
    const target=$('media-target').value;
