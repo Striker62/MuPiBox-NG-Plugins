@@ -1,4 +1,4 @@
-"""Regression for the real opaque-origin admin iframe (no modals/forms)."""
+"""Exercise the editor in its real opaque iframe without racing Blob.text()."""
 import json
 import os
 import shutil
@@ -41,6 +41,14 @@ window.MuPiBoxAdminSDK = {files:{
 }};
 const el=id=>document.getElementById(id);
 const assert=(v,msg)=>{if(!v)throw Error(msg)};
+// Invoke a real click, but await its handler rather than racing asynchronous
+// Blob reads against accelerated headless-browser polling timers.
+const beginClick=id=>{
+ const node=el(id),handler=node.onclick;let result;
+ node.onclick=function(event){result=Promise.resolve(handler.call(this,event));return result};
+ node.click();node.onclick=handler;
+ assert(result,'click was not handled: '+id);return result;
+};
 const wait=async predicate=>{for(let i=0;i<100;i++){
  if(predicate())return;await new Promise(r=>setTimeout(r,20));
 }throw Error('timeout: '+el('admin-message').textContent)};
@@ -53,29 +61,29 @@ const wait=async predicate=>{for(let i=0;i<100;i++){
   el('new-title').value='Über MuPi';el('new-title').dispatchEvent(new Event('input'));
   assert(el('new-slug').value==='ueber-mupi','slug');
   el('new-slug').value='uber-mupi';
-  el('new-submit').click();
-  await wait(()=>el('admin-message').textContent.includes('read-only')&&!el('new-submit').disabled);
+  await beginClick('new-submit');
+  assert(el('admin-message').textContent.includes('read-only')&&!el('new-submit').disabled,'write failure not shown');
   assert(!el('new-book').hidden&&writes===0,'failure loses form');
-  el('new-submit').click();
-  await wait(()=>el('admin-message').textContent.includes('Neues Buch angelegt')&&!el('new-submit').disabled);
+  await beginClick('new-submit');
+  assert(el('admin-message').textContent.includes('Neues Buch angelegt')&&!el('new-submit').disabled,'book was not created');
   assert(writes===1&&el('new-book').hidden,'create');
   assert(JSON.parse(db.values().next().value).title==='Über MuPi','metadata');
-  el('editor-existing').value='uber-mupi';el('editor-load').click();
+  el('editor-existing').value='uber-mupi';await beginClick('editor-load');
   assert(el('admin-discard').hidden,'saved book triggers discard warning');
-  await wait(()=>el('editor-save-status').textContent.includes('Buch geladen')&&!el('editor-load').disabled);
+  assert(el('editor-save-status').textContent.includes('Buch geladen')&&!el('editor-load').disabled,'saved book was not loaded');
   el('admin-title').value='Geänderter Entwurf';el('editor-load').click();
   assert(!el('admin-discard').hidden,'dirty draft has no confirmation');
   el('admin-keep').click();assert(el('admin-title').value==='Geänderter Entwurf','keep loses draft');
-  el('trash').click();assert(el('confirm-dialog').open,'trash dialog missing');
+  const cancelled=beginClick('trash');assert(el('confirm-dialog').open,'trash dialog missing');
   assert(el('confirm-submit').disabled,'unsafe confirmation');
   el('confirm-cancel').click();
-  await wait(()=>el('admin-message').textContent.includes('abgebrochen'));
+  await cancelled;assert(el('admin-message').textContent.includes('abgebrochen'),'cancel did not finish');
   assert(trashes===0,'cancel deleted');
-  el('trash').click();el('confirm-id').value='uber-mupi';
+  const trashed=beginClick('trash');el('confirm-id').value='uber-mupi';
   el('confirm-id').dispatchEvent(new Event('input'));
   assert(!el('confirm-submit').disabled,'valid confirmation disabled');
   el('confirm-submit').click();
-  await wait(()=>el('admin-message').textContent.includes('in den Papierkorb verschoben'));
+  await trashed;assert(el('admin-message').textContent.includes('in den Papierkorb verschoben'),'trash did not finish');
   assert(trashes===1&&!el('admin-empty').hidden,'trash');
   parent.postMessage('PASS','*');
  }catch(e){parent.postMessage('FAIL: '+e.message,'*')}
@@ -97,7 +105,7 @@ const wait=async predicate=>{for(let i=0;i<100;i++){
                                   "--user-data-dir=" + str(Path(tmp) / "profile"), "--no-first-run",
                                   "--disable-dev-shm-usage", "--disable-background-networking",
                                   "--disable-site-isolation-trials",
-                                  "--virtual-time-budget=8000", "--dump-dom", p.as_uri()],
+                                  "--virtual-time-budget=15000", "--dump-dom", p.as_uri()],
                                  capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr[-1000:])
         self.assertIn('data-result="PASS"', run.stdout[:500], run.stdout[:500] + "\n" + run.stderr[-2500:])
