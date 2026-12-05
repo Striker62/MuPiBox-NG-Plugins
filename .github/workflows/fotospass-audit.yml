@@ -36,7 +36,7 @@ jobs:
       - name: Test SMB accessories, photo saving and SDK
         run: |
           node --test tests/test_fotospass_shared.js tests/test_sdk_shared.js tests/test_sdk_photos.js tests/test_sdk_camera_volume.js
-          node --test tests/test_fotospass_admin_upload.cjs
+          node --test tests/test_fotospass_admin_upload.cjs tests/test_photo_brightness.cjs
           python3 -m unittest discover -s tests -p test_catalog.py -v
       - name: Build and validate FotoSpass package
         id: package
