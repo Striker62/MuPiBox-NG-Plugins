@@ -84,8 +84,21 @@
     $('media-assigned').title=$('media-assigned').textContent;
    }
   }
-  async function restoreTarget() {
-   resetChoice();const link=existing();
+  async function restoreTarget(keepFolder=false) {
+   const link=existing();
+   if(keepFolder&&folder){
+    dirty=false;$('media-discard').hidden=true;
+    const select=$('media-tracks');
+    if(!link){
+     select.selectedIndex=-1;showStep(true);pageNavigation();describe();
+     status('Hörbuch bleibt ausgewählt. Jetzt den Titel für diese Seite wählen und speichern.');return;
+    }
+    const option=[...select.options].find(option=>option.value===(link.index===null?'folder':String(link.index))&&(link.index===null||option.dataset.title===link.trackTitle));
+    if(folder.id===link.folderId&&option){
+     select.selectedIndex=option.index;showStep(true);pageNavigation();describe();
+     status('Gespeicherter Titel ausgewählt. Das Hörbuch bleibt für weitere Seiten geöffnet.');return;
+    }
+   }else resetChoice();
    if(!link){status('Offene Seite: Hörspielordner suchen und Titel zuordnen.');return}
    await loadTracks({id:link.folderId,title:link.folderTitle},link.index??0,link);
   }
@@ -188,9 +201,9 @@
   let targetBefore='book';
   $('media-target').onchange=()=>{
    if(dirty){$('media-target').value=targetBefore;status('Bitte zuerst speichern oder die Auswahl zurücksetzen.',true);return}
-   targetBefore=$('media-target').value;describe();pageNavigation();void restoreTarget();
+   targetBefore=$('media-target').value;describe();pageNavigation();void restoreTarget(true);
   };
-  $('media-reset-choice').onclick=()=>{resetChoice();status('Auswahl verworfen. Gespeicherte Zuordnung unverändert.')};
+  $('media-reset-choice').onclick=()=>{void restoreTarget(true)};
   $('media-search-go').onclick=()=>{query=$('media-search').value.trim();void findFolders()};
   $('media-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('media-search-go').click()}});
   $('media-folders-next').onclick=()=>findFolders(nextFolder);
@@ -232,13 +245,13 @@
   $('linked-audio-play').onclick=async()=>{
    if(playBusy||!currentLink)return;
    playBusy=true;const link=currentLink,request=readingVersion;$('linked-audio-play').disabled=true;
-   try {await beforePlayback();if(request!==readingVersion||paused)return;const result=await core.play(link);if(result&&request===readingVersion)$('linked-audio-status').textContent='Hörspiel läuft im MuPiBox-Player.'}
+   try {await beforePlayback();if(request!==readingVersion||paused)return;const result=await core.play(link);if(result&&request===readingVersion)$('linked-audio-status').textContent=''}
    catch(error){if(request===readingVersion)$('linked-audio-status').textContent=error.message}
    finally{playBusy=false;$('linked-audio-play').disabled=false}
   };
   $('linked-audio-stop').onclick=async()=>{
    ++readingVersion;
-   try{await core.stop();$('linked-audio-status').textContent='MuPiBox-Player gestoppt.'}
+   try{await core.stop();$('linked-audio-status').textContent=''}
    catch(error){$('linked-audio-status').textContent=error.message}
   };
   function cancel() {++readingVersion;core.cancel();resetPresses();currentLink=null;$('linked-audio').hidden=true}

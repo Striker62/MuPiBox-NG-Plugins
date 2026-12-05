@@ -370,3 +370,11 @@
 #media-setup #media-page-list button{min-width:0;text-align:left;font-size:15px;overflow-wrap:anywhere;overflow:hidden;padding:7px}
 #media-setup #media-page-list button[aria-current=true]{background:#167c75;color:white}
 #media-page-picker footer{justify-content:space-between}#media-page-range{font-size:13px}
+
+/* Small child-facing icon controls leave the illustration visible. */
+#reader #controls #linked-audio{bottom:12px;width:auto;max-width:60vw;gap:8px;padding:5px;border-radius:20px;background:#173b47a8;box-shadow:0 2px 6px #0002}
+#reader #controls #linked-audio button{width:52px;height:52px;min-width:52px;min-height:52px;padding:11px;border-radius:16px;background:#267e80;color:white;border:1px solid #ffffff70}
+#reader #controls #linked-audio-stop{background:#436279}
+#linked-audio button svg{display:block;width:28px;height:28px;fill:currentColor}
+#linked-audio-status{max-width:260px}#linked-audio-status:not(:empty){padding:6px;background:#173b47;border-radius:8px}
+#reader #controls #speech-controls:not([hidden])~#linked-audio{bottom:80px}

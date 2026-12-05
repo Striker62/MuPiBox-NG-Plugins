@@ -67,8 +67,18 @@ failSave=true;el('media-save').click();await wait(()=>el('media-status').textCon
 assert(values.size===0&&!el('media-setup').hidden,'failed save closed or persisted');
 failSave=false;el('media-save').click();await wait(()=>el('media-status').textContent.includes('gespeichert')&&!el('media-close').disabled);
 assert(values.size===1,'book assignment missing');
+el('media-target').value=page;el('media-target').dispatchEvent(new Event('change'));
+assert(!el('media-title-column').hidden&&el('media-folder-name').textContent==='Testhörspiel','page change lost album');
+assert(el('media-tracks').selectedIndex===-1,'previous title silently selected for unassigned page');
+assert(el('media-tracks').options.length===4,'page change lost title list');
+el('media-target').value='book';el('media-target').dispatchEvent(new Event('change'));
+
 el('media-close').click();assert(el('media-setup').hidden&&!el('shelf').inert,'close');
 await ui.refresh();assert(!el('linked-audio').hidden,'assigned audio missing');
+el('reader').hidden=false;
+const controls=el('linked-audio').getBoundingClientRect(),playBox=el('linked-audio-play').getBoundingClientRect();
+assert(controls.width<=140&&playBox.width>=48&&playBox.height>=48,'child controls too large or too small');
+assert(el('linked-audio-label').hidden&&!el('linked-audio-play').textContent.includes('Hörspiel'),'technical label shown to child');
 el('linked-audio-play').click();await wait(()=>plays.length===1);
 assert(plays[0].index===1&&plays[0].id===folderId,'wrong track');
 el('linked-audio-stop').click();await wait(()=>plays.length===2);assert(plays[1].action==='stop','stop');
