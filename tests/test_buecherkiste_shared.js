@@ -65,6 +65,18 @@ test('library setup receives stable book identities, actual page paths and TTS s
  const before=h.stopped.length;await options.beforePlayback();assert.equal(h.stopped.length,before+1);
 });
 
+test('real shared-book scan passes all 24 generated image paths to library setup',async()=>{
+ const h=setup('library');await tick();await tick();
+ const sdk=h.window.MuPiBoxSDK;
+ const pattern='images/edit-mx3e77kv-czydk81z-{page:02d}.jpg';
+ h.app.bookInfo['smb:ole'].imagePattern=pattern;
+ const names=Array.from({length:25},(_,i)=>'edit-mx3e77kv-czydk81z-'+String(i).padStart(2,'0')+'.jpg');
+ sdk.shared.list=async p=>({entries:names.map(name=>({name,isDir:false})),truncated:false});
+ const data=await h.window.libraryOptions.prepareBook('smb:ole');
+ assert.equal(data.pages.length,24);
+ assert.equal(data.pages[23],'books/ole/images/edit-mx3e77kv-czydk81z-24.jpg');
+});
+
 test('shelf speech uses cover text, falls back to title and does not open the book',async()=>{
  const h=setup('smb-speech');await tick();await tick();
  const button={classList:{add(){},remove(){}}};

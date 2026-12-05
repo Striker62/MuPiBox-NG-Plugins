@@ -36,7 +36,7 @@ offset=1700;tap();assert(el('media-cup').textContent==='2/3','second tap has no 
 assert(el('media-setup').hidden,'opens before third tap');offset=3200;tap();Date.now=realNow;
 await wait(()=>el('media-target').options.length===25&&!el('media-close').disabled);
 assert(!el('media-setup').hidden&&el('shelf').inert,'picker not modal');
-assert(el('media-target').options[24].text==='Seite 24 von 24','last page missing');
+assert(el('media-target').options[24].text.includes('Seite 24 von 24'),'last page missing');
 for(let i=0;i<24;i++)el('media-page-next').click();
 assert(el('media-target').selectedIndex===24&&el('media-page-next').disabled,'cannot reach page 24');
 el('media-page-prev').click();assert(el('media-target').selectedIndex===23,'previous page');
@@ -69,6 +69,18 @@ await wait(()=>el('media-tracks').options.length===4&&!el('media-save').disabled
 el('media-tracks').value='2';el('media-tracks').dispatchEvent(new Event('change'));el('media-save').click();
 await wait(()=>el('media-status').textContent.includes('gespeichert')&&!el('media-close').disabled);
 assert([...values.values()][0].pages[page].index===2,'page association missing');
+assert(el('media-target').options[1].text.startsWith('✓ ')&&el('media-target').options[1].text.includes('Kapitel 3'),'saved title absent from page list');
+el('media-load-book').click();await wait(()=>!el('media-close').disabled&&el('media-target').selectedIndex===2);
+assert(el('media-assigned').textContent.startsWith('1 von 24 Seiten zugeordnet'),'saved progress missing');
+assert([...values.values()][0].pages[page].index===2,'reload erased saved page');
+el('media-target').value=page;el('media-target').dispatchEvent(new Event('change'));
+await wait(()=>!el('media-close').disabled&&el('media-tracks').value==='2');
+assert(!el('media-title-column').hidden,'saved track not restored');
+el('media-close').click();assert(el('media-setup').hidden,'loading a saved choice marks it dirty');
+tap();tap();tap();await wait(()=>!el('media-close').disabled&&el('media-target').selectedIndex===2);
+assert(el('media-assigned').textContent.startsWith('1 von 24'),'reopen lost progress');
+el('media-target').value=page;el('media-target').dispatchEvent(new Event('change'));
+await wait(()=>!el('media-close').disabled&&el('media-tracks').value==='2');
 el('media-remove').click();await wait(()=>!el('media-close').disabled&&el('media-status').textContent.includes('entfernt'));
 assert([...values.values()][0].bookLink.index===1&&!Object.hasOwn([...values.values()][0].pages,page),'remove touched whole book');
 el('media-show-folders').click();el('media-search-go').click();await wait(()=>!el('media-folders-next').disabled);el('media-folders-next').click();

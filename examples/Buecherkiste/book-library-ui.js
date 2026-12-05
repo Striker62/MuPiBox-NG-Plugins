@@ -42,9 +42,29 @@
   };
   const clearTracks=()=>{$('media-tracks').replaceChildren();nextTrack=-1;$('media-tracks-next').disabled=true};
   function existing() {return $('media-target').value==='book'?saved?.bookLink:saved?.pages?.[$('media-target').value]}
+  function targetOptions(value='book') {
+   const target=$('media-target');target.replaceChildren(new Option((saved?.bookLink?'✓ ':'')+'Ganzes Buch','book'));
+   book.pages.forEach((path,index)=>{
+    const link=saved?.pages?.[path];
+    const title=link?(link.index===null?link.folderTitle:link.trackTitle):saved?.bookLink?'Buch-Hörspiel':'offen';
+    target.append(new Option((link?'✓ ':'○ ')+'Seite '+(index+1)+' von '+book.pages.length+' · '+title,path));
+   });
+   target.value=[...target.options].some(option=>option.value===value)?value:'book';
+   targetBefore=target.value;pageNavigation();
+  }
   function describe() {
    const link=existing();
    $('media-assigned').textContent=link?'Gespeichert: '+link.folderTitle+(link.index===null?' · ganzer Ordner':' · '+link.trackTitle):$('media-target').value!=='book'&&saved?.bookLink?'Keine eigene Seitenzuordnung. Es gilt das Hörspiel des ganzen Buchs.':'Noch kein Hörspiel zugeordnet. Vorlesetext bleibt verfügbar.';
+   if(book&&saved){
+    const count=book.pages.filter(path=>saved.pages[path]).length;
+    $('media-assigned').textContent=count+' von '+book.pages.length+' Seiten zugeordnet'+(saved.bookLink?' · Buch-Hörspiel vorhanden':'')+' · '+$('media-assigned').textContent;
+    $('media-assigned').title=$('media-assigned').textContent;
+   }
+  }
+  async function restoreTarget() {
+   resetChoice();const link=existing();
+   if(!link){status('Offene Seite: Hörspielordner suchen und Titel zuordnen.');return}
+   await loadTracks({id:link.folderId,title:link.folderTitle},link.index??0,link);
   }
   function resetChoice() {dirty=false;folder=null;$('media-folder-name').textContent='Kein Ordner ausgewählt';$('media-folders').replaceChildren();clearTracks();$('media-discard').hidden=true;showStep(false);pageNavigation();describe()}
   async function chooseBook(id) {
@@ -54,10 +74,9 @@
     const stored=await core.load(id);
     if(run!==version||root.hidden)return;
     book={id,...data};baseline=stored;saved=JSON.parse(JSON.stringify(stored));resetChoice();
-    const target=$('media-target');target.replaceChildren(new Option('Ganzes Buch','book'));
-    targetBefore='book';
-    data.pages.forEach((path,index)=>target.append(new Option('Seite '+(index+1)+' von '+data.pages.length,path)));
-    describe();status('Hörspielordner suchen, dann Titel wählen und speichern.');
+    const assigned=data.pages.filter(path=>stored.pages[path]);
+    const resume=assigned.length?(data.pages.find(path=>!stored.pages[path])||data.pages[0]):'book';
+    targetOptions(resume);describe();await restoreTarget();
    }catch(error){book=null;saved=null;baseline=null;status(error.message,true)}
    finally{if(run===version)lock(false)}
   }
@@ -74,7 +93,7 @@
     nextFolder=data.nextOffset;status(data.folders.length?'Ordner antippen.':nextFolder>=0?'Auf dieser Suchseite kein Treffer. Mit „Weitere Ordner“ fortsetzen.':'Keine passenden Ordner gefunden.');
    }catch(error){status(error.message,true)}finally{if(run===version)lock(false)}
   }
-  async function loadTracks(entry,offset) {
+  async function loadTracks(entry,offset,restored=null) {
    const run=++version;lock(true);
    try {
     const data=await core.tracks(entry.id,offset);
@@ -82,8 +101,12 @@
     folder=entry;clearTracks();$('media-folder-name').textContent=entry.title;
     const select=$('media-tracks');select.append(new Option('Ganzer Ordner – von Anfang an','folder'));
     for(const track of data.tracks){const option=new Option((track.index+1)+'. '+track.title,String(track.index));option.dataset.title=track.title;select.append(option)}
-    nextTrack=data.nextOffset;dirty=true;showStep(true);
-    status('Gewählt: '+entry.title+'. Speichern übernimmt die Zuordnung.');
+    nextTrack=data.nextOffset;dirty=!restored;showStep(true);
+    if(restored){
+     const option=[...select.options].find(option=>option.value===(restored.index===null?'folder':String(restored.index))&&(restored.index===null||option.dataset.title===restored.trackTitle));
+     select.selectedIndex=option?option.index:-1;
+     status(option?'Gespeicherte Zuordnung geladen. Du kannst sie ändern oder eine andere Seite wählen.':'Gespeicherter Titel fehlt oder wurde geändert. Die bisherige Zuordnung bleibt erhalten.',!option);
+    }else status('Gewählt: '+entry.title+'. Speichern übernimmt die Zuordnung.');
    }catch(error){status(error.message,true)}finally{if(run===version)lock(false)}
   }
   async function open() {
@@ -97,6 +120,7 @@
     const books=getBooks(),select=$('media-book');select.replaceChildren();
     for(const item of books)select.append(new Option(item.title,item.id));
     if(!books.length){status('Noch keine Bücher geladen. Zurückgehen und erneut öffnen.',true);return}
+    if(book&&books.some(item=>item.id===book.id))select.value=book.id;
     lock(false);await chooseBook(select.value);$('media-close').focus();
    }catch(error){if(run===version)status(error.message,true)}finally{if(run===version)lock(false)}
   }
@@ -132,10 +156,15 @@
    if(dirty){$('media-book').value=book.id;status('Bitte die Auswahl zuerst speichern oder mit „Auswahl zurücksetzen“ verwerfen.',true);return}
    void chooseBook($('media-book').value);
   };
+  $('media-load-book').onclick=()=>{
+   if(busy)return;
+   if(dirty){status('Bitte zuerst speichern oder die Auswahl zurücksetzen. Gespeicherte Zuordnungen bleiben erhalten.',true);return}
+   void chooseBook($('media-book').value);
+  };
   let targetBefore='book';
   $('media-target').onchange=()=>{
    if(dirty){$('media-target').value=targetBefore;status('Bitte zuerst speichern oder die Auswahl zurücksetzen.',true);return}
-   targetBefore=$('media-target').value;describe();pageNavigation();
+   targetBefore=$('media-target').value;describe();pageNavigation();void restoreTarget();
   };
   $('media-reset-choice').onclick=()=>{resetChoice();status('Auswahl verworfen. Gespeicherte Zuordnung unverändert.')};
   $('media-search-go').onclick=()=>{query=$('media-search').value.trim();void findFolders()};
@@ -157,7 +186,7 @@
    if(target==='book')next.bookLink=link;else if(remove)delete next.pages[target];else next.pages[target]=link;
    lock(true);
    try {
-    saved=await core.save(book.id,next,baseline);baseline=JSON.parse(JSON.stringify(saved));dirty=false;describe();
+    saved=await core.save(book.id,next,baseline);baseline=JSON.parse(JSON.stringify(saved));dirty=false;targetOptions(target);describe();
     status(remove?'Zuordnung entfernt. Hörspiel und Buch bleiben erhalten.':'Zuordnung gespeichert. Im Buch die Hörspiel-Taste antippen.');
     void refresh();
    }catch(error){status(error.message+' Die Auswahl bleibt geöffnet.',true)}finally{lock(false)}

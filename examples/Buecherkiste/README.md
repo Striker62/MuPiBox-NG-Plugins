@@ -2,6 +2,17 @@
 
 Mit der Bücherkiste können Kinder Bilderbücher auswählen, durchblättern, vergrößern und vorlesen lassen. Die App bringt **Ole und der verschwundene Knopf** (16 Bildseiten) und **Henne und Adler** (10 Bild- und Textseiten plus eine Urheberseite) mit. Eigene Bücher erscheinen zusätzlich im Regal.
 
+## 1.2.0-beta.11: Buch mit gespeicherten Titeln weiterbearbeiten
+
+„Laden“ liest das ausgewählte Buch samt gespeicherten Hörspiel-Zuordnungen neu
+ein und wählt bei teilweise zugeordneten Büchern die nächste offene Seite.
+Eine Anzeige zählt die bereits zugeordneten Seiten; im Seitenauswahlfeld stehen
+Häkchen und Titel bei gespeicherten Zuordnungen. Beim Auswählen einer solchen
+Seite wird der gespeicherte Ordner/Titel geladen und markiert. Fehlende oder
+geänderte Titel werden gemeldet, ohne die Zuordnung zu löschen. Ungespeicherte
+Änderungen müssen vor dem Neuladen gespeichert oder zurückgesetzt werden.
+Bereits bestätigte Zuordnungen bleiben auch nach dem Schließen erhalten.
+
 ## 1.2.0-beta.10: übersichtliche Hörspiel-Zuordnung
 
 Ordner und Titel werden nacheinander in einer großen Liste ausgewählt.
