@@ -97,10 +97,23 @@ function splitSpeechText(text){
  return blocks;
 }
 function updateSpeakControl(){
+ const linked=libraryUI?.readerState;
+ if(linked&&(linked.linked||linked.mode)){
+  $('speech-controls').hidden=reader.hidden;
+  for(const [mode,[id]] of Object.entries(speechButtons)){
+   const button=$(id),audioMode=mode==='continuous'?'on-turn':mode,active=linked.mode===audioMode;
+   button.hidden=mode==='on-turn';button.disabled=!linked.linked&&!active;
+   button.setAttribute('aria-pressed',String(active));
+   const label=active?'Hörspiel stoppen':audioMode==='manual'?'Hörspiel dieser Seite anhören':'Beim Blättern das Hörspiel wechseln';
+   button.setAttribute('aria-label',label);button.title=label;
+  }
+  return;
+ }
  const readable=readablePage();
  $('speech-controls').hidden=reader.hidden||(!readable&&!speechMode);
  for(const [mode,[id,label]] of Object.entries(speechButtons)){
   const button=$(id),active=speechMode===mode;
+  button.hidden=false;
   button.disabled=!readable&&!active;
   button.setAttribute('aria-pressed',String(active));
   button.setAttribute('aria-label',active?'Vorlesen stoppen':label);
@@ -181,6 +194,7 @@ async function readPageAloud(version){
  updateSpeakControl();
 }
 async function selectSpeechMode(mode){
+ if(libraryUI?.readerState?.linked||libraryUI?.readerState?.mode)return libraryUI.selectMode(mode);
  libraryUI?.interrupt();
  if(speechMode===mode){await haltSpeech().done;return}
  if(!readablePage())return;
@@ -359,7 +373,7 @@ function fitHenneText(){
   }
 }
 function show(){
- libraryUI?.cancel();void libraryUI?.refresh();
+ void libraryUI?.refresh();
  releasePage();
  if(isAttributionPage()){renderPage('');return}
  $('attribution-page').hidden=true;
@@ -374,7 +388,7 @@ function show(){
  }else renderPage(pagePath(book,current));
 }
 function renderPage(resolved){let total=getTotal();if(isAttributionPage()){renderAttribution();updatePageControls();return}if(bookInfo[book].layout!=='image-and-text'){let src=resolved;if(src)$('page').src=src;else $('page').removeAttribute('src');$('page').hidden=false;$('henne-page').hidden=true;$('backdrop').style.backgroundImage=src?'url("'+src+'")':'none';$('credits').hidden=true;}else{$('page').hidden=true;$('henne-page').hidden=false;if(resolved)$('henne-image').src=resolved;else $('henne-image').removeAttribute('src');$('henne-image').onload=()=>requestAnimationFrame(fitHenneText);$('henne-text').innerHTML='';const textInner=document.createElement('div');textInner.id='henne-text-inner';textInner.textContent=(bookTexts[book]||(sharedBooks[book]?[]:henText))[current-1]||'';$('henne-text').appendChild(textInner);$('credits').hidden=book!=='henne';requestAnimationFrame(fitHenneText);}updatePageControls()}
-function updatePageControls(){const total=getTotal();$('counter').textContent=current+' / '+total;$('prev').disabled=current===1;$('next').disabled=current===total;viewport.scrollTop=0;viewport.scrollLeft=0;if(bookInfo[book].layout==='image-and-text')requestAnimationFrame(fitHenneText);updateSpeakControl()}function zoom(on){zoomed=on;viewport.classList.toggle('zoom',on);reader.classList.toggle('zoomed',on);$('zoom').textContent=on?'⊟ Ganz':'⌕ Zoom';viewport.scrollTop=0;viewport.scrollLeft=0;if(!on&&bookInfo[book].layout==='image-and-text')requestAnimationFrame(fitHenneText)}async function open(which){void haltSpeech();void refreshSpeechAvailability();++shelfLoad;book=which;current=1;shelf.hidden=true;reader.hidden=false;$('app-exit').hidden=true;reader.classList.toggle('henne',bookInfo[book].layout==='image-and-text');$('reader-title').textContent=bookInfo[which].title;zoom(false);show();try{await loadBookInfo(which);await scanPages(which)}catch(e){console.warn('Buch nicht vollständig geladen:',which,e)}if(book!==which||reader.hidden)return;$('reader-title').textContent=bookInfo[which].title;show()}
+function updatePageControls(){const total=getTotal();$('counter').textContent=current+' / '+total;$('prev').disabled=current===1;$('next').disabled=current===total;viewport.scrollTop=0;viewport.scrollLeft=0;if(bookInfo[book].layout==='image-and-text')requestAnimationFrame(fitHenneText);updateSpeakControl()}function zoom(on){zoomed=on;viewport.classList.toggle('zoom',on);reader.classList.toggle('zoomed',on);$('zoom').textContent=on?'⊟ Ganz':'⌕ Zoom';viewport.scrollTop=0;viewport.scrollLeft=0;if(!on&&bookInfo[book].layout==='image-and-text')requestAnimationFrame(fitHenneText)}async function open(which){libraryUI?.cancel();void haltSpeech();void refreshSpeechAvailability();++shelfLoad;book=which;current=1;shelf.hidden=true;reader.hidden=false;$('app-exit').hidden=true;reader.classList.toggle('henne',bookInfo[book].layout==='image-and-text');$('reader-title').textContent=bookInfo[which].title;zoom(false);show();try{await loadBookInfo(which);await scanPages(which)}catch(e){console.warn('Buch nicht vollständig geladen:',which,e)}if(book!==which||reader.hidden)return;$('reader-title').textContent=bookInfo[which].title;show()}
 async function loadShelf(){
  const generation=++shelfLoad;
  const holder=document.querySelector('#shelf .books');
@@ -503,7 +517,8 @@ if(window.BookLibraryUI)libraryUI=window.BookLibraryUI.create({
  getBooks:()=>shelfEntries.map(entry=>({id:entry.folder,title:entry.title})),
  prepareBook:async id=>{if(!bookInfo[id])throw Error('Buch nicht mehr vorhanden. Bitte Regal neu laden.');await loadBookInfo(id);await scanPages(id);return {title:bookInfo[id].title,pages:[...(pageFiles[id]||[])]};},
  getCurrent:()=>reader.hidden||isAttributionPage()?null:{id:book,path:pagePath(book,current)},
- beforePlayback:()=>haltSpeech().done
+ beforePlayback:()=>haltSpeech().done,
+ onReaderChange:()=>updateSpeakControl()
 });
 loadShelf();void refreshSpeechAvailability();
 window.MuPiBoxSDK?.on?.('lifecycle.pause',()=>{void haltSpeech()});

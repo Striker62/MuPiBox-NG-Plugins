@@ -5,6 +5,10 @@
   const $=id=>document.getElementById(id),root=$('media-setup');
   let version=0,book=null,baseline=null,folder=null,nextFolder=-1,nextTrack=-1,query='',dirty=false,busy=false;
   let saved=null,currentLink=null,readingVersion=0,playBusy=false,paused=false,presses=[];
+  let readerKey='';
+  const pageAudio=window.BookPageAudio.create({play:link=>core.play(link),stop:()=>core.stop(),cancel:()=>core.cancel(),
+   change:()=>options.onReaderChange?.(),error:error=>{$('linked-audio-status').textContent=error.message;$('linked-audio').hidden=false}});
+  if(options.onReaderChange){$('linked-audio-play').hidden=true;$('linked-audio-stop').hidden=true}
   let pressReset=null;
   let pageOffset=0;
   function renderPagePicker() {
@@ -232,13 +236,16 @@
   $('media-remove').onclick=()=>{folder=null;clearTracks();dirty=false;void persist(true)};
   async function refresh() {
    const run=++readingVersion,context=options.getCurrent();currentLink=null;
+   const key=context?context.id+'|'+context.path:'';
+   if(key!==readerKey){readerKey=key;pageAudio.setPage(key,null)}
    $('linked-audio').hidden=true;
    if(!context||paused)return;
    try {
     const value=await core.load(context.id);
     if(run!==readingVersion||paused)return;
     currentLink=core.resolve(value,context.path);
-    $('linked-audio').hidden=!currentLink;
+    pageAudio.setPage(key,currentLink);
+    $('linked-audio').hidden=Boolean(options.onReaderChange)||!currentLink;
     $('linked-audio-label').textContent=currentLink?.index===null?'Hörspiel':'Hörspiel ab Titel '+((currentLink?.index??0)+1);
    }catch(error){console.warn('Hörspiel-Zuordnung nicht lesbar:',error)}
   }
@@ -254,11 +261,17 @@
    try{await core.stop();$('linked-audio-status').textContent=''}
    catch(error){$('linked-audio-status').textContent=error.message}
   };
-  function cancel() {++readingVersion;core.cancel();resetPresses();currentLink=null;$('linked-audio').hidden=true}
+  async function selectMode(mode){
+   const request=readingVersion;
+   await beforePlayback();
+   if(request!==readingVersion||paused)return;
+   return pageAudio.select(mode==='continuous'?'on-turn':mode);
+  }
+  function cancel() {++readingVersion;core.cancel();void pageAudio.reset();readerKey='';pageAudio.setPage('',null);resetPresses();currentLink=null;$('linked-audio').hidden=true}
   sdk?.on?.('lifecycle.pause',()=>{paused=true;cancel();++version;lock(false)});
   sdk?.on?.('lifecycle.resume',()=>{paused=false;void refresh()});
   window.addEventListener('pagehide',cancel);
-  return {refresh,cancel,open,interrupt:()=>{++readingVersion;core.cancel()}};
+  return {refresh,cancel,open,selectMode,get readerState(){return pageAudio.state},interrupt:()=>{++readingVersion;core.cancel();void pageAudio.reset()}};
  }
  window.BookLibraryUI={create};
 })();

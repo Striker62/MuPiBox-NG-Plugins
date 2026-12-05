@@ -48,7 +48,7 @@ function setup(mode='ok'){
   }};
  // Expose lexical app functions only in this test VM, without changing shipped code.
  const exposed=source.replace(/\}\)\(\);\s*$/,`;globalThis.app={loadShelf,loadSharedShelf,scanPages,open,show,turn,validSharedInfo,sharedImage,releaseCovers,releasePage,renderShelf,splitSpeechText,bookSpeech,bookInfo,pageFiles,bookTexts,sharedBooks,readCover:(entry,button)=>readCoverAloud(entry,button,coverRender),get entries(){return shelfEntries},get current(){return current}};})();`);
- if(mode==='library')context.window.BookLibraryUI={create(options){context.window.libraryOptions=options;return {refresh(){},cancel(){},interrupt(){}}}};
+ if(mode==='library')context.window.BookLibraryUI={create(options){context.window.libraryOptions=options;context.window.audioState={linked:false,mode:null};context.window.audioSelections=[];return {refresh(){},cancel(){},interrupt(){},get readerState(){return context.window.audioState},selectMode(mode){context.window.audioSelections.push(mode)}}}};
  vm.runInNewContext(exposed,context);
  return {...context,app:context.app,get,calls,urls,revoked,events,spoken,stopped,prepared};
 }
@@ -75,6 +75,17 @@ test('real shared-book scan passes all 24 generated image paths to library setup
  const data=await h.window.libraryOptions.prepareBook('smb:ole');
  assert.equal(data.pages.length,24);
  assert.equal(data.pages[23],'books/ole/images/edit-mx3e77kv-czydk81z-24.jpg');
+});
+
+test('existing reading buttons route linked audio to manual turns instead of continuous TTS',async()=>{
+ const h=setup('library');await tick();await tick();await h.app.open('smb:ole');
+ h.window.audioState={linked:true,mode:null};h.window.libraryOptions.onReaderChange();
+ assert.equal(h.get('speech-controls').hidden,false);assert.equal(h.get('read-turn').hidden,true);
+ assert.match(h.get('read-book')['aria-label'],/Beim Blättern/);
+ await h.get('read-book').onclick();await h.get('read-aloud').onclick();
+ assert.deepEqual(h.window.audioSelections,['continuous','manual']);assert.deepEqual(h.spoken,[]);
+ h.window.audioState={linked:true,mode:'on-turn'};h.window.libraryOptions.onReaderChange();
+ assert.equal(h.get('read-book')['aria-pressed'],'true');assert.equal(h.get('read-book')['aria-label'],'Hörspiel stoppen');
 });
 
 test('shelf speech uses cover text, falls back to title and does not open the book',async()=>{

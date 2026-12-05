@@ -2,6 +2,20 @@
 
 Mit der Bücherkiste können Kinder Bilderbücher auswählen, durchblättern, vergrößern und vorlesen lassen. Die App bringt **Ole und der verschwundene Knopf** (16 Bildseiten) und **Henne und Adler** (10 Bild- und Textseiten plus eine Urheberseite) mit. Eigene Bücher erscheinen zusätzlich im Regal.
 
+## 1.2.0-beta.14: Hörspiele beim manuellen Blättern wechseln
+
+Verknüpfte Hörspiele verwenden die bisherigen Vorlesetasten: „Alles lesen“ wird
+für Hörspiele zu „Beim Blättern das Hörspiel wechseln“; die Einzelseitentaste
+startet den Titel der aktuellen Seite. Erneutes Antippen stoppt. Im
+Blättermodus wird beim manuellen Seitenwechsel zunächst der bisherige Titel
+gestoppt und anschließend die neue Seitenzuordnung gestartet. Unverknüpfte
+Seiten bleiben still. Regal, Buchwechsel und Pausieren beenden den Modus.
+Es wird niemals automatisch umgeblättert. TTS behält seine drei bisherigen Modi.
+
+Die SDK startet weiterhin einen Ordner ab dem gewählten Titel. Ohne einen
+manuellen Seitenwechsel können Folgetitel weiterlaufen. Exaktes Titelende und
+Abspielen genau eines Titels benötigen noch eine Host-/SDK-Erweiterung.
+
 ## 1.2.0-beta.13: Hörbuch behalten, kleine Kindertasten
 
 Beim Wechsel der Buchseite bleibt das zuletzt gewählte Hörbuch samt Titelliste

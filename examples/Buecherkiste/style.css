@@ -378,3 +378,5 @@
 #linked-audio button svg{display:block;width:28px;height:28px;fill:currentColor}
 #linked-audio-status{max-width:260px}#linked-audio-status:not(:empty){padding:6px;background:#173b47;border-radius:8px}
 #reader #controls #speech-controls:not([hidden])~#linked-audio{bottom:80px}
+
+#speech-controls button[hidden]{display:none!important}

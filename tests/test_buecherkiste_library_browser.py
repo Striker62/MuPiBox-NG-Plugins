@@ -109,10 +109,18 @@ await wait(()=>el('media-folders').children.length===1&&!el('media-close').disab
 await wait(()=>el('media-tracks').options.length===4&&!el('media-close').disabled);el('media-close').click();
 assert(!el('media-discard').hidden,'dirty choice lost without question');el('media-discard-no').click();assert(!el('media-setup').hidden,'keep closed');
 el('media-close').click();el('media-discard-yes').click();assert(el('media-setup').hidden,'discard did not close');
+const nextPage='books/test/images/02.jpg',record=[...values.values()][0];
+record.pages[nextPage]={folderId,folderTitle:'Testhörspiel',index:0,trackTitle:'Kapitel 1'};
+await ui.refresh();const beforeTurns=plays.length;
+await ui.selectMode('continuous');assert(plays.at(-1).index===1,'turn mode did not start current page');
+current={id:'test',path:nextPage};await ui.refresh();
+await wait(()=>plays.length>=beforeTurns+3);
+assert(plays.at(-2).action==='stop'&&plays.at(-1).index===0,'manual page turn failed to stop and switch title');
+await ui.selectMode('continuous');assert(plays.at(-1).action==='stop','second tap did not stop turn mode');
 parent.postMessage('PASS','*');
 }catch(error){parent.postMessage('FAIL: '+error.message+' '+error.stack,'*')}})();
 """
-  scripts='\n'.join((app/name).read_text(encoding='utf-8') for name in ['book-library.js','book-library-ui.js'])
+  scripts='\n'.join((app/name).read_text(encoding='utf-8') for name in ['book-library.js','book-page-audio.js','book-library-ui.js'])
   errors="window.addEventListener('error',e=>parent.postMessage('FAIL SCRIPT: '+e.message,'*'));window.addEventListener('unhandledrejection',e=>parent.postMessage('FAIL PROMISE: '+e.reason,'*'));"
   html+='<script>'+errors+mock+scripts+'\n'+probe+'</script></body></html>'
   outer="<!doctype html><body data-result='pending'><iframe sandbox='allow-scripts' id='app' style='width:800px;height:400px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('app').contentWindow)document.body.dataset.result=e.data});document.getElementById('app').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script>'
