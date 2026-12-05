@@ -2,6 +2,14 @@
 
 Mit der Bücherkiste können Kinder Bilderbücher auswählen, durchblättern, vergrößern und vorlesen lassen. Die App bringt **Ole und der verschwundene Knopf** (16 Bildseiten) und **Henne und Adler** (10 Bild- und Textseiten plus eine Urheberseite) mit. Eigene Bücher erscheinen zusätzlich im Regal.
 
+## 1.2.0-beta.12: eigene Touch-Seitenauswahl
+
+Das native Dropdown für Buchseiten wird durch eine bildschirmfüllende Auswahl
+mit sechs großen Tasten und sichtbaren Zurück-/Weiter-Tasten ersetzt. Damit
+bleiben auch die letzten Seiten eines Buchs erreichbar, wenn das native Menü
+der Box am unteren Bildschirmrand abgeschnitten wird. Titel, Häkchen und
+gespeicherte Zuordnungen bleiben erhalten.
+
 ## 1.2.0-beta.11: Buch mit gespeicherten Titeln weiterbearbeiten
 
 „Laden“ liest das ausgewählte Buch samt gespeicherten Hörspiel-Zuordnungen neu

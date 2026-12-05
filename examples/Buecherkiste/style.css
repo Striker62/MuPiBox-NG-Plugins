@@ -362,3 +362,11 @@
 
 .media-track-heading{display:flex;align-items:center;gap:8px;min-width:0}.media-track-heading strong{flex:1;min-width:0}#media-setup .media-track-heading button{min-height:36px;padding:4px 10px;flex-shrink:0}
 .media-book-choice{display:flex;gap:5px;min-width:0}.media-book-choice select{min-width:0;flex:1}#media-setup .media-book-choice button{flex-shrink:0;padding:5px 9px}
+
+/* Do not use the host's native select popup: it can extend below the screen. */
+#media-setup .media-page-choice #media-page-open{flex:1;min-width:0;font:inherit;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:white;border:1px solid #9bb9bb;padding:6px}
+#media-page-picker{position:absolute;inset:0;z-index:5;background:#fff9ed;padding:10px;display:flex;flex-direction:column;gap:8px}
+#media-page-list{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(44px,1fr));gap:8px;overflow:auto}
+#media-setup #media-page-list button{min-width:0;text-align:left;font-size:15px;overflow-wrap:anywhere;overflow:hidden;padding:7px}
+#media-setup #media-page-list button[aria-current=true]{background:#167c75;color:white}
+#media-page-picker footer{justify-content:space-between}#media-page-range{font-size:13px}

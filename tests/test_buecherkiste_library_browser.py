@@ -37,6 +37,17 @@ assert(el('media-setup').hidden,'opens before third tap');offset=3200;tap();Date
 await wait(()=>el('media-target').options.length===25&&!el('media-close').disabled);
 assert(!el('media-setup').hidden&&el('shelf').inert,'picker not modal');
 assert(el('media-target').options[24].text.includes('Seite 24 von 24'),'last page missing');
+el('media-page-open').click();assert(!el('media-page-picker').hidden,'page picker missing');
+for(let i=0;i<4;i++)el('media-page-list-next').click();
+assert(el('media-page-list').children.length===1&&el('media-page-list').firstElementChild.textContent.includes('Seite 24 von 24'),'last page unreachable');
+const lastBox=el('media-page-list').firstElementChild.getBoundingClientRect();
+assert(lastBox.top>=0&&lastBox.bottom<=innerHeight,'last page outside screen');
+el('media-page-list').firstElementChild.click();assert(el('media-target').selectedIndex===24&&el('media-page-picker').hidden,'last page selection failed');
+el('media-page-open').click();el('media-page-list-prev').click();
+assert(el('media-page-list').children.length===6,'previous chooser page missing');
+el('media-page-picker-close').click();
+el('media-target').value='book';el('media-target').dispatchEvent(new Event('change'));
+
 for(let i=0;i<24;i++)el('media-page-next').click();
 assert(el('media-target').selectedIndex===24&&el('media-page-next').disabled,'cannot reach page 24');
 el('media-page-prev').click();assert(el('media-target').selectedIndex===23,'previous page');
