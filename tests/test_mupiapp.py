@@ -149,7 +149,7 @@ class PackageTests(unittest.TestCase):
             validate_manifest(self.manifest, {"index.html"})
 
     def test_new_sdk_permissions_pack_and_validate(self):
-        self.manifest['permissions'] = ['device-status', 'playback', 'playback-control']
+        self.manifest['permissions'] = ['device-status', 'playback', 'playback-control', 'media-library', 'media-library-control', 'photo-import']
         self.assertEqual(validate_manifest(self.manifest, {'index.html'})['permissions'], self.manifest['permissions'])
         (self.source / 'manifest.json').write_text(json.dumps(self.manifest))
         pack(self.source, self.output)

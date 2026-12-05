@@ -32,7 +32,7 @@ function loadSDK(hosted = true) {
 test('platform SDK exposes permission-scoped device and playback methods', async () => {
   const {sdk, calls} = loadSDK();
   assert.equal(sdk.apiVersion, '1');
-  assert.equal(sdk.sdkRevision, '1.1');
+  assert.equal(sdk.sdkRevision, '1.2');
   await sdk.device.info();
   await sdk.device.system();
   await sdk.device.display();
@@ -135,4 +135,55 @@ test('covers.sample uses only its scoped method and no preview data', async () =
   assert.equal(Object.keys(calls[0].payload).length,0);
   const preview=loadSDK(false);
   assert.equal((await preview.sdk.covers.sample()).length,0);
+});
+
+test('SDK 1.2 scoped playback controls and strict validation', async () => {
+  const {sdk,calls}=loadSDK();
+  await sdk.playback.control('play');
+  await sdk.playback.control('pause');
+  await sdk.playback.control('stop');
+  await sdk.playback.seek(12345);
+  await sdk.playback.volume(35);
+  await sdk.playback.volume(-5,true);
+  await sdk.playback.select(4,2);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)),[
+    {method:'playback.control',payload:{action:'play'}},
+    {method:'playback.control',payload:{action:'pause'}},
+    {method:'playback.control',payload:{action:'stop'}},
+    {method:'playback.seek',payload:{position_ms:12345}},
+    {method:'playback.volume',payload:{value:35,relative:false}},
+    {method:'playback.volume',payload:{value:-5,relative:true}},
+    {method:'playback.select',payload:{session:4,index:2}}
+  ]);
+  await assert.rejects(sdk.playback.control('shutdown'),{name:'TypeError'});
+  await assert.rejects(sdk.playback.seek(-1),{name:'TypeError'});
+  await assert.rejects(sdk.playback.volume(101),{name:'TypeError'});
+  await assert.rejects(sdk.playback.volume(-1),{name:'TypeError'});
+  await assert.rejects(sdk.playback.volume(1,'true'),{name:'TypeError'});
+  await assert.rejects(sdk.playback.select(4,100),{name:'TypeError'});
+  assert.equal(calls.length,7);
+});
+
+test('SDK 1.2 library uses bounded pages and opaque IDs, never paths', async () => {
+  const {sdk,calls}=loadSDK();
+  const id='1234567890abcdef1234567890abcdef';
+  await sdk.device.metrics();
+  await sdk.library.folders('book',10,20);
+  await sdk.library.tracks(id,0,10);
+  await sdk.library.play(id);
+  await sdk.library.play(id,2);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)),[
+    {method:'device.metrics',payload:{}},
+    {method:'library.folders',payload:{query:'book',offset:10,limit:20}},
+    {method:'library.tracks',payload:{folder_id:id,offset:0,limit:10}},
+    {method:'library.play',payload:{folder_id:id}},
+    {method:'library.play',payload:{folder_id:id,index:2}}
+  ]);
+  assert.equal(Object.isFrozen(sdk.library),true);
+  await assert.rejects(sdk.library.tracks('/etc/passwd'),{name:'TypeError'});
+  await assert.rejects(sdk.library.play('../music'),{name:'TypeError'});
+  await assert.rejects(sdk.library.play(id,-1),{name:'TypeError'});
+  await assert.rejects(sdk.library.folders('',0,101),{name:'TypeError'});
+  await assert.rejects(sdk.library.folders('',-1),{name:'TypeError'});
+  assert.equal(calls.length,5);
 });

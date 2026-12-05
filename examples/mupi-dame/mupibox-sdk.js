@@ -433,7 +433,8 @@
     async info() { return invoke('device.info', {}); },
     async system() { return invoke('device.system', {}); },
     async display() { return invoke('device.display', {}); },
-    async audio() { return invoke('device.audio', {}); }
+    async audio() { return invoke('device.audio', {}); },
+    async metrics() { return invoke('device.metrics', {}); }
   });
 
   const playback = Object.freeze({
@@ -443,6 +444,50 @@
       if (!['play_pause', 'next', 'previous', 'volume_up', 'volume_down'].includes(action))
         throw new TypeError('unsupported playback transport action');
       return invoke('playback.transport', {action});
+    },
+    async control(action) {
+      if (!['play', 'pause', 'stop'].includes(action)) throw new TypeError('unsupported playback control');
+      return invoke('playback.control', {action});
+    },
+    async seek(positionMs) {
+      if (!Number.isSafeInteger(positionMs) || positionMs < 0) throw new TypeError('invalid playback position');
+      return invoke('playback.seek', {position_ms: positionMs});
+    },
+    async volume(value, relative = false) {
+      if (typeof relative !== 'boolean' || !Number.isSafeInteger(value) || value > 100 || value < (relative ? -100 : 0))
+        throw new TypeError('invalid playback volume');
+      return invoke('playback.volume', {value, relative});
+    },
+    async select(session, index) {
+      if (!Number.isSafeInteger(session) || session < 0 || !Number.isSafeInteger(index) || index < 0 || index >= 100)
+        throw new TypeError('invalid queue selection');
+      return invoke('playback.select', {session, index});
+    }
+  });
+
+  // Only scanned local/NAS media, using opaque IDs, not paths or URLs.
+  function checkLibraryPage(offset, limit) {
+    if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
+      throw new TypeError('invalid library page');
+  }
+  function checkLibraryId(folderId) {
+    if (typeof folderId !== 'string' || !/^[0-9a-f]{32}$/i.test(folderId))
+      throw new TypeError('invalid library folder ID');
+  }
+  const library = Object.freeze({
+    async folders(query = '', offset = 0, limit = 50) {
+      checkLibraryPage(offset,limit);
+      if (typeof query !== 'string' || query.length > 80) throw new TypeError('invalid library query');
+      return invoke('library.folders', {query, offset, limit});
+    },
+    async tracks(folderId, offset = 0, limit = 50) {
+      checkLibraryId(folderId); checkLibraryPage(offset,limit);
+      return invoke('library.tracks', {folder_id:folderId, offset, limit});
+    },
+    async play(folderId, index) {
+      checkLibraryId(folderId);
+      if (index !== undefined && (!Number.isSafeInteger(index) || index < 0)) throw new TypeError('invalid library index');
+      return invoke('library.play', index === undefined ? {folder_id:folderId} : {folder_id:folderId,index});
     }
   });
 
@@ -495,7 +540,7 @@
 
   const sdk = Object.freeze({
     apiVersion: '1',
-    sdkRevision: '1.1',
+    sdkRevision: '1.2',
     isHosted: Boolean(bridge),
     on,
     storage,
@@ -509,6 +554,7 @@
     homeassistant,
     device,
     playback,
+    library,
     optical,
     coloring: Object.freeze({
       async list() {
@@ -530,7 +576,7 @@
     }}),
     async capabilities() {
       if (bridge) return invoke('host.capabilities', {});
-      return {apiVersion: '1', sdkRevision: '1.1', methods: [], preview: true};
+      return {apiVersion: '1', sdkRevision: '1.2', methods: [], preview: true};
     },
     async supports(method) {
       if (typeof method !== 'string' || !/^[a-z][a-z.]+$/.test(method))

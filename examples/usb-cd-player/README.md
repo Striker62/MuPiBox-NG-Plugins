@@ -1,4 +1,4 @@
-# MuPi CD-Player 0.2.0 (experimentelle Vorschau – Hardwareabnahme offen)
+# MuPi CD-Player 0.2.0
 
 Die Community-App **MuPi CD-Player** für MuPiBox NG verwendet die lokal
 angeschlossenen USB-CD/DVD-Laufwerke. Audio-CDs werden **direkt über
@@ -34,10 +34,9 @@ hat keine Netzwerkberechtigung. Es werden niemals Audioinhalte oder
 Authentifizierungsdaten übermittelt. Der Host begrenzt Antwortgröße,
 Auflösung, Hosts, Laufzeit, Redirects und Anfragerate.
 
-## Experimentelle Veröffentlichung
+## Veröffentlichung im Alpha-Kanal
 
-Die App wird als **öffentliche Vorschau ohne abgeschlossene Hardwareabnahme**
-angeboten. Die veröffentlichte .mupiapp ist softwareseitig geprüft, aber
+Die App steht regulär im Alpha-Kanal zur Verfügung. Die Hardwareabnahme ist noch offen. Die veröffentlichte .mupiapp ist softwareseitig geprüft, aber
 nicht an einem echten USB-CD-Laufwerk getestet. Ohne NG-Host mit
 `optical-media` lässt sie
 sich nicht verwenden; ältere NG-Versionen können die Installation wegen
@@ -46,7 +45,7 @@ der fehlenden Berechtigung ablehnen. Das ist eine bekannte Einschränkung.
 ## Installation: Reihenfolge und Sicherheit
 
 1. MuPiBox NG Alpha 93 oder neuer für den Capability-Katalog und CD-Import verwenden.
-2. CD-Player aus dem Community-Katalog installieren (alternativ das veröffentlichte Vorschaupaket manuell).
+2. CD-Player aus dem Community-Katalog installieren (alternativ das veröffentlichte Paket manuell).
 3. `optical-media` bei Installation/unter Berechtigungen genehmigen.
 4. Ein extern versorgtes oder geeignet mit USB-Strom versorgtes optisches
    Laufwerk sowie eine Audio-CD anschließen. Laufwerksberechtigungen
@@ -64,7 +63,7 @@ der fehlenden Berechtigung ablehnen. Das ist eine bekannte Einschränkung.
   standardisierten 11.400-Sektoren-Annahme unterstützt. Andere Mixed-Mode-
   Discs werden **aus Sicherheitsgründen abgewiesen**.
 - Die per mpv gemeldete Zeitleiste und Seek-Grenzen müssen auf echter
-  CDDA-Hardware abgeglichen werden; bis dahin experimentell.
+  CDDA-Hardware abgeglichen werden.
 - Vor einer **Hardware-Freigabe**: Pi 4/5, Hotplug/USB-Reset, Auswurf bei aktiver CD,
   paralleler Audiofokus (Spotify/MA/Sendspin), Lautstärkelimit,
   Widerruf von `optical-media`, Elternschutz und längere Abspieldauer
@@ -85,4 +84,4 @@ mit den neuen SDK-Methoden zeigt die App nur einen Aktualisierungshinweis.
 
 ## CD-Import ab NG Alpha 93
 
-Der experimentelle WAV-Import ist eine separate Host-Funktion der geschützten Admin-Medienbibliothek, kein neues App-Recht. Nur erlaubte, ungeschützte Audio-CDs nach Bestätigung importieren. Kopierschutz ist nicht zuverlässig automatisch erkennbar. Keine Umgehung, keine Mixed-Mode-/Daten-CDs. Bei Lesefehlern Abbruch. Physische Hardwareabnahme offen. Die Vorschau wird über den separaten Capability-Katalog angeboten; der Basiskatalog bleibt unverändert.
+Der WAV-Import ist eine separate Host-Funktion der geschützten Admin-Medienbibliothek, kein neues App-Recht. Nur erlaubte, ungeschützte Audio-CDs nach Bestätigung importieren. Kopierschutz ist nicht zuverlässig automatisch erkennbar. Keine Umgehung, keine Mixed-Mode-/Daten-CDs. Bei Lesefehlern Abbruch. Physische Hardwareabnahme offen. Die App wird über den separaten Capability-Katalog angeboten; der Basiskatalog bleibt unverändert.
