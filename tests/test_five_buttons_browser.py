@@ -1,5 +1,5 @@
 """Exercise the actual HTML/CSS and scripts in opaque admin/runtime iframes."""
-import json,os,shutil,subprocess,tempfile,unittest,threading
+import json,os,shutil,subprocess,tempfile,unittest,threading,time,urllib.request
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -115,10 +115,37 @@ assert(JSON.stringify(calls.at(-1))===JSON.stringify(['a'.repeat(32),0,{track_id
   screenshot=output/('five-buttons-'+('admin' if admin else str(width)+'x'+str(height))+'.png')
   with tempfile.TemporaryDirectory() as tmp:
    p=Path(tmp)/'test.html';p.write_text(outer,encoding='utf-8')
-   result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-site-isolation-trials','--no-first-run','--disable-background-networking','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+100),'--virtual-time-budget=12000','--screenshot='+str(screenshot),'--dump-dom',p.as_uri()],capture_output=True,text=True,timeout=60)
-  self.assertEqual(result.returncode,0,result.stderr[-2000:])
-  self.assertIn('data-result="PASS"',result.stdout[:3000],result.stdout[:3000]+'\n'+result.stderr[-2000:])
-  if server:server.shutdown();server.server_close();self.assertEqual(denied,[],'admin requested resources outside its subtree')
+   # Read separate HTTP resources and async settings in wall time. Fast
+   # virtual timers can otherwise end the browser before the final save.
+   profile=Path(tmp)/'profile'
+   browser=subprocess.Popen([BROWSER,'--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-site-isolation-trials','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+str(profile),'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+   try:
+    for _ in range(100):
+     active=profile/'DevToolsActivePort'
+     if active.exists():break
+     time.sleep(.1)
+    port=active.read_text().splitlines()[0]
+    with urllib.request.urlopen('http://127.0.0.1:'+port+'/json/list') as response:target=json.load(response)[0]['webSocketDebuggerUrl']
+    driver=r"""
+const fs=require('node:fs');
+(async()=>{const ws=new WebSocket(process.argv[1]),pending=new Map();let serial=0;
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}});
+await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});
+await send('Emulation.setDeviceMetricsOverride',{width:Number(process.argv[4])+30,height:Number(process.argv[5])+100,deviceScaleFactor:1,mobile:false});
+await send('Page.navigate',{url:process.argv[2]});let result='pending';
+for(let i=0;i<300;i++){await new Promise(r=>setTimeout(r,100));const value=await send('Runtime.evaluate',{expression:'document.body?.dataset.result',returnByValue:true});result=value.result.value;if(result&&result!=='pending')break;}
+const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.argv[3],Buffer.from(shot.data,'base64'));ws.close();
+if(result!=='PASS')throw Error(result||'no test result');console.log(result);
+})().catch(e=>{console.error(e);process.exit(1)});
+"""
+    result=subprocess.run(['node','-e',driver,target,p.as_uri(),str(screenshot),str(width),str(height)],capture_output=True,text=True,timeout=45)
+   finally:
+    browser.terminate();browser.wait(timeout=10)
+    if server:server.shutdown();server.server_close()
+  self.assertEqual(result.returncode,0,result.stdout+'\n'+result.stderr[-3000:])
+  self.assertIn('PASS',result.stdout)
+  self.assertEqual(denied,[],'admin requested resources outside its subtree')
  def test_runtime_small_landscape_and_portrait(self):
   for width,height in [(800,480),(480,320),(480,800)]:
    with self.subTest(width=width,height=height):self.run_page(width=width,height=height)
