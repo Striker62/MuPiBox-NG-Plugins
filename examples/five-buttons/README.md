@@ -18,6 +18,12 @@ die echten Tasten aussieht. Die sichtbare Zurück-Taste links oben verlässt die
 App. Das Verlassen oder Pausieren dieser Fernbedienung stoppt den Box-Player
 nicht. Beim Öffnen der App wird keine Musik gestartet.
 
+## 0.1.0-beta.2: Vorschau in der Verwaltung
+
+Alle Verwaltungsdateien liegen direkt im Adminordner. Die Vorschau und die
+Felder für Farbe, Form und Funktion benötigen keine Zugriffe auf Dateien
+außerhalb dieses Ordners. Vorhandene Einstellungen bleiben erhalten.
+
 ## Einrichtung
 
 Das `.mupiapp`-Paket in der MuPiBox-App-Verwaltung hochladen und `storage`
@@ -61,10 +67,10 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 
 ```sh
 node --test tests/test_five_buttons.cjs
-python3 tools/mupiapp.py pack examples/five-buttons dist/Fuenf-Tasten-0.1.0-beta.1.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Fuenf-Tasten-0.1.0-beta.1.mupiapp
+python3 tools/mupiapp.py pack examples/five-buttons dist/Fuenf-Tasten-0.1.0-beta.2.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Fuenf-Tasten-0.1.0-beta.2.mupiapp
 ```
 
-Version 0.1.0-beta.1 ist ein erster Teststand. Automatisierte SDK- und
+Version 0.1.0-beta.2 ist ein erster Teststand. Automatisierte SDK- und
 Browserprüfungen ersetzen keinen Test von Touchscreen und Audio auf der Box.
 Quelltext und die selbst gezeichnete Fünf-Tasten-Grafik: MIT, siehe LICENSE.txt.

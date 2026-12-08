@@ -3,6 +3,16 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const model=require('../examples/five-buttons/model.js');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+test('admin resources stay inside their allowed directory and shared copies match',()=>{
+ const root=path.join(__dirname,'../examples/five-buttons'),admin=path.join(root,'admin');
+ const html=fs.readFileSync(path.join(admin,'index.html'),'utf8');
+ for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){
+  assert.match(match[1],/^[a-z0-9-]+\.(js|css)$/,'admin resource escapes its subtree');
+  assert.ok(fs.existsSync(path.join(admin,match[1])),'missing admin resource '+match[1]);
+ }
+ for(const [source,target] of [['model.js','model.js'],['view.js','view.js'],['style.css','panel.css']])
+  assert.equal(fs.readFileSync(path.join(root,source),'utf8'),fs.readFileSync(path.join(admin,target),'utf8'));
+});
 test('default positions, colors and commands match the physical five-button panel',()=>{
  const defaults=model.defaults();
  assert.deepEqual(Array.from({length:5},(_,i)=>defaults['action_'+i]),['previous','play_pause','next','volume_down','volume_up']);

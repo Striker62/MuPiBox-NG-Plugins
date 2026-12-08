@@ -1,5 +1,6 @@
 """Exercise the actual HTML/CSS and scripts in opaque admin/runtime iframes."""
-import json,os,shutil,subprocess,tempfile,unittest
+import json,os,shutil,subprocess,tempfile,unittest,threading
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/'examples/five-buttons'
@@ -7,12 +8,13 @@ BROWSER=shutil.which('google-chrome') or shutil.which('chromium') or shutil.whic
 
 @unittest.skipUnless(BROWSER and os.environ.get('MUPIBOX_RUN_BROWSER_SMOKE')=='1','requires enabled Chromium')
 class FiveButtonsBrowserTest(unittest.TestCase):
- def run_page(self,admin=False,width=800,height=480):
+ def run_page(self,admin=False,width=800,height=480,scoped=False):
   folder=APP/'admin' if admin else APP
   html=(folder/'index.html').read_text(encoding='utf-8')
-  for href,p in [('style.css',folder/'style.css'),('../style.css',APP/'style.css')]:
+  original=html
+  for href,p in [('style.css',folder/'style.css'),('panel.css',APP/'style.css')]:
    html=html.replace('<link rel="stylesheet" href="'+href+'">','<style>'+p.read_text(encoding='utf-8')+'</style>')
-  for source in (['../model.js','../view.js','app.js'] if admin else ['mupibox-sdk.js','model.js','view.js','app.js']):
+  for source in (['model.js','view.js','app.js'] if admin else ['mupibox-sdk.js','model.js','view.js','app.js']):
    html=html.replace('<script src="'+source+'"></script>','')
   common=r"""
 const el=id=>document.getElementById(id),assert=(v,m)=>{if(!v)throw Error(m)};
@@ -66,7 +68,28 @@ el('status').textContent='';
   scripts='\n'.join((APP/name).read_text(encoding='utf-8') for name in ['model.js','view.js'])+'\n'+(folder/'app.js').read_text(encoding='utf-8')
   errors="window.addEventListener('error',e=>parent.postMessage('FAIL SCRIPT: '+e.message,'*'));"
   html=html.replace('</body>','<script>'+errors+common+mock+scripts+'\n(async()=>{try{'+probe+"parent.postMessage('PASS','*')}catch(e){parent.postMessage('FAIL: '+e.message+' '+e.stack,'*')}})();</script></body>")
+  server=None;denied=[]
+  if scoped:
+   # Serve the real separate files. The host allows the admin subtree only;
+   # inlining root assets here would hide the original deployment bug.
+   payload=original.replace('<script src="model.js">','<script>'+errors+common+mock+'</script><script src="model.js">',1)
+   payload=payload.replace('</body>','<script>(async()=>{try{'+probe+"parent.postMessage('PASS','*')}catch(e){parent.postMessage('FAIL: '+e.message+' '+e.stack,'*')}})();</script></body>")
+   class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def do_GET(self):
+     prefix='/lease/admin/'
+     relative=self.path[len(prefix):] if self.path.startswith(prefix) else ''
+     if not relative or '/' in relative or relative not in {p.name for p in (APP/'admin').iterdir() if p.is_file()}:
+      denied.append(self.path);self.send_error(403);return
+     if relative=='index.html':data=payload.encode('utf-8');mime='text/html'
+     else:
+      data=(APP/'admin'/relative).read_bytes();mime='text/css' if relative.endswith('.css') else 'text/javascript'
+     self.send_response(200);self.send_header('Content-Type',mime+'; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+   server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+   threading.Thread(target=server.serve_forever,daemon=True).start()
   outer="<!doctype html><body style='margin:0;background:#111' data-result='pending'><iframe sandbox='allow-scripts' id='app' style='display:block;border:0;width:"+str(width)+"px;height:"+str(height)+"px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('app').contentWindow)document.body.dataset.result=e.data});document.getElementById('app').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script>'
+  if scoped:
+   outer=outer[:outer.index("document.getElementById('app').srcdoc=")]+"document.getElementById('app').src='http://127.0.0.1:"+str(server.server_port)+"/lease/admin/index.html';</script>"
   output=ROOT/'dist';output.mkdir(exist_ok=True)
   screenshot=output/('five-buttons-'+('admin' if admin else str(width)+'x'+str(height))+'.png')
   with tempfile.TemporaryDirectory() as tmp:
@@ -74,9 +97,11 @@ el('status').textContent='';
    result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-site-isolation-trials','--no-first-run','--disable-background-networking','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+100),'--virtual-time-budget=12000','--screenshot='+str(screenshot),'--dump-dom',p.as_uri()],capture_output=True,text=True,timeout=60)
   self.assertEqual(result.returncode,0,result.stderr[-2000:])
   self.assertIn('data-result="PASS"',result.stdout[:3000],result.stdout[:3000]+'\n'+result.stderr[-2000:])
+  if server:server.shutdown();server.server_close();self.assertEqual(denied,[],'admin requested resources outside its subtree')
  def test_runtime_small_landscape_and_portrait(self):
   for width,height in [(800,480),(480,320),(480,800)]:
    with self.subTest(width=width,height=height):self.run_page(width=width,height=height)
  def test_admin_preview_save_conflict_and_reload(self):self.run_page(admin=True,width=1100,height=800)
+ def test_admin_loads_separate_files_inside_lease(self):self.run_page(admin=True,width=1100,height=800,scoped=True)
 
 if __name__=='__main__':unittest.main()

@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id),model=window.FiveButtons,sdk=window.MuPiBoxAdminSDK;
+ if(!model||!window.FiveButtonsView){$('message').textContent='Die Verwaltungsdateien konnten nicht geladen werden. Bitte die App aktualisieren und die Verwaltung neu öffnen.';$('message').classList.add('error');return}
  let loaded=null,revision=null,clean='',busy=false;
  const allControls=()=>[...document.querySelectorAll('#fields input,#fields select,.general input,#reset')];
  const snapshot=value=>JSON.stringify(model.normalize(value));

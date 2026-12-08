@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.five-buttons",
   "name": "Fünf Tasten",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Die klassische Frontplatte mit fünf bunten Tasten als Touch-Fernbedienung für den MuPiBox-Player.",
   "author": "Striker62",
   "runtime": "web",
