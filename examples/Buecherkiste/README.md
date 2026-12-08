@@ -73,8 +73,7 @@ Texte, Aufnahmen und Seitenbilder werden vor dem Ersetzen geprüft.
 
 Das Paket benötigt für die Hörspiel-Zuordnung die neuen Bibliotheksrechte und
 SDK 1.2. Der bestehende Katalogeintrag bleibt bei der veröffentlichten Version.
-Die Zuordnung erfolgt weiterhin auf der Box bzw. im App-Browser, bis die
-Admin-SDK eine Bibliotheksauswahl anbietet (Feature Request #138).
+Seit beta.15 ist die Zuordnung mit NG 1.0.7-alpha.1 auch in der authentifizierten App-Verwaltung möglich (siehe oben).
 
 ## 1.2.0-beta.6: Covertext im Regal vorlesen
 
@@ -343,42 +342,17 @@ Speichern versucht den Listeneintrag nochmals. Bei Konflikten mit SMB-
 Dateien hinterlassen, verändert aber noch nicht das veröffentlichte Buch.
 
 
-## Hörspiele aus den Box-Inhalten zuordnen (1.2.0-beta.8)
+## Bestehende Zuordnungen aus der Tassen-Einrichtung
 
-Voraussetzung ist ein Host mit den SDK-1.2-Bibliotheksmethoden, etwa die dafür
-vorgesehene 1.0.3-alpha.1. Beim App-Update storage, media-library,
-media-library-control und playback-control separat genehmigen. Die vorhandenen
-Admin-Aufnahmerechte und die App-ID community.buecherkiste bleiben erhalten.
+Die bisherige Einrichtung auf der Box bleibt für Bücher ohne explizite
+Admin-Zuordnungen verfügbar: im Regal dreimal innerhalb von vier Sekunden
+auf die blaue Stifttasse tippen. Dieser Zugang hat keinen Passwortschutz.
+Die bisherigen Zuordnungen liegen weiter im app-eigenen SDK-Storage und
+werden nicht gelöscht. Neue Admin-Zuordnungen in den Buchdaten haben Vorrang.
+Sobald ein Buch solche Zuordnungen enthält, es in der Adminseite bearbeiten.
 
-Im Regal dreimal innerhalb von vier Sekunden auf die blaue Stifttasse rechts
-tippen oder klicken. Dies ist ein versteckter Zugang, kein Passwortschutz.
-Buch und gegebenenfalls Seite auswählen, nach einem lokalen/NAS-Hörspielordner
-suchen, Ordner oder Starttitel wählen und die Zuordnung speichern. Leere
-Suchseiten können weitere Treffer haben; dann Weitere Ordner wählen.
-Die Auswahl betrifft nur bereits indizierte lokale und NAS-Inhalte, keine
-Streaming-Provider und keine app-isolierten eigenen Mikrofonaufnahmen.
-
-Im Buch erscheint eine separate Hörspiel-Taste. Sie startet erst nach Antippen
-den Box-Player; Vorlesetext bleibt über die bisherigen TTS-Tasten verfügbar.
-Die Box startet ab dem gewählten Titel und kann folgende Titel weiter abspielen.
-Es gibt keinen automatischen Seitenwechsel und keine Begrenzung auf eine
-einzelne Audiodatei. Beim Blättern oder Zurückgehen läuft ein bereits gestartetes
-Hörspiel im globalen Player weiter. Stopp hält den aktuellen MuPiBox-Player an,
-auch wenn dessen Titel inzwischen anderweitig gewechselt wurde.
-
-Zuordnungen werden getrennt von Buchbildern, Texten und Aufnahmen in der
-app-eigenen SDK-Storage gespeichert. Eine eigene Seitenzuordnung hat Vorrang
-vor der Buchzuordnung; nach ihrem Entfernen gilt wieder die Buchzuordnung.
-Bei geänderten Bilddateinamen oder neu erzeugten Seitenbildern müssen die
-betroffenen Seiten neu zugeordnet werden. Vor Wiedergabe wird geprüft, ob
-der gespeicherte Titelindex noch denselben Namen trägt; gleiche Namen können
-nicht sicher unterschieden werden, solange die SDK keine stabile Titel-ID liefert.
-Fehlende Titel, Rechte, Speicherfehler und Konflikte werden sichtbar gemeldet.
-Vorhandene Buchdateien und Mikrofonaufnahmen werden nicht überschrieben.
-
-Die spätere Auswahl in der authentifizierten Adminseite ist als
-[Feature Request #138](https://github.com/splitti/MuPiBox-NG-Plugins/issues/138)
-angefragt. Bis dahin erfolgt die Einrichtung auf dem Box-Display.
-
-Die Tassen-Klickfläche ist vergrößert. Die ersten beiden Klicks zeigen 1/3 bzw.
-2/3 als Rückmeldung; nach vier Sekunden ohne vollständige Folge wird zurückgesetzt.
+Alte Zuordnungen prüfen nur Titelindex und Anzeigenamen. Neu in der
+Adminseite ausgewählte Titel werden zusätzlich über stabile Kennung und
+Revision geprüft. Die Lesetasten und das Verhalten beim Blättern sind oben
+beschrieben. Die SDK startet weiterhin ab einem Titel und meldet noch kein
+eindeutiges Titelende.

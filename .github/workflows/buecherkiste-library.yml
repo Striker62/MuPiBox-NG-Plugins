@@ -39,4 +39,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Buecherkiste-library-beta15
-          path: dist/Buecherkiste-1.2.0-beta.15.mupiapp
+          path: |
+            dist/Buecherkiste-1.2.0-beta.15.mupiapp
+            dist/admin-library-book.png
