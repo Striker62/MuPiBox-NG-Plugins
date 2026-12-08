@@ -1,8 +1,41 @@
-# Wie lange noch? – Kinder-Countdown
+# Wie lange noch?
+
+## 1.2.0-beta.4: Symbole und offene Türchen
+
+Die Wiedergabesteuerung verwendet große, eindeutig gezeichnete Symbole:
+ein weißes Quadrat auf Rot zum Stoppen und bei Bedarf ein weißes Dreieck
+auf Grün zum erneuten Starten. Die zugänglichen Namen bleiben erhalten.
+
+Geöffnete Türchen zeigen im Kalender ihr Bild statt wieder nur die Türnummer.
+Der normale Merkstand bleibt nach Schließen, erneutem Öffnen und App-Neustart
+erhalten. Nur „Alle Türchen schließen“ setzt ihn bewusst zurück. Der
+Testmodus verändert wie bisher nicht den normalen Öffnungsstand.
+
+## 1.2.0-beta.3: Hörspiel beim Öffnen starten
+
+Beim Antippen eines freigegebenen Türchens startet das zugeordnete Hörspiel
+nach dem Laden des Bildes automatisch. Beim bloßen Anzeigen des Kalenders
+wird nichts abgespielt. Unter dem Bild gibt es eine klar beschriftete
+Stopp-Taste; „Erneut abspielen“ erscheint nach Stopp oder bei einem Fehler.
+Schließen, Pausieren und Verlassen stoppen weiterhin das Türchen-Hörspiel.
+
+Eigene Bilder behalten Vorrang. In der Verwaltung ist ihr gespeicherter
+Dateipfad sichtbar. Ein Lesefehler wird mit Dateipfad und Fehlertext gemeldet,
+statt unbemerkt ein Standardbild anzuzeigen.
+
+## 1.2.0-beta.2: bestehende eigene Türchenbilder laden
+
+Eigene Bilder dürfen wieder in Unterordnern von `bilder/` liegen, mit
+Leerzeichen, Umlauten und JPEG-/PNG-/WebP-/GIF-Endungen. Bestehende
+Zuordnungen werden unverändert übernommen. Die Dateien werden weiter
+über die freigegebene Shared-SDK gelesen. Fehlende Dateien auf einer
+anderen Installation müssen zusätzlich kopiert werden; das Paket kopiert
+keine persönlichen Medien und löscht keine Zuordnungen.
+ – Kinder-Countdown
 
 ## Hörspiele in der Verwaltung zuordnen (NG 1.0.7-alpha.1+)
 
-Auf der Adminseite **Adventskalender** kann jedes der 24 Türchen zusätzlich zum Bild/GIF ein Hörspiel erhalten. **Hörspiel auswählen** öffnet die Ordner- und Titelsuche; der zuletzt gewählte Ordner bleibt erhalten. **Alles speichern** übernimmt die Auswahl, **Hörspiel entfernen** löscht nur die Zuordnung. Bilder, Hintergründe, Türchen-Merkstand, Testmodus und Zurücksetzen bleiben unabhängig. Vorlagen übernehmen die Titelreferenzen als eigene Kopie. Nach Öffnen eines Türchens startet **▶** das Hörspiel, **■** stoppt es. Schließen, Pausieren und Verlassen stoppen ein von der App gestartetes Hörspiel.
+Auf der Adminseite **Adventskalender** kann jedes der 24 Türchen zusätzlich zum Bild/GIF ein Hörspiel erhalten. **Hörspiel auswählen** öffnet die Ordner- und Titelsuche; der zuletzt gewählte Ordner bleibt erhalten. **Alles speichern** übernimmt die Auswahl, **Hörspiel entfernen** löscht nur die Zuordnung. Bilder, Hintergründe, Türchen-Merkstand, Testmodus und Zurücksetzen bleiben unabhängig. Vorlagen übernehmen die Titelreferenzen als eigene Kopie. Nach Öffnen eines Türchens startet das Hörspiel automatisch. **Stopp** hält es an. Schließen, Pausieren und Verlassen stoppen ein von der App gestartetes Hörspiel.
 
 Die neue Berechtigung **Admin-Bibliothek lesen** (`admin.library.read`) muss unter **Berechtigungen & Freigaben** ausdrücklich erlaubt werden. Die Kinder-App benötigt unabhängig davon `media-library-control`, für Stopp außerdem `playback-control`. Gespeichert werden nur Kennungen, Titelindex, Anzeigenamen und die stabile Titelrevision; keine Dateipfade oder Audiodateien. Fehlt ein Titel oder wurde er nach Neuindizierung geändert, muss er neu ausgewählt werden. Auf älteren Hosts bleibt die neue Wiedergabe gesperrt.
 

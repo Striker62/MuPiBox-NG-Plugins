@@ -111,7 +111,7 @@
   }
   function preview(){
     const item=events[selected];if(!item)return;
-    for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(item.id,day));$('advent-image-'+day).textContent=pending?pending.name+' · wird beim Speichern hochgeladen':item.adventImages?.[day-1]?'Eigenes Bild hinterlegt':'Eingebautes Bild/GIF';$('advent-remove-'+day).disabled=busy||(!pending&&!item.adventImages?.[day-1]);}
+    for(let day=1;day<=24;day++){const pending=uploads.get(doorKey(item.id,day));$('advent-image-'+day).textContent=pending?pending.name+' · wird beim Speichern hochgeladen':item.adventImages?.[day-1]?'Verknüpft: '+item.adventImages[day-1]:'Eingebautes Bild/GIF';$('advent-remove-'+day).disabled=busy||(!pending&&!item.adventImages?.[day-1]);}
     for(let day=1;day<=24;day++){const link=item.adventAudio?.[day-1];$('advent-audio-'+day).textContent=link?'Hörspiel: '+link.folderTitle+' · '+link.trackTitle:'Kein Hörspiel zugeordnet';}
     $('preview').className=item.theme;$('preview-symbol').textContent={birthday:'★',winter:'❄',travel:'➜'}[item.theme];$('preview-title').textContent=item.title;
     if(!Number.isFinite(Date.parse(item.target))){$('preview-time').textContent='Bitte Datum und Uhrzeit vervollständigen.';list();return;}
