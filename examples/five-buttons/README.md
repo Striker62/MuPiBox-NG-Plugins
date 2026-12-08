@@ -1,4 +1,4 @@
-# Fünf Tasten
+# Phoniebox-Emulator
 
 Eine Touch-Frontplatte im Stil einer klassischen Musikbox: drei plastische
 Tasten oben, zwei mittig darunter. Die App steuert den vorhandenen MuPiBox-Player
@@ -67,8 +67,8 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 
 ```sh
 node --test tests/test_five_buttons.cjs
-python3 tools/mupiapp.py pack examples/five-buttons dist/Fuenf-Tasten-0.1.0-beta.2.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Fuenf-Tasten-0.1.0-beta.2.mupiapp
+python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp
 ```
 
 Version 0.1.0-beta.2 ist ein erster Teststand. Automatisierte SDK- und

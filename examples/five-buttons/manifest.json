@@ -1,7 +1,7 @@
 {
   "apiVersion": "1",
   "id": "community.five-buttons",
-  "name": "Fünf Tasten",
+  "name": "Phoniebox-Emulator",
   "version": "0.1.0-beta.2",
   "description": "Die klassische Frontplatte mit fünf bunten Tasten als Touch-Fernbedienung für den MuPiBox-Player.",
   "author": "Striker62",
@@ -21,7 +21,7 @@
     "admin.settings.write": "Speichert die von dir gewählte Gestaltung und Belegung revisionsgeprüft."
   },
   "adminSettings": {
-    "title": "Fünf Tasten · Gestaltung und Belegung",
+    "title": "Phoniebox-Emulator · Gestaltung und Belegung",
     "fields": [
       {
         "key": "symbols",
