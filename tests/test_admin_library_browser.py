@@ -5,7 +5,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,14 +62,43 @@ const wait=async fn=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=
  parent.postMessage('PASS','*');
 }catch(e){parent.postMessage('FAIL: '+e.message,'*')}})();
 """
-        html = html.replace('</head>', '<style>' + css + '</style></head>').replace('</body>', '<script>' + mock + scripts + probe + '</script></body>')
+        errors = '<script>window.addEventListener("error",e=>parent.postMessage("FAIL: "+e.message,"*"));window.addEventListener("unhandledrejection",e=>parent.postMessage("FAIL: "+e.reason,"*"));</script>'
+        html = html.replace('</head>', '<style>' + css + '</style></head>').replace('</body>', errors + '<script>' + mock + scripts + probe + '</script></body>')
         outer = '<!doctype html><body data-result="pending"><iframe id="app" sandbox="allow-scripts" style="width:1100px;height:760px"></iframe><script>window.addEventListener("message",e=>{if(e.source===document.getElementById("app").contentWindow)document.body.dataset.result=e.data});document.getElementById("app").srcdoc=' + json.dumps(html).replace('</', '<\\/') + ';</script>'
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'probe.html'
             path.write_text(outer, encoding='utf-8')
-            run = subprocess.run([BROWSER, '--headless', '--no-sandbox', '--disable-gpu', '--disable-site-isolation-trials', '--no-first-run', '--disable-background-networking', '--user-data-dir='+str(Path(tmp)/'profile'), '--virtual-time-budget=20000', '--dump-dom', path.as_uri()], capture_output=True, text=True, timeout=60)
-        self.assertEqual(run.returncode, 0, run.stderr[-1000:])
-        self.assertIn('data-result="PASS"', run.stdout[:500], run.stdout[:500]+'\n'+run.stderr[-1000:])
+            # Real Blob/File work must finish in wall time. Accelerated virtual
+            # timers can expire while the browser is still reading 25 page blobs.
+            profile = Path(tmp)/'profile'
+            browser = subprocess.Popen([BROWSER, '--headless', '--no-sandbox', '--disable-gpu', '--disable-site-isolation-trials', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', '--user-data-dir='+str(profile), 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                for _ in range(100):
+                    port_file=profile/'DevToolsActivePort'
+                    if port_file.exists():
+                        break
+                    time.sleep(.1)
+                port=port_file.read_text().splitlines()[0]
+                with urllib.request.urlopen('http://127.0.0.1:'+port+'/json/list') as response:
+                    target=json.load(response)[0]['webSocketDebuggerUrl']
+                driver=r"""
+const fs=require('node:fs');
+(async()=>{const ws=new WebSocket(process.argv[1]),pending=new Map();let serial=0;
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}});
+await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});
+await send('Page.navigate',{url:process.argv[2]});let result='pending';
+for(let i=0;i<300;i++){await new Promise(r=>setTimeout(r,100));const value=await send('Runtime.evaluate',{expression:'document.body?.dataset.result',returnByValue:true});result=value.result.value;if(result&&result!=='pending')break;}
+if(result!=='PASS')throw Error(result||'no test result');
+const shot=await send('Page.captureScreenshot',{format:'png'});fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/admin-library-book.png',Buffer.from(shot.data,'base64'));console.log(result);ws.close();
+})().catch(e=>{console.error(e);process.exit(1)});
+"""
+                run=subprocess.run(['node','-e',driver,target,path.as_uri()],capture_output=True,text=True,timeout=45,cwd=ROOT)
+            finally:
+                browser.terminate()
+                browser.wait(timeout=10)
+        self.assertEqual(run.returncode,0,run.stdout+'\n'+run.stderr)
+        self.assertIn('PASS',run.stdout)
 
 
 if __name__ == '__main__':
