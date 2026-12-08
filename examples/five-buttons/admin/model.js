@@ -10,7 +10,7 @@
   const hex=value=>typeof value==='string'&&/^[a-f0-9]{32}$/i.test(value);
   if(!v||!hex(v.folderId)||!hex(v.trackId)||!hex(v.revision)||v.index!==0||typeof v.folderTitle!=='string'||v.folderTitle.length>500||typeof v.trackTitle!=='string'||v.trackTitle.length>500)
    throw Error('Das Album ist nicht sicher verknüpfbar. Bitte die Bibliothek neu indizieren und das Album erneut auswählen.');
-  return {folderId:v.folderId,folderTitle:v.folderTitle,index:0,trackTitle:v.trackTitle,trackId:v.trackId,revision:v.revision};
+  return {folderId:v.folderId,folderTitle:v.folderTitle.slice(0,200),index:0,trackTitle:v.trackTitle.slice(0,200),trackId:v.trackId,revision:v.revision};
  }
  const actionFor=(config,index)=>Number(index)===5?(config.favoriteEnabled?'favorite':'none'):config['action_'+index];
  const color=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
@@ -27,7 +27,8 @@
   if(typeof value.favoriteEnabled==='boolean')result.favoriteEnabled=value.favoriteEnabled;
   if(color(value.color_5))result.color_5=value.color_5;
   if(Object.hasOwn(shapes,value.shape_5))result.shape_5=value.shape_5;
-  if(value.favoriteAlbum){try{result.favoriteAlbum=album(value.favoriteAlbum)}catch{}}
+  const saved=value.favoriteFolder?{folderId:value.favoriteFolder,folderTitle:value.favoriteTitle,index:0,trackTitle:value.favoriteTrackTitle,trackId:value.favoriteTrack,revision:value.favoriteRevision}:value.favoriteAlbum;
+  if(saved){try{result.favoriteAlbum=album(saved)}catch{}}
 
   positions.forEach((_,i)=>{
    if(color(value['color_'+i]))result['color_'+i]=value['color_'+i];
@@ -35,6 +36,10 @@
    if(Object.hasOwn(actions,value['action_'+i]))result['action_'+i]=value['action_'+i];
   });
   return result;
+ }
+ function encode(value){
+  const {favoriteAlbum,...stored}=normalize(value);
+  return {...stored,favoriteFolder:favoriteAlbum?.folderId||'',favoriteTitle:favoriteAlbum?.folderTitle||'',favoriteTrackTitle:favoriteAlbum?.trackTitle||'',favoriteTrack:favoriteAlbum?.trackId||'',favoriteRevision:favoriteAlbum?.revision||''};
  }
  function contrast(hex){
   const channels=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -61,7 +66,7 @@
   else await sdk.playback.transport(action);
   return true;
  }
- const api={positions,actions,shapes,defaults,normalize,contrast,execute,album,actionFor};
+ const api={positions,actions,shapes,defaults,normalize,contrast,execute,album,actionFor,encode};
  if(typeof module!=='undefined')module.exports=api;
  if(typeof window!=='undefined')window.FiveButtons=api;
 })();

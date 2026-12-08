@@ -22,6 +22,22 @@ test('default positions, colors and commands match the physical five-button pane
 });
 
 const favorite={folderId:'a'.repeat(32),folderTitle:'Mein Album',index:0,trackTitle:'Erster Titel',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+test('persistence contains only declared primitive settings and roundtrips album plus visibility',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../examples/five-buttons/manifest.json'),'utf8'));
+ const config=model.normalize({favoriteEnabled:true,favoriteAlbum:favorite,color_0:'#123456',shape_5:'square'});
+ const stored=model.encode(config);assert.equal(Object.hasOwn(stored,'favoriteAlbum'),false);
+ const fields=new Map(manifest.adminSettings.fields.map(field=>[field.key,field]));
+ for(const [key,value] of Object.entries(stored)){
+  const field=fields.get(key);assert.ok(field,'undeclared setting '+key);
+  assert.equal(typeof value,field.type==='boolean'?'boolean':'string');
+  if(field.maxLength)assert.ok(value.length<=field.maxLength);
+  if(field.options)assert.ok(field.options.some(option=>option.value===value));
+ }
+ assert.deepEqual(model.normalize(JSON.parse(JSON.stringify(stored))),config);
+ const hidden=model.encode({...config,favoriteEnabled:false});assert.equal(hidden.favoriteEnabled,false);assert.equal(hidden.favoriteFolder,favorite.folderId);
+ const cleared=model.encode({...config,favoriteAlbum:null});assert.equal(cleared.favoriteFolder,'');assert.equal(model.normalize(cleared).favoriteAlbum,null);
+ const long=model.encode({...config,favoriteAlbum:{...favorite,folderTitle:'A'.repeat(500),trackTitle:'B'.repeat(500)}});assert.equal(long.favoriteTitle.length,200);assert.equal(long.favoriteTrackTitle.length,200);
+});
 test('optional favorite retains its album while hidden and rejects unsafe or non-first references',()=>{
  const config=model.normalize({favoriteEnabled:true,favoriteAlbum:favorite,color_5:'#112233',shape_5:'square'});
  assert.deepEqual(config.favoriteAlbum,favorite);assert.equal(model.actionFor(config,5),'favorite');

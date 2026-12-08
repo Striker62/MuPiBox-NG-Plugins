@@ -1,6 +1,11 @@
 # Phoniebox-Emulator
 
-## 0.2.0-beta.1: optionaler Album-Favorit
+## 0.2.0-beta.2: optionaler Album-Favorit
+
+Behebt `adminSettings: undeclared setting "favoriteAlbum"`: Album-Kennung,
+Anzeigenamen und Titelrevision werden jetzt ausschließlich in deklarierten
+Einstellungsfeldern gespeichert. Das Ein-/Ausblenden und die Album-Zuordnung
+können zusammen gespeichert werden. Bestehende Tastenbelegungen bleiben erhalten.
 
 In der **App-Verwaltung** unter **Optionaler Album-Favorit** ein Album
 zuordnen, die zusätzliche Taste einblenden und **Änderungen speichern**.
@@ -94,8 +99,8 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 
 ```sh
 node --test tests/test_five_buttons.cjs
-python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp
+python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.2.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.2.mupiapp
 ```
 
 Version 0.1.0-beta.2 ist ein erster Teststand. Automatisierte SDK- und

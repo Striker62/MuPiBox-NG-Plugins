@@ -23,9 +23,9 @@ const click=async node=>{const original=node.onclick;let result;node.onclick=fun
 """
   if admin:
    mock=r"""
-let config=null,rev=1,sets=0,fail=true;
-window.MuPiBoxAdminSDK={settings:{get:async()=>({value:structuredClone(config||window.FiveButtons.defaults()),revision:'r'+rev}),set:async(value,opts)=>{
- if(opts.expectedRevision!=='r'+rev)throw Error('conflict');if(fail)throw Error('quota');config=structuredClone(value);rev++;sets++;return {revision:'r'+rev};
+let config=null,rev=1,sets=0,fail=true;const allowedFields=["symbols", "background", "color_0", "shape_0", "action_0", "color_1", "shape_1", "action_1", "color_2", "shape_2", "action_2", "color_3", "shape_3", "action_3", "color_4", "shape_4", "action_4", "favoriteEnabled", "color_5", "shape_5", "favoriteFolder", "favoriteTitle", "favoriteTrackTitle", "favoriteTrack", "favoriteRevision"];
+window.MuPiBoxAdminSDK={settings:{get:async()=>({value:structuredClone(config||window.FiveButtons.encode(window.FiveButtons.defaults())),revision:'r'+rev}),set:async(value,opts)=>{
+ if(opts.expectedRevision!=='r'+rev)throw Error('conflict');if(Object.hasOwn(value,'favoriteAlbum'))throw Error('adminSettings: undeclared setting favoriteAlbum');for(const key of Object.keys(value))if(!allowedFields.includes(key))throw Error('undeclared '+key);if(fail)throw Error('quota');config=structuredClone(value);rev++;sets++;return {revision:'r'+rev};
 }},library:{folders:async()=>({folders:[{id:'a'.repeat(32),title:'Mein Album'}],nextOffset:-1}),tracks:async()=>({tracks:[{index:0,title:'Erster Titel',track_id:'b'.repeat(32),revision:'c'.repeat(32)}],nextOffset:-1})}};
 """
    probe=r"""
@@ -54,9 +54,9 @@ assert(el('favorite-album').textContent.includes('Mein Album'),'selected album m
 el('favorite-enabled').checked=true;el('favorite-enabled').dispatchEvent(new Event('change'));
 el('color_5').value='#a16ae8';el('shape_5').value='rounded';el('shape_5').dispatchEvent(new Event('change'));
 assert(el('preview').children.length===6&&el('preview').children[5].querySelector('svg'),'sixth preview button missing');
-await click(el('save'));assert(config.favoriteAlbum.index===0&&config.favoriteAlbum.trackId==='b'.repeat(32)&&config.favoriteEnabled,'album not saved');
+await click(el('save'));assert(window.FiveButtons.normalize(config).favoriteAlbum.index===0&&config.favoriteTrack==='b'.repeat(32)&&config.favoriteEnabled,'album not saved');
 el('favorite-enabled').checked=false;el('favorite-enabled').dispatchEvent(new Event('change'));await click(el('save'));
-assert(el('preview').children.length===5&&config.favoriteAlbum.folderTitle==='Mein Album','hiding loses album');
+assert(el('preview').children.length===5&&config.favoriteTitle==='Mein Album','hiding loses album');
 await click(el('reload'));assert(el('favorite-album').textContent.includes('Mein Album')&&!el('favorite-enabled').checked,'reload loses hidden album');
 el('favorite-enabled').checked=true;el('favorite-enabled').dispatchEvent(new Event('change'));await click(el('save'));
 
@@ -64,7 +64,7 @@ el('favorite-enabled').checked=true;el('favorite-enabled').dispatchEvent(new Eve
   else:
    mock=r"""
 const calls=[],events={};let allow=true,favoriteMode=false;
-window.MuPiBoxSDK={isHosted:true,config:{get:async()=>({...window.FiveButtons.defaults(),favoriteEnabled:favoriteMode,favoriteAlbum:favoriteMode?{folderId:'a'.repeat(32),folderTitle:'Mein Album',index:0,trackTitle:'Erster Titel',trackId:'b'.repeat(32),revision:'c'.repeat(32)}:null})},supports:async()=>allow,capabilities:async()=>({libraryTrackReferences:true}),library:{play:async(...args)=>calls.push(args)},playback:{transport:async action=>calls.push(action),control:async action=>calls.push(action)},exit:async()=>calls.push('exit'),on:(name,fn)=>events[name]=fn};
+window.MuPiBoxSDK={isHosted:true,config:{get:async()=>window.FiveButtons.encode({...window.FiveButtons.defaults(),favoriteEnabled:favoriteMode,favoriteAlbum:favoriteMode?{folderId:'a'.repeat(32),folderTitle:'Mein Album',index:0,trackTitle:'Erster Titel',trackId:'b'.repeat(32),revision:'c'.repeat(32)}:null})},supports:async()=>allow,capabilities:async()=>({libraryTrackReferences:true}),library:{play:async(...args)=>calls.push(args)},playback:{transport:async action=>calls.push(action),control:async action=>calls.push(action)},exit:async()=>calls.push('exit'),on:(name,fn)=>events[name]=fn};
 """
    probe=r"""
 await wait(()=>el('board').children.length===5&&!el('board').children[0].disabled);

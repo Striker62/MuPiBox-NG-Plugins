@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.five-buttons",
   "name": "Phoniebox-Emulator",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "description": "Die klassische Frontplatte mit fünf bunten Tasten als Touch-Fernbedienung für den MuPiBox-Player.",
   "author": "Striker62",
   "runtime": "web",
@@ -413,6 +413,51 @@
           }
         ],
         "group": "Optionaler Album-Favorit"
+      },
+      {
+        "key": "favoriteFolder",
+        "type": "string",
+        "label": "Album-Kennung",
+        "default": "",
+        "maxLength": 32,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteTitle",
+        "type": "string",
+        "label": "Album-Anzeigename",
+        "default": "",
+        "maxLength": 200,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteTrackTitle",
+        "type": "string",
+        "label": "Erster Titel (Anzeigename)",
+        "default": "",
+        "maxLength": 200,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteTrack",
+        "type": "string",
+        "label": "Kennung des ersten Titels",
+        "default": "",
+        "maxLength": 32,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteRevision",
+        "type": "string",
+        "label": "Titelrevision",
+        "default": "",
+        "maxLength": 32,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
       }
     ]
   },

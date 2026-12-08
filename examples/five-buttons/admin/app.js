@@ -64,7 +64,7 @@
   try{
    const current=await sdk.settings.get();
    if(current.revision!==revision)throw Error('Die Einstellungen wurden woanders geändert. Dein Entwurf bleibt erhalten. Bitte neu laden und die Änderungen erneut übernehmen.');
-   await sdk.settings.set({...loaded,...value},{expectedRevision:revision});
+   await sdk.settings.set(model.encode(value),{expectedRevision:revision});
    const result=await sdk.settings.get();
    if(typeof result.revision!=='string'||snapshot(result.value)!==snapshot(value))throw Error('Der gespeicherte Stand konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten. Bitte neu laden.');
    loaded=result.value;revision=result.revision;clean=snapshot(value);message('Gespeichert. Auf der Box die App schließen und neu öffnen.');
