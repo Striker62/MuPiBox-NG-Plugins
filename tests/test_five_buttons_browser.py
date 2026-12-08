@@ -122,9 +122,10 @@ assert(JSON.stringify(calls.at(-1))===JSON.stringify(['a'.repeat(32),0,{track_id
    try:
     for _ in range(100):
      active=profile/'DevToolsActivePort'
-     if active.exists():break
+     lines=active.read_text().splitlines() if active.exists() else []
+     if len(lines)>=2 and lines[0].isdigit():break
      time.sleep(.1)
-    port=active.read_text().splitlines()[0]
+    port=lines[0]
     with urllib.request.urlopen('http://127.0.0.1:'+port+'/json/list') as response:target=json.load(response)[0]['webSocketDebuggerUrl']
     driver=r"""
 const fs=require('node:fs');
