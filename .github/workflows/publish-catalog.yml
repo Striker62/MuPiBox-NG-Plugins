@@ -1,0 +1,71 @@
+name: Publish reviewed app catalog
+on:
+  workflow_run:
+    workflows: ["SDK and example CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: official-app-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'splitti/MuPiBox-NG-Plugins' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 1
+      - name: Confirm reviewed commit is current main
+        id: current
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD)" == "$(git ls-remote origin refs/heads/main | cut -f1)" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer main commit supersedes this run."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.current.outputs.current == 'true'
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v5
+        if: steps.current.outputs.current == 'true'
+        with:
+          go-version: '1.26.x'
+      - name: Validate source and build dependencies
+        if: steps.current.outputs.current == 'true'
+        run: |
+          python3 -m pip install pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python3 -m unittest discover -s tests -v
+          node --test tests/test_five_buttons.cjs tests/test_buecherkiste*.cjs tests/test_buecherkiste_shared.js tests/test_fotospass_shared.js tests/test_fotospass_admin_upload.cjs tests/test_photo_brightness.cjs tests/test_sdk_platform.js
+      - name: Build, verify and publish official packages
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_catalog.py --publish --tag "v0.1.0-preview.${GITHUB_RUN_ID}"
+      - name: Validate and commit catalog
+        if: steps.current.outputs.current == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p 'test_catalog*.py' -v
+          git add catalog/apps.json catalog/first-party-apps.json catalog/capability-apps.json catalog/app-dates.json
+          if git diff --cached --quiet; then
+            echo "Catalog is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(catalog): publish reviewed community app versions"
+          git push origin HEAD:refs/heads/main
