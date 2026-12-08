@@ -53,7 +53,7 @@ test('favorite starts the chosen album at track zero with stable identity and ne
  assert.equal(await model.execute(sdk,'favorite',config,()=>false),false);assert.equal(calls.length,1);
  await assert.rejects(model.execute(sdk,'favorite',{...config,favoriteAlbum:null}),/Album auswählen/);
  sdk.library.play=async()=>{calls.push('conflict');throw Object.assign(Error('changed'),{status:409})};
- await assert.rejects(model.execute(sdk,'favorite',config),/neu zuordnen/);assert.equal(calls.length,2);
+ await assert.rejects(model.execute(sdk,'favorite',config),/HTTP 409.*changed/);assert.equal(calls.length,2);
  sdk.capabilities=async()=>({});await assert.rejects(model.execute(sdk,'favorite',config),/media-library-control/);assert.equal(calls.length,2);
  sdk.isHosted=false;await assert.rejects(model.execute(sdk,'favorite',config),/Vorschau/);
 });

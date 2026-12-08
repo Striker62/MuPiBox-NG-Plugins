@@ -1,5 +1,21 @@
 # Phoniebox-Emulator
 
+## 0.2.0-beta.4: Audio-Ausgabegerät prüfen
+
+Meldet die Box beim Albumstart `playback unavailable`, weist die App darauf
+hin, das ausgewählte Audio-Ausgabegerät und dessen Verbindung zu prüfen.
+Der Fehlertext der Box bleibt sichtbar.
+
+
+## 0.2.0-beta.3: genaue Fehlermeldung beim Albumstart
+
+Bei einem abgewiesenen Albumstart zeigt die App den HTTP-Status und den
+Fehlertext der Box. Sie behauptet nicht mehr pauschal, das Album sei geändert
+oder entfernt. Die Referenzprüfung bleibt aktiv; kein ungeschützter Rückfall.
+Die Ursache eines konkreten Browser-Fehlers muss mit dieser Boxmeldung
+und dem Vergleich am Touchscreen eingegrenzt werden.
+
+
 ## 0.2.0-beta.2: optionaler Album-Favorit
 
 Behebt `adminSettings: undeclared setting "favoriteAlbum"`: Album-Kennung,

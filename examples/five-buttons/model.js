@@ -57,7 +57,15 @@
     throw Error('Album-Wiedergabe benötigt eine aktuelle MuPiBox und die Freigabe „media-library-control“.');
    if(!isCurrent())return false;
    try{await sdk.library.play(selected.folderId,0,{track_id:selected.trackId,revision:selected.revision});}
-   catch(error){if(error.status===409||error.status===404)throw Error('Das Favoriten-Album fehlt oder wurde geändert. Bitte in der Verwaltung neu zuordnen.');throw error;}
+   catch(error){
+    if(typeof error.message==='string'&&/playback unavailable/i.test(error.message))
+     throw Error('Bitte das ausgewählte Audio-Ausgabegerät und dessen Verbindung prüfen. Boxmeldung: '+error.message.trim().slice(0,600));
+    if(error.status===409||error.status===404){
+     const detail=typeof error.message==='string'&&error.message.trim()?error.message.trim().slice(0,600):'Keine nähere Fehlermeldung von der Box.';
+     throw Error('Albumstart von der Box abgewiesen (HTTP '+error.status+'): '+detail);
+    }
+    throw error;
+   }
    return true;
   }
   const method=action==='stop' ?'playback.control':'playback.transport';
