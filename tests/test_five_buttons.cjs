@@ -18,6 +18,28 @@ test('default positions, colors and commands match the physical five-button pane
  assert.deepEqual(Array.from({length:5},(_,i)=>defaults['action_'+i]),['previous','play_pause','next','volume_down','volume_up']);
  assert.deepEqual(Array.from({length:5},(_,i)=>defaults['color_'+i]),['#19aa83','#f2ca19','#ed233d','#139cdc','#eeeeea']);
  assert.equal(defaults.symbols,false);
+ assert.equal(defaults.favoriteEnabled,false);assert.equal(defaults.favoriteAlbum,null);
+});
+
+const favorite={folderId:'a'.repeat(32),folderTitle:'Mein Album',index:0,trackTitle:'Erster Titel',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+test('optional favorite retains its album while hidden and rejects unsafe or non-first references',()=>{
+ const config=model.normalize({favoriteEnabled:true,favoriteAlbum:favorite,color_5:'#112233',shape_5:'square'});
+ assert.deepEqual(config.favoriteAlbum,favorite);assert.equal(model.actionFor(config,5),'favorite');
+ assert.deepEqual(model.normalize({...config,favoriteEnabled:false}).favoriteAlbum,favorite);
+ assert.equal(model.actionFor({...config,favoriteEnabled:false},5),'none');
+ for(const change of [{folderId:'../x'},{index:1},{revision:''},{trackId:'https://example.com'}])assert.throws(()=>model.album({...favorite,...change}));
+ assert.equal(model.normalize({favoriteAlbum:{...favorite,revision:''}}).favoriteAlbum,null);
+});
+test('favorite starts the chosen album at track zero with stable identity and never silently falls back',async()=>{
+ const calls=[],config=model.normalize({favoriteEnabled:true,favoriteAlbum:favorite});
+ const sdk={isHosted:true,supports:async()=>true,capabilities:async()=>({libraryTrackReferences:true}),library:{play:async(...a)=>calls.push(a)}};
+ await model.execute(sdk,'favorite',config);assert.deepEqual(calls,[[favorite.folderId,0,{track_id:favorite.trackId,revision:favorite.revision}]]);
+ assert.equal(await model.execute(sdk,'favorite',config,()=>false),false);assert.equal(calls.length,1);
+ await assert.rejects(model.execute(sdk,'favorite',{...config,favoriteAlbum:null}),/Album auswählen/);
+ sdk.library.play=async()=>{calls.push('conflict');throw Object.assign(Error('changed'),{status:409})};
+ await assert.rejects(model.execute(sdk,'favorite',config),/neu zuordnen/);assert.equal(calls.length,2);
+ sdk.capabilities=async()=>({});await assert.rejects(model.execute(sdk,'favorite',config),/media-library-control/);assert.equal(calls.length,2);
+ sdk.isHosted=false;await assert.rejects(model.execute(sdk,'favorite',config),/Vorschau/);
 });
 test('malformed settings cannot inject CSS or select an unsupported command',()=>{
  const value=model.normalize({color_0:'url(https://example.com)',shape_0:'constructor',action_0:'shutdown',background:'#000;evil',symbols:'true',color_4:'#aBcDeF',shape_4:'square',action_4:'stop'});

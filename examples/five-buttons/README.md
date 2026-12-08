@@ -1,5 +1,32 @@
 # Phoniebox-Emulator
 
+## 0.2.0-beta.1: optionaler Album-Favorit
+
+In der **App-Verwaltung** unter **Optionaler Album-Favorit** ein Album
+zuordnen, die zusätzliche Taste einblenden und **Änderungen speichern**.
+Die Suche zeigt indizierte lokale und NAS-Alben/Hörspielordner der Box.
+Nach erneutem Öffnen der App sitzt die zusätzliche Taste mit Stern unten
+in der Mitte. Farbe und Form sind separat einstellbar. Ohne diese Option
+bleibt die bisherige Anordnung mit fünf Tasten bestehen.
+
+Die Taste **Favoriten abspielen** startet das gewählte Album von vorne.
+Sie verändert keine globalen Favoriten der Box. Gespeichert wird eine
+app-eigene Albumreferenz mit stabiler Kennung und Revision des ersten Titels,
+keine Audiodatei oder Dateiadresse. Bei geänderten/entfernten Titeln muss das
+Album erneut zugeordnet werden. Ausblenden erhält die Zuordnung; **Zuordnung
+entfernen** entfernt nur den Verweis. Die Adminvorschau startet keine Musik.
+Nach dem Start funktionieren Play/Pause, Vor/Zurück und Lautstärke wie gewohnt.
+Verlassen der Fernbedienung stoppt das Album nicht.
+
+Für die Album-Auswahl wird **NG 1.0.7-alpha.1 oder neuer** mit der neuen
+Admin-Bibliotheks-Schnittstelle benötigt. Beim Update **Admin-Bibliothek lesen**
+(`admin.library.read`) und **media-library-control** separat freigeben.
+Die vorhandenen Rechte und Tasten bleiben erhalten. Die Album-Auswahl erfolgt
+in der eigenen Adminseite; die allgemeinen Einstellungsfelder bieten nur
+Ein-/Ausblenden, Form und Farbe an.
+
+Testpaket zur Geräteabnahme, noch kein neuer Pull Request und kein Katalog-Update.
+
 Eine Touch-Frontplatte im Stil einer klassischen Musikbox: drei plastische
 Tasten oben, zwei mittig darunter. Die App steuert den vorhandenen MuPiBox-Player
 und startet keine eigene Musik. Für einen 5-Zoll-Touchscreen gedacht; auch mit
@@ -67,8 +94,8 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 
 ```sh
 node --test tests/test_five_buttons.cjs
-python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp
+python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp
 ```
 
 Version 0.1.0-beta.2 ist ein erster Teststand. Automatisierte SDK- und

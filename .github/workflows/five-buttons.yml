@@ -1,7 +1,7 @@
 name: Five Buttons integration
 on:
   push:
-    branches: ['feature/five-buttons*']
+    branches: ['feature/five-buttons*', 'feature/phoniebox-*']
   pull_request:
     paths: ['examples/five-buttons/**', 'tests/test_five_buttons*', '.github/workflows/five-buttons.yml']
   workflow_dispatch:
@@ -27,11 +27,11 @@ jobs:
         run: python -m unittest discover -s tests -p test_five_buttons_browser.py -v
       - name: Build package
         run: |
-          python tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp --exclude README.md
-          python tools/mupiapp.py validate dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp
+          python tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp --exclude README.md
+          python tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp
       - uses: actions/upload-artifact@v4
         with:
           name: Five-Buttons-test-package
           path: |
-            dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp
+            dist/Phoniebox-Emulator-0.2.0-beta.1.mupiapp
             dist/five-buttons-*.png
