@@ -143,8 +143,17 @@ def publish(candidates, target, tag, commit, feeds):
         run("gh","release","create",tag,*[str(v[0]) for v in packages.values()],
             "-R",REPO,"--target",commit,"--draft","--prerelease","--title","Community Apps "+tag,
             "--notes","Reviewed main commit: "+commit)
+    # Draft releases may not resolve through the public tag endpoint.
+    # Resolve their authenticated numeric release ID through gh first.
+    api_url = json.loads(output("gh","release","view",tag,"-R",REPO,"--json","apiUrl"))["apiUrl"]
+    match = re.fullmatch(r"https://api\.github\.com/repos/"+re.escape(REPO)+r"/releases/(\d+)",api_url)
+    if not match:
+        raise ValueError("Unexpected GitHub release URL")
+    release_path = f"repos/{REPO}/releases/{match[1]}"
     def verified_release():
-        release = json.loads(output("gh","api",f"repos/{REPO}/releases/tags/{tag}"))
+        release = json.loads(output("gh","api",release_path))
+        if release["tag_name"] != tag:
+            raise ValueError("Release tag mismatch")
         if release["target_commitish"] != commit:
             raise ValueError("Release points at a different commit")
         assets = {asset["name"]:asset for asset in release["assets"]}
@@ -212,12 +221,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--publish",action="store_true")
     parser.add_argument("--check-pr",metavar="BASE_SHA")
+    parser.add_argument("--needs-release",action="store_true")
     parser.add_argument("--tag")
     parser.add_argument("--packages",type=Path,default=ROOT/"dist/catalog-publish")
     parser.add_argument("--use-built",action="store_true")
     args = parser.parse_args()
     feeds = {f:load(ROOT/"catalog"/(f+".json")) for f in FEEDS}
     candidates = plan(feeds)
+    if args.needs_release:
+        print("true" if candidates else "false")
+        return
     if args.check_pr:
         check_pr(args.check_pr)
         return

@@ -33,16 +33,20 @@ jobs:
             echo "A newer main commit supersedes this run."
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-python@v5
+      - name: Check whether packages need publishing
+        id: plan
         if: steps.current.outputs.current == 'true'
+        run: echo "needed=$(python3 tools/publish_catalog.py --needs-release)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.needed == 'true'
         with:
           python-version: '3.13'
       - uses: actions/setup-go@v5
-        if: steps.current.outputs.current == 'true'
+        if: steps.plan.outputs.needed == 'true'
         with:
           go-version: '1.26.x'
       - name: Validate source and build dependencies
-        if: steps.current.outputs.current == 'true'
+        if: steps.plan.outputs.needed == 'true'
         run: |
           python3 -m pip install pillow
           sudo apt-get update -qq
@@ -50,12 +54,12 @@ jobs:
           python3 -m unittest discover -s tests -v
           node --test tests/test_five_buttons.cjs tests/test_buecherkiste*.cjs tests/test_buecherkiste_shared.js tests/test_fotospass_shared.js tests/test_fotospass_admin_upload.cjs tests/test_photo_brightness.cjs tests/test_sdk_platform.js
       - name: Build, verify and publish official packages
-        if: steps.current.outputs.current == 'true'
+        if: steps.plan.outputs.needed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/publish_catalog.py --publish --tag "v0.1.0-preview.${GITHUB_RUN_ID}"
       - name: Validate and commit catalog
-        if: steps.current.outputs.current == 'true'
+        if: steps.plan.outputs.needed == 'true'
         shell: bash
         run: |
           set -euo pipefail
