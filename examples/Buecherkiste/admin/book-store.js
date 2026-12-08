@@ -1,6 +1,7 @@
 /* Scoped persistence for the book editor. No HTTP or filesystem access. */
 (() => {
   'use strict';
+ const mediaReference=typeof module!=='undefined'?require('../library-reference.js'):window.LibraryReference;
   const slug = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(value);
   const imagePath = value => typeof value === 'string' && /^images\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(jpe?g|png|webp|gif)$/i.test(value) && !value.includes('..');
   const textPath = value => typeof value === 'string' && /^(tts|text)\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.json$/.test(value) && !value.includes('..');
@@ -91,7 +92,7 @@
       for (let i = 0; i < ordered.length; i++) {
         const path = ordered[i];
         const file = await sdk.files.read(base + path);
-        pages.push({path, revision:file.revision, blob:file.blob, displayText:info.layout === 'image-and-text' ? displayTexts[i - (coverOnly ? 1 : 0)] || '' : undefined, text:coverOnly && i === 0 ? String(info.coverText || '') : texts[i - (coverOnly ? 1 : 0)] || '',recording:recording(info.pageRecordings?.[path])});
+        pages.push({path, revision:file.revision, blob:file.blob, displayText:info.layout === 'image-and-text' ? displayTexts[i - (coverOnly ? 1 : 0)] || '' : undefined, text:coverOnly && i === 0 ? String(info.coverText || '') : texts[i - (coverOnly ? 1 : 0)] || '',recording:recording(info.pageRecordings?.[path]),libraryLink:info.libraryPages?.[path]});
       }
       return {id, info, revision:result.revision, textRevisions, pages, coverOnly};
     }
@@ -162,6 +163,10 @@
       const ext = output[coverOnly ? 1 : 0].split('.').pop();
       const info = {...(previous?.info || {}), id, title, layout, firstPage:1,
         cover:output[0], imagePattern:reuse ? previous.info.imagePattern : 'images/' + generation + '-{page:02d}.' + ext, tts};
+      if (draft.bookLink !== undefined) info.libraryBookLink = draft.bookLink === null ? null : mediaReference.reference(draft.bookLink);
+      const libraryPages = {};
+      pages.forEach((page,i)=>{if(page.libraryLink!==undefined)libraryPages[output[i]]=page.libraryLink===null?null:mediaReference.reference(page.libraryLink)});
+      if(Object.keys(libraryPages).length||previous?.info?.libraryPages!==undefined)info.libraryPages=libraryPages;
       if (displayPath) info.text = displayPath;
       const pageRecordings = {};
       info.coverText = coverOnly ? String(pages[0].text || '') : '';
@@ -181,7 +186,7 @@
         await sdk.files.write('books/index.json', jsonBlob(index.value), {expectedRevision:index.revision});
       } catch (error) { warning = 'Buch gespeichert, aber index.json nicht aktualisiert: ' + error.message + ' Bitte erneut speichern.'; }
       return {id, info, revision:saved.revision, textRevisions, warning, coverOnly,
-        pages:pages.map((page,i) => ({path:output[i],text:page.text,displayText:page.displayText,blob:page.file,recording:recording(page.recording)}))};
+        pages:pages.map((page,i) => ({path:output[i],text:page.text,displayText:page.displayText,blob:page.file,recording:recording(page.recording),libraryLink:page.libraryLink}))};
       } catch (error) {
         const detail = error?.message || String(error);
         const explanation = /read.only file system|EROFS/i.test(detail)

@@ -1,5 +1,15 @@
 # Wie lange noch? – Kinder-Countdown
 
+## Hörspiele in der Verwaltung zuordnen (NG 1.0.7-alpha.1+)
+
+Auf der Adminseite **Adventskalender** kann jedes der 24 Türchen zusätzlich zum Bild/GIF ein Hörspiel erhalten. **Hörspiel auswählen** öffnet die Ordner- und Titelsuche; der zuletzt gewählte Ordner bleibt erhalten. **Alles speichern** übernimmt die Auswahl, **Hörspiel entfernen** löscht nur die Zuordnung. Bilder, Hintergründe, Türchen-Merkstand, Testmodus und Zurücksetzen bleiben unabhängig. Vorlagen übernehmen die Titelreferenzen als eigene Kopie. Nach Öffnen eines Türchens startet **▶** das Hörspiel, **■** stoppt es. Schließen, Pausieren und Verlassen stoppen ein von der App gestartetes Hörspiel.
+
+Die neue Berechtigung **Admin-Bibliothek lesen** (`admin.library.read`) muss unter **Berechtigungen & Freigaben** ausdrücklich erlaubt werden. Die Kinder-App benötigt unabhängig davon `media-library-control`, für Stopp außerdem `playback-control`. Gespeichert werden nur Kennungen, Titelindex, Anzeigenamen und die stabile Titelrevision; keine Dateipfade oder Audiodateien. Fehlt ein Titel oder wurde er nach Neuindizierung geändert, muss er neu ausgewählt werden. Auf älteren Hosts bleibt die neue Wiedergabe gesperrt.
+
+**Grenze:** Die SDK meldet noch kein eindeutiges natürliches Titelende. Die Bibliothekswiedergabe startet ab dem ausgewählten Titel und kann folgende Titel weiter abspielen. Kein automatischer Seitenwechsel und keine garantierte Einzel-Titel-Wiedergabe. Die Zuordnung spielt keine in der Verwaltung eingesprochenen Mikrofondateien ab.
+
+Automatisierte Speicher-, Referenz-, Paging- und Browserprüfungen sind enthalten. Die Abnahme von Audio und Touch auf einer echten Box bleibt erforderlich.
+
 Wie oft noch schlafen bis Weihnachten? Wann geht es in den Urlaub? Diese
 Community-App macht das Warten für Kinder sichtbar – mit Zahlen, einer
 Warte-Uhr oder Händen, die ihre Finger herunterzählen. Eltern richten die

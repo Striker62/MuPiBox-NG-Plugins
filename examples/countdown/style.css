@@ -28,3 +28,5 @@ body>header,body.background-mode>header{position:absolute;top:8px;left:12px;z-in
 #advent-test-badge{position:absolute;top:10px;right:12px;z-index:2;background:#ffe3a0;color:#693d12;padding:8px 12px;border-radius:12px;font-size:14px}
 
 body{touch-action:pan-y}#card,#advent{touch-action:pan-y}#card img,#advent img{-webkit-user-drag:none;user-select:none}
+
+#advent-audio{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;max-width:90%;padding:6px;border-radius:20px;background:#173d49bd;color:white}#advent-audio[hidden]{display:none}#advent-audio button{min-width:52px;min-height:48px;border-radius:50%;font-size:26px}#advent-audio-status{font-size:14px}

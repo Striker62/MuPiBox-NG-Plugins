@@ -30,6 +30,18 @@ function draft(loaded) {
   return {id:loaded.id,title:loaded.info.title,coverOnly:loaded.coverOnly,previous:loaded,
     pages:loaded.pages.map(page=>({...page,file:new File([page.blob],page.path.split('/').pop()),text:page.text}))};
 }
+
+test('stable library references follow reordered pages, reopen, and remove without deleting media',async()=>{
+ const f=fixture(),input=draft(await f.store.load('buch'));
+ const link={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:23,trackTitle:'Tag 24',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ input.bookLink=link;input.pages[1].libraryLink=link;input.pages[2].libraryLink=null;
+ [input.pages[1],input.pages[2]]=[input.pages[2],input.pages[1]];
+ await f.store.save(input);const reopened=await f.store.load('buch');
+ assert.deepEqual(reopened.info.libraryBookLink,link);assert.equal(reopened.pages[1].libraryLink,null);assert.deepEqual(reopened.pages[2].libraryLink,link);
+ const removed=draft(reopened);removed.bookLink=null;removed.pages[2].libraryLink=null;await f.store.save(removed);
+ const final=await f.store.load('buch');assert.equal(final.info.libraryBookLink,null);assert.equal(final.pages[2].libraryLink,null);
+ assert.ok(f.data.has('books/buch/images/01.jpg'));
+});
 test('cover text and recording survive saving and reopening without shifting page texts',async()=>{
   const f=fixture(),input=draft(await f.store.load('buch'));
   f.put('books/buch/audio/cover.ogg',new Blob(['audio']));

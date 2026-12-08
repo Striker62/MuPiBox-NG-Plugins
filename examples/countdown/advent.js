@@ -1,6 +1,7 @@
 /* Advent calendar uses packaged images/GIFs, scoped shared images and approved TTS only. */
 (() => {
   'use strict';
+ const mediaReference=typeof module!=='undefined'?require('./library-reference.js'):window.LibraryReference;
   const calendarYear=item=>Number(new Intl.DateTimeFormat('en',{timeZone:item.zone,year:'numeric'}).format(new Date(item.target)));
   function order(item){
     const days=Array.from({length:24},(_,i)=>i+1);if(!item.adventShuffle)return days;
@@ -19,8 +20,27 @@
   function create(sdk,model,speech,doc=document){
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
+    let audioLink=null,audioGeneration=0,audioOwned=false,audioQueue=Promise.resolve();
+    function stopAudio(){
+      ++audioGeneration;audioLink=null;$('advent-audio').hidden=true;
+      audioQueue=audioQueue.catch(()=>{}).then(async()=>{if(audioOwned){await sdk.playback.control('stop');audioOwned=false;}});
+      return audioQueue;
+    }
+    $('advent-audio-play').onclick=()=>{
+      if(!audioLink||paused||$('advent-surprise').hidden)return;
+      const link=audioLink,request=++audioGeneration;
+      $('advent-audio-status').textContent='Hörspiel wird gestartet …';
+      audioQueue=audioQueue.catch(()=>{}).then(async()=>{
+        if(request!==audioGeneration)return;
+        if(!await sdk.supports('playback.control'))throw Error('Bitte die Stopp-Berechtigung playback-control freigeben.');
+        await voice.stop();if(request!==audioGeneration)return;
+        await mediaReference.play(sdk,link);audioOwned=true;
+        if(request===audioGeneration)$('advent-audio-status').textContent='';
+      }).catch(error=>{if(request===audioGeneration)$('advent-audio-status').textContent=error.message;});
+    };
+    $('advent-audio-stop').onclick=()=>{const link=audioLink;void stopAudio().catch(error=>{$('advent-audio-status').textContent=error.message;});audioLink=link;$('advent-audio').hidden=!link;};
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
-    function close(){ ++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
+    function close(){ void stopAudio().catch(error=>{$('advent-status').textContent=error.message;});++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
     function pause(){paused=true;cancel();close();}
     function hide(){++run;pause();item=null;if(url)URL.revokeObjectURL(url);url='';$('advent').hidden=true;$('advent-background').removeAttribute('src');}
     function paint(){if(!item)return;const count=available(item);for(const button of $('advent-doors').children){const day=Number(button.dataset.day);button.classList.toggle('locked',day>count);button.classList.toggle('opened',opened.has(day));button.setAttribute('aria-label','Türchen '+day+(day>count?', noch geschlossen':opened.has(day)?', bereits geöffnet':', öffnen')+'. Lange drücken zum Vorlesen.');}}
@@ -34,6 +54,7 @@
         try{const blob=await sdk.shared.read(path);if(token!==run||opening!==openRun)return;if(!(blob instanceof Blob)||blob.size<1||blob.size>2*1024*1024)throw Error('Bild');if(path.endsWith('.gif'))model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run||opening!==openRun)return;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL=URL.createObjectURL(new Blob([blob],{type:path.endsWith('.gif')?'image/gif':'image/jpeg'}));gif.src=surpriseURL;}
         catch{if(token!==run||opening!==openRun)return;$('advent-status').textContent='Eigenes Türchenbild nicht verfügbar; das eingebaute Bild wird gezeigt.';}
       }
+      audioLink=current.adventAudio?.[day-1]||null;$('advent-audio').hidden=!audioLink;$('advent-audio-status').textContent='';
       opened.add(day);paint();
       if(current.adventTest)return;
       const year=calendarYear(current);records=records.filter(r=>r.id!==current.id);records.push({id:current.id,year,reset:current.adventResetToken||'',days:[...opened].sort((a,b)=>a-b)});records=records.slice(-12);
@@ -62,7 +83,7 @@
       if(value.image){try{const blob=await sdk.shared.read(value.image);if(token!==run)return;if(!(blob instanceof Blob)||blob.size>2*1024*1024)throw Error('Bild');if(value.image.endsWith('.gif'))model.validateGif(new Uint8Array(await blob.arrayBuffer()));if(token!==run)return;url=URL.createObjectURL(new Blob([blob],{type:value.image.endsWith('.gif')?'image/gif':'image/jpeg'}));background.src=url;}catch{if(token===run)$('advent-status').textContent='Eigenes Bild nicht verfügbar; das Muppi-Motiv wird verwendet.';}}
     }
     $('advent-close').onclick=close;
-    $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();$('advent-close').focus();}});
+    $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){const nodes=[...$('advent-surprise').querySelectorAll('button')].filter(n=>!n.disabled&&n.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&doc.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&doc.activeElement===last){event.preventDefault();first.focus();}}});
     return {show,hide,pause,tick:paint,close,cancelPress:()=>{held=true;cancel();void voice.stop();}};
   }
   const api={available,numberText,order,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;

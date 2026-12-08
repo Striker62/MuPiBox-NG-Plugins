@@ -1,5 +1,15 @@
 # Bücherkiste für MuPiBox NG
 
+## Hörspiele in der Verwaltung zuordnen (NG 1.0.7-alpha.1+)
+
+Buch öffnen und bei **Hörspiel aus der Box** zwischen **Diese Seite** und **Ganzes Buch** wählen. **Hörspiel auswählen** öffnet die Suche nach indizierten lokalen/NAS-Ordnern und deren Titeln. Der gewählte Ordner bleibt für weitere Seiten geöffnet; alle Buchseiten einschließlich Seite 24 sind über die Seitenbilder erreichbar. Mit **Buch speichern** werden die Referenzen revisionsgeschützt in `book.json` abgelegt und beim Wiederöffnen geladen. Zuordnungen bewegen sich beim Umsortieren mit den Bildern. Entfernen löscht keine Hörspiele oder Bilder. Vorhandene Zuordnungen aus der Tassen-Einrichtung bleiben als Rückfall erhalten; explizite Admin-Zuordnungen haben Vorrang. Bücher mit solchen Zuordnungen anschließend in der Verwaltung bearbeiten. Die vorhandenen Vorlesetasten starten das Hörspiel; beim manuellen Blättern kann der neue Seitentitel starten.
+
+Die neue Berechtigung **Admin-Bibliothek lesen** (`admin.library.read`) muss unter **Berechtigungen & Freigaben** ausdrücklich erlaubt werden. Die Kinder-App benötigt unabhängig davon `media-library-control`, für Stopp außerdem `playback-control`. Gespeichert werden nur Kennungen, Titelindex, Anzeigenamen und die stabile Titelrevision; keine Dateipfade oder Audiodateien. Fehlt ein Titel oder wurde er nach Neuindizierung geändert, muss er neu ausgewählt werden. Auf älteren Hosts bleibt die neue Wiedergabe gesperrt.
+
+**Grenze:** Die SDK meldet noch kein eindeutiges natürliches Titelende. Die Bibliothekswiedergabe startet ab dem ausgewählten Titel und kann folgende Titel weiter abspielen. Kein automatischer Seitenwechsel und keine garantierte Einzel-Titel-Wiedergabe. Die Zuordnung spielt keine in der Verwaltung eingesprochenen Mikrofondateien ab.
+
+Automatisierte Speicher-, Referenz-, Paging- und Browserprüfungen sind enthalten. Die Abnahme von Audio und Touch auf einer echten Box bleibt erforderlich.
+
 Mit der Bücherkiste können Kinder Bilderbücher auswählen, durchblättern, vergrößern und vorlesen lassen. Die App bringt **Ole und der verschwundene Knopf** (16 Bildseiten) und **Henne und Adler** (10 Bild- und Textseiten plus eine Urheberseite) mit. Eigene Bücher erscheinen zusätzlich im Regal.
 
 ## 1.2.0-beta.14: Hörspiele beim manuellen Blättern wechseln

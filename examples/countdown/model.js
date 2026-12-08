@@ -1,6 +1,7 @@
 /* Shared validation and time arithmetic; no host or DOM dependencies. */
 (() => {
   'use strict';
+ const mediaReference=typeof module!=='undefined'?require('./library-reference.js'):window.LibraryReference;
   const themes=['birthday','winter','travel'],modes=['days','clock','sleeps','hms','hours-minutes','minutes','custom'];
   const allUnits=['days','hours','minutes','seconds'];
   const eventGifs=[
@@ -107,6 +108,9 @@
       const adventTest=item.adventTest===undefined?false:item.adventTest;
       const adventShuffle=item.adventShuffle===undefined?false:item.adventShuffle;
       if(typeof adventShuffle!=='boolean')throw Error('Ungültige Türchen-Anordnung.');
+      const adventAudio=item.adventAudio===undefined?Array(24).fill(null):item.adventAudio;
+      if(!Array.isArray(adventAudio)||adventAudio.length!==24)throw Error('Ungültige Türchen-Hörspiele.');
+      const checkedAudio=adventAudio.map(link=>link===null?null:mediaReference.reference(link));
       const adventImages=item.adventImages===undefined?Array(24).fill(''):item.adventImages;
       if(!Array.isArray(adventImages)||adventImages.length!==24||adventImages.some(path=>!picture(path)))throw Error('Ungültiges eigenes Türchenbild.');
       if(typeof adventTest!=='boolean')throw Error('Ungültiger Adventskalender-Testmodus.');
@@ -115,7 +119,7 @@
       if(display==='dial'&&(!waitStart||Date.parse(waitStart)>=Date.parse(target)))throw Error('Für die Warte-Uhr muss der Start vor dem Ziel liegen.');
       if(![...allUnits,'sleeps'].includes(fingerUnit))throw Error('Ungültige Finger-Zeiteinheit.');
       const units=['dial','hands'].includes(display)&&Array.isArray(item.units)&&!item.units.length?['days']:unitsFor(item);
-      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim(),adventDoors:[...adventDoors],adventImages:[...adventImages],adventResetToken,adventTest,adventShuffle};
+      return {id,title:title.trim(),target:new Date(target).toISOString(),zone,theme,mode,image,animation,imageLayout,imageFit,showText,sleepSymbol,eventGif,units,display,waitStart,fingerUnit,speechText:speechText.trim(),adventAudio:checkedAudio,adventDoors:[...adventDoors],adventImages:[...adventImages],adventResetToken,adventTest,adventShuffle};
     });
   }
   function day(date,zone){
