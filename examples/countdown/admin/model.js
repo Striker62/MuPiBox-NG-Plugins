@@ -48,7 +48,11 @@
     }
     return {days:['days'],sleeps:['days'],clock:['days','hours','minutes'],hms:['hours','minutes','seconds'],'hours-minutes':['hours','minutes'],minutes:['minutes'],custom:['days']}[item.mode]||['days'];
   }
-  const picture=value=>value==='' || (typeof value==='string' && /^bilder\/[a-zA-Z0-9_-]+\.(jpg|gif)$/.test(value));
+  const picture=value=>value===''||(typeof value==='string'&&value.length<=240&&value.startsWith('bilder/')&&!/[\\:\x00-\x1f\x7f<>"|?*%]/.test(value)&&value.split('/').length<=9&&value.split('/').every(part=>part&&!part.startsWith('.')&&part===part.trim())&&/\.(jpe?g|png|webp|gif)$/i.test(value));
+  function pictureMime(path){
+    if(!path||!picture(path))throw Error('Ungültiger Bildpfad.');
+    return {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[path.split('.').pop().toLowerCase()];
+  }
   function validateGif(bytes){
     const fail=()=>{throw Error('Bitte ein gültiges GIF bis 2 MiB, 800 × 800 Pixel und 40 Einzelbilder auswählen.');};
     if(!(bytes instanceof Uint8Array)||bytes.length<14||bytes.length>2*1024*1024)fail();
@@ -184,7 +188,7 @@
     if(phrase==='nullmal schlafen')return 'Heute ist es so weit: '+item.title+'.';
     return 'Noch '+phrase+' bis '+item.title+'.';
   }
-  const api={adventPictures,adventAsset,validate,remaining,picture,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
+  const api={adventPictures,adventAsset,validate,remaining,picture,pictureMime,validateGif,unitsFor,parts,dial,chronological,current,eventGifs,fingers,fingerValue,speech};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window!=='undefined')window.CountdownModel=api;
 })();
