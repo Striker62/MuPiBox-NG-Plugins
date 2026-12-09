@@ -121,12 +121,13 @@ assert(JSON.stringify(calls.at(-1))===JSON.stringify(['a'.repeat(32),0,{track_id
    profile=Path(tmp)/'profile'
    browser=subprocess.Popen([BROWSER,'--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-site-isolation-trials','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+str(profile),'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
    try:
-    for _ in range(100):
+    for _ in range(300):
      active=profile/'DevToolsActivePort'
      try:lines=active.read_text().splitlines()
      except OSError:lines=[]
      if len(lines)>=2 and lines[0].isdigit():break
      time.sleep(.1)
+    self.assertTrue(len(lines)>=2 and lines[0].isdigit(), 'test browser did not expose a debugging port within 30 seconds')
     port=lines[0]
     with urllib.request.urlopen('http://127.0.0.1:'+port+'/json/list') as response:target=json.load(response)[0]['webSocketDebuggerUrl']
     driver=r"""
