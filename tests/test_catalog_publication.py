@@ -1,0 +1,51 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
+import publish_catalog as pub
+from test_catalog import validate
+
+class PublicationTests(unittest.TestCase):
+    def feeds(self):
+        return {f:pub.load(ROOT/"catalog"/(f+".json")) for f in pub.FEEDS}
+
+    def test_versions(self):
+        self.assertLess(pub.version("1.2.0-beta.9"),pub.version("1.2.0-beta.14"))
+        self.assertLess(pub.version("1.2.0-beta.14"),pub.version("1.2.0"))
+        self.assertLess(pub.version("1.2.0"),pub.version("1.2.1-alpha.1"))
+
+    def test_all_feeds_valid_and_classified(self):
+        feeds = self.feeds()
+        for data in feeds.values():
+            validate(data)
+        for slug,asset,builder,dest,manifest,old in pub.plan(feeds):
+            self.assertIn(slug,pub.BUILDS)
+            self.assertNotIn(slug,pub.EXCLUDED)
+            self.assertTrue(not old or pub.version(manifest["version"]) > pub.version(old["version"]))
+
+    def test_new_app_requires_explicit_review(self):
+        with patch.dict(pub.BUILDS,{},clear=True):
+            with self.assertRaisesRegex(ValueError,"Classify every app"):
+                pub.plan(self.feeds())
+
+    def test_compatibility_feeds(self):
+        feeds=self.feeds()
+        for e in feeds["apps"]["apps"]:
+            self.assertLessEqual(set(e["permissions"]),pub.BASE_PERMISSIONS)
+        for e in feeds["capability-apps"]["apps"]:
+            self.assertEqual(set(e["permissions"]),pub.CAPABILITIES[e["id"]])
+
+    def test_newer_version_selected_over_legacy(self):
+        feeds=self.feeds()
+        # A newer capability entry must not be replaced with a legacy release.
+        id="community.fotospass"
+        candidate=next(e for e in feeds["capability-apps"]["apps"] if e["id"]==id)
+        candidate["version"]="99.0.0"
+        self.assertNotIn(id,[c[4]["id"] for c in pub.plan(feeds)])
+
+if __name__=="__main__":
+    unittest.main()
