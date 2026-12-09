@@ -62,20 +62,21 @@
     {
       "id": "community.five-buttons",
       "name": "Phoniebox-Emulator",
-      "version": "0.1.0-beta.2",
+      "version": "0.2.0-beta.4",
       "permissions": [
         "storage",
-        "playback-control"
+        "playback-control",
+        "media-library-control"
       ],
       "description": "Die klassische Frontplatte mit fünf bunten Tasten als Touch-Fernbedienung für den MuPiBox-Player.",
       "category": "tools",
       "author": "Striker62",
-      "releaseTag": "v0.1.0-preview.71",
+      "releaseTag": "v0.1.0-preview.48339834716",
       "asset": "phoniebox-emulator.mupiapp",
-      "sha256": "98a121b90d51bcd5819c046241e9a1b8869382216f46304298835703a6a7e456",
+      "sha256": "e11a24bb474a0770cdf7b0f04eaf9d60b139ffbcc0cda09c52e58a8ca933e51f",
       "icon": "examples/five-buttons/assets/cover.png",
       "publishedAt": "2026-12-08T21:17:08Z",
-      "updatedAt": "2026-12-08T21:17:08Z"
+      "updatedAt": "2026-12-09T15:43:46Z"
     }
   ]
 }
