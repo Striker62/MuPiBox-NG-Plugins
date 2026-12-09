@@ -104,6 +104,15 @@
       if (!['full-page','image-and-text'].includes(layout)) throw Error('Ungültiges Buchlayout.');
       if (!slug(id) || !title.trim() || title.length > 300) throw Error('Bitte einen gültigen Buchtitel eingeben.');
       if (!pages.length || pages.length > 200 || (coverOnly && pages.length < 2)) throw Error('Bitte mindestens eine Inhaltsseite hinzufügen (höchstens 200 Bilder).');
+      stage = 'Hörspiel-Zuordnungen prüfen';
+      const checkLink = link => {
+        if(link === undefined || link === null)return link;
+        if(!mediaReference?.reference)throw Error('Die Bibliotheksdatei wurde nicht geladen. Bitte die aktualisierte App-Verwaltung neu öffnen.');
+        return mediaReference.reference(link);
+      };
+      const bookLink = checkLink(draft.bookLink);
+      const pageLinks = pages.map(page=>checkLink(page.libraryLink));
+      stage = 'Buchdaten prüfen';
       const lines = (coverOnly ? pages.slice(1) : pages).map(page => ({text:page.text}));
       const speech = jsonBlob({pages:lines});
       if (speech.size + (coverOnly ? jsonBlob(String(pages[0].text || '')).size : 0) > 256 * 1024) throw Error('Die Vorlesetexte überschreiten 256 KiB.');
@@ -163,9 +172,9 @@
       const ext = output[coverOnly ? 1 : 0].split('.').pop();
       const info = {...(previous?.info || {}), id, title, layout, firstPage:1,
         cover:output[0], imagePattern:reuse ? previous.info.imagePattern : 'images/' + generation + '-{page:02d}.' + ext, tts};
-      if (draft.bookLink !== undefined) info.libraryBookLink = draft.bookLink === null ? null : mediaReference.reference(draft.bookLink);
+      if (bookLink !== undefined) info.libraryBookLink = bookLink;
       const libraryPages = {};
-      pages.forEach((page,i)=>{if(page.libraryLink!==undefined)libraryPages[output[i]]=page.libraryLink===null?null:mediaReference.reference(page.libraryLink)});
+      pageLinks.forEach((link,i)=>{if(link!==undefined)libraryPages[output[i]]=link});
       if(Object.keys(libraryPages).length||previous?.info?.libraryPages!==undefined)info.libraryPages=libraryPages;
       if (displayPath) info.text = displayPath;
       const pageRecordings = {};

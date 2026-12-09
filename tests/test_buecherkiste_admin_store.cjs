@@ -31,6 +31,28 @@ function draft(loaded) {
     pages:loaded.pages.map(page=>({...page,file:new File([page.blob],page.path.split('/').pop()),text:page.text}))};
 }
 
+test('the real admin script order loads library references before saving assigned pages',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const root=path.join(__dirname,'../examples/Buecherkiste/admin');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1]);
+ assert.ok(scripts.indexOf('library-reference.js')<scripts.indexOf('book-store.js'));
+ const context=vm.createContext({window:{},Blob,File,TextEncoder,console});
+ for(const name of scripts)vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
+ const f=fixture(),store=context.window.BookStore.create(f.sdk),input=draft(await store.load('buch'));
+ const link={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ input.bookLink=link;input.pages[1].libraryLink=link;await store.save(input);
+ const loaded=await store.load('buch');assert.equal(loaded.info.libraryBookLink.trackId,link.trackId);assert.equal(loaded.pages[1].libraryLink.trackId,link.trackId);
+});
+
+test('missing reference dependency rejects saving before writing any file',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const context=vm.createContext({window:{},Blob,File,TextEncoder,console});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../examples/Buecherkiste/admin/book-store.js'),'utf8'),context);
+ const f=fixture(),store=context.window.BookStore.create(f.sdk),input=draft(await store.load('buch'));
+ input.pages[1].libraryLink={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ await assert.rejects(store.save(input),/Hörspiel-Zuordnungen prüfen:.*Bibliotheksdatei/);assert.equal(f.writes.length,0);
+});
+
 test('stable library references follow reordered pages, reopen, and remove without deleting media',async()=>{
  const f=fixture(),input=draft(await f.store.load('buch'));
  const link={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:23,trackTitle:'Tag 24',trackId:'b'.repeat(32),revision:'c'.repeat(32)};

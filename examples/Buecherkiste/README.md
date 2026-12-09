@@ -1,5 +1,13 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.0-beta.16: Speichern von Hörspiel-Zuordnungen
+
+Behebt `mediaReference is undefined`: Die Bibliotheksdatei wird vor dem
+Buchspeicher geladen. Buch- und Seitenzuordnungen werden vor allen
+Datei-Schreibvorgängen geprüft. Die Tests verwenden die tatsächliche
+Skriptreihenfolge der ausgelieferten Adminseite. Vorhandene Bücher und
+Zuordnungen bleiben erhalten.
+
 ## Hörspiele in der Verwaltung zuordnen (NG 1.0.7-alpha.1+)
 
 Buch öffnen und bei **Hörspiel aus der Box** zwischen **Diese Seite** und **Ganzes Buch** wählen. **Hörspiel auswählen** öffnet die Suche nach indizierten lokalen/NAS-Ordnern und deren Titeln. Der gewählte Ordner bleibt für weitere Seiten geöffnet; alle Buchseiten einschließlich Seite 24 sind über die Seitenbilder erreichbar. Mit **Buch speichern** werden die Referenzen revisionsgeschützt in `book.json` abgelegt und beim Wiederöffnen geladen. Zuordnungen bewegen sich beim Umsortieren mit den Bildern. Entfernen löscht keine Hörspiele oder Bilder. Vorhandene Zuordnungen aus der Tassen-Einrichtung bleiben als Rückfall erhalten; explizite Admin-Zuordnungen haben Vorrang. Bücher mit solchen Zuordnungen anschließend in der Verwaltung bearbeiten. Die vorhandenen Vorlesetasten starten das Hörspiel; beim manuellen Blättern kann der neue Seitentitel starten.
