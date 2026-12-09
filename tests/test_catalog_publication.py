@@ -28,7 +28,13 @@ class PublicationTests(unittest.TestCase):
             self.assertTrue(not old or pub.version(manifest["version"]) > pub.version(old["version"]))
 
     def test_phoniebox_publication_requests_album_control_without_rewriting_old_feed(self):
-        candidate = next(c for c in pub.plan(self.feeds()) if c[0] == "five-buttons")
+        feeds = self.feeds()
+        # Exercise planning even after this package has been officially published.
+        for feed in feeds.values():
+            for entry in feed["apps"]:
+                if entry["id"] == "community.five-buttons":
+                    entry["version"] = "0.1.0-beta.2"
+        candidate = next(c for c in pub.plan(feeds) if c[0] == "five-buttons")
         self.assertEqual(set(candidate[4]["permissions"]),
                          {"storage", "playback-control", "media-library-control"})
         self.assertEqual(candidate[3], "capability-apps")
