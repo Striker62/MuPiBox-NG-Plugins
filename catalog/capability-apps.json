@@ -15,6 +15,67 @@
         "optical-media"
       ],
       "icon": "examples/usb-cd-player/cover.png"
+    },
+    {
+      "id": "community.fotospass",
+      "name": "FotoSpaß",
+      "version": "1.3.1-beta.3",
+      "permissions": [
+        "camera",
+        "photo-save",
+        "shared-assets",
+        "photo-import",
+        "storage"
+      ],
+      "description": "Helligkeitstest: Einzelaufnahme in Fotoauflösung mit Gamma-Regler in der Bildbearbeitung.",
+      "category": "creative",
+      "author": "Striker62",
+      "releaseTag": "v0.1.0-preview.71",
+      "asset": "fotospass.mupiapp",
+      "sha256": "7999375e97bb4593444fe21f251a71069c9090062eca280bb3cede299abc486c",
+      "icon": "examples/fotospass/cover.jpg",
+      "publishedAt": "2026-11-06T21:32:35Z",
+      "updatedAt": "2026-12-08T21:17:08Z"
+    },
+    {
+      "id": "community.buecherkiste",
+      "name": "Bücherkiste",
+      "version": "1.2.0-beta.14",
+      "permissions": [
+        "shared-assets",
+        "audio",
+        "storage",
+        "media-library",
+        "media-library-control",
+        "playback-control"
+      ],
+      "description": "Bilderbücher mit automatischem Vorlesen und eigenen SMB-Büchern",
+      "category": "learning",
+      "author": "MuPiBox Community",
+      "releaseTag": "v0.1.0-preview.71",
+      "asset": "buecherkiste.mupiapp",
+      "sha256": "c45a7222cdbad8ee154bc1586ae4585344aa378f5fc7617a2c7a7e237d271d2f",
+      "icon": "examples/Buecherkiste/cover-axolotl-v028.jpg",
+      "publishedAt": "2026-11-08T21:33:28Z",
+      "updatedAt": "2026-12-08T21:17:08Z"
+    },
+    {
+      "id": "community.five-buttons",
+      "name": "Phoniebox-Emulator",
+      "version": "0.1.0-beta.2",
+      "permissions": [
+        "storage",
+        "playback-control"
+      ],
+      "description": "Die klassische Frontplatte mit fünf bunten Tasten als Touch-Fernbedienung für den MuPiBox-Player.",
+      "category": "tools",
+      "author": "Striker62",
+      "releaseTag": "v0.1.0-preview.71",
+      "asset": "phoniebox-emulator.mupiapp",
+      "sha256": "98a121b90d51bcd5819c046241e9a1b8869382216f46304298835703a6a7e456",
+      "icon": "examples/five-buttons/assets/cover.png",
+      "publishedAt": "2026-12-08T21:17:08Z",
+      "updatedAt": "2026-12-08T21:17:08Z"
     }
   ]
 }
