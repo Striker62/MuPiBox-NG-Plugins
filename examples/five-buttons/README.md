@@ -1,5 +1,53 @@
 # Phoniebox-Emulator
 
+## 0.2.0-beta.4: Audio-Ausgabegerät prüfen
+
+Meldet die Box beim Albumstart `playback unavailable`, weist die App darauf
+hin, das ausgewählte Audio-Ausgabegerät und dessen Verbindung zu prüfen.
+Der Fehlertext der Box bleibt sichtbar.
+
+
+## 0.2.0-beta.3: genaue Fehlermeldung beim Albumstart
+
+Bei einem abgewiesenen Albumstart zeigt die App den HTTP-Status und den
+Fehlertext der Box. Sie behauptet nicht mehr pauschal, das Album sei geändert
+oder entfernt. Die Referenzprüfung bleibt aktiv; kein ungeschützter Rückfall.
+Die Ursache eines konkreten Browser-Fehlers muss mit dieser Boxmeldung
+und dem Vergleich am Touchscreen eingegrenzt werden.
+
+
+## 0.2.0-beta.2: optionaler Album-Favorit
+
+Behebt `adminSettings: undeclared setting "favoriteAlbum"`: Album-Kennung,
+Anzeigenamen und Titelrevision werden jetzt ausschließlich in deklarierten
+Einstellungsfeldern gespeichert. Das Ein-/Ausblenden und die Album-Zuordnung
+können zusammen gespeichert werden. Bestehende Tastenbelegungen bleiben erhalten.
+
+In der **App-Verwaltung** unter **Optionaler Album-Favorit** ein Album
+zuordnen, die zusätzliche Taste einblenden und **Änderungen speichern**.
+Die Suche zeigt indizierte lokale und NAS-Alben/Hörspielordner der Box.
+Nach erneutem Öffnen der App sitzt die zusätzliche Taste mit Stern unten
+in der Mitte. Farbe und Form sind separat einstellbar. Ohne diese Option
+bleibt die bisherige Anordnung mit fünf Tasten bestehen.
+
+Die Taste **Favoriten abspielen** startet das gewählte Album von vorne.
+Sie verändert keine globalen Favoriten der Box. Gespeichert wird eine
+app-eigene Albumreferenz mit stabiler Kennung und Revision des ersten Titels,
+keine Audiodatei oder Dateiadresse. Bei geänderten/entfernten Titeln muss das
+Album erneut zugeordnet werden. Ausblenden erhält die Zuordnung; **Zuordnung
+entfernen** entfernt nur den Verweis. Die Adminvorschau startet keine Musik.
+Nach dem Start funktionieren Play/Pause, Vor/Zurück und Lautstärke wie gewohnt.
+Verlassen der Fernbedienung stoppt das Album nicht.
+
+Für die Album-Auswahl wird **NG 1.0.7-alpha.1 oder neuer** mit der neuen
+Admin-Bibliotheks-Schnittstelle benötigt. Beim Update **Admin-Bibliothek lesen**
+(`admin.library.read`) und **media-library-control** separat freigeben.
+Die vorhandenen Rechte und Tasten bleiben erhalten. Die Album-Auswahl erfolgt
+in der eigenen Adminseite; die allgemeinen Einstellungsfelder bieten nur
+Ein-/Ausblenden, Form und Farbe an.
+
+Testpaket zur Geräteabnahme, noch kein neuer Pull Request und kein Katalog-Update.
+
 Eine Touch-Frontplatte im Stil einer klassischen Musikbox: drei plastische
 Tasten oben, zwei mittig darunter. Die App steuert den vorhandenen MuPiBox-Player
 und startet keine eigene Musik. Für einen 5-Zoll-Touchscreen gedacht; auch mit
@@ -52,7 +100,7 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 ## Grenzen und Verhalten
 
 - Die Wirkung von Vor/Zurück hängt von der aktiven Quelle und Warteschlange
-  der Box ab. Die App wählt keine Hörspiele aus und greift nicht auf Dateien zu.
+  der Box ab. Die optionale Stern-Taste startet das zugeordnete Album. Die App greift nicht direkt auf Dateien zu.
 - Lauter/Leiser verwenden die Host-Schritte und die bestehenden Lautstärke-
   und Elternschutzgrenzen. Stopp ist nicht bei jeder Quelle verfügbar.
 - Jeder Klick sendet höchstens einen Befehl. Während eines laufenden Befehls
@@ -67,10 +115,10 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 
 ```sh
 node --test tests/test_five_buttons.cjs
-python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.1.0-beta.2.mupiapp
+python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.4.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.4.mupiapp
 ```
 
-Version 0.1.0-beta.2 ist ein erster Teststand. Automatisierte SDK- und
+Version 0.2.0-beta.4 wurde vom Beitragenden auf seiner Box erprobt. Automatisierte SDK- und
 Browserprüfungen ersetzen keinen Test von Touchscreen und Audio auf der Box.
 Quelltext und die selbst gezeichnete Fünf-Tasten-Grafik: MIT, siehe LICENSE.txt.

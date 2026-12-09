@@ -18,6 +18,20 @@ class PublicationTests(unittest.TestCase):
         self.assertLess(pub.version("1.2.0-beta.14"),pub.version("1.2.0"))
         self.assertLess(pub.version("1.2.0"),pub.version("1.2.1-alpha.1"))
 
+    def test_phoniebox_publication_requests_album_control_without_rewriting_old_feed(self):
+        feeds = self.feeds()
+        # Exercise planning even after this package has been officially published.
+        for feed in feeds.values():
+            for entry in feed["apps"]:
+                if entry["id"] == "community.five-buttons":
+                    entry["version"] = "0.1.0-beta.2"
+        candidate = next(c for c in pub.plan(feeds) if c[0] == "five-buttons")
+        self.assertEqual(set(candidate[4]["permissions"]),
+                         {"storage", "playback-control", "media-library-control"})
+        self.assertEqual(candidate[3], "capability-apps")
+        self.assertEqual(pub.CAPABILITIES["community.five-buttons"],
+                         {"storage", "playback-control"})
+
     def test_all_feeds_valid_and_classified(self):
         feeds = self.feeds()
         for data in feeds.values():
@@ -48,7 +62,8 @@ class PublicationTests(unittest.TestCase):
         for e in feeds["apps"]["apps"]:
             self.assertLessEqual(set(e["permissions"]),pub.BASE_PERMISSIONS)
         for e in feeds["capability-apps"]["apps"]:
-            self.assertEqual(set(e["permissions"]),pub.CAPABILITIES[e["id"]])
+            self.assertIn(set(e["permissions"]),
+                          (pub.CAPABILITIES[e["id"]], pub.PUBLICATION_CAPABILITIES[e["id"]]))
 
     def test_newer_version_selected_over_legacy(self):
         feeds=self.feeds()

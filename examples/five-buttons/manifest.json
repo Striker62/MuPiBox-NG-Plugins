@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.five-buttons",
   "name": "Phoniebox-Emulator",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-beta.4",
   "description": "Die klassische Frontplatte mit fünf bunten Tasten als Touch-Fernbedienung für den MuPiBox-Player.",
   "author": "Striker62",
   "runtime": "web",
@@ -12,13 +12,16 @@
   "cover": "assets/cover.png",
   "permissions": [
     "storage",
-    "playback-control"
+    "playback-control",
+    "media-library-control"
   ],
   "permissionReasons": {
     "storage": "Liest und erhält die in der Verwaltung festgelegten Farben, Formen und Tastenfunktionen.",
     "playback-control": "Steuert auf Tastendruck den MuPiBox-Player: Titel wechseln, Play/Pause, Lautstärke und optional Stopp.",
     "admin.settings.read": "Lädt ausschließlich die Einstellungen dieser Fünf-Tasten-App.",
-    "admin.settings.write": "Speichert die von dir gewählte Gestaltung und Belegung revisionsgeprüft."
+    "admin.settings.write": "Speichert die von dir gewählte Gestaltung und Belegung revisionsgeprüft.",
+    "media-library-control": "Startet das in der Verwaltung ausgewählte Favoriten-Album nach Antippen der optionalen Taste.",
+    "admin.library.read": "Zeigt indizierte lokale und NAS-Alben zur Auswahl des Favoriten an."
   },
   "adminSettings": {
     "title": "Phoniebox-Emulator · Gestaltung und Belegung",
@@ -373,6 +376,88 @@
           }
         ],
         "group": "Unten rechts"
+      },
+      {
+        "key": "favoriteEnabled",
+        "type": "boolean",
+        "label": "Album-Favoriten-Taste anzeigen",
+        "default": false,
+        "group": "Optionaler Album-Favorit"
+      },
+      {
+        "key": "color_5",
+        "type": "string",
+        "label": "Farbe (#RRGGBB)",
+        "default": "#a16ae8",
+        "minLength": 7,
+        "maxLength": 7,
+        "group": "Optionaler Album-Favorit"
+      },
+      {
+        "key": "shape_5",
+        "type": "select",
+        "label": "Form",
+        "default": "round",
+        "options": [
+          {
+            "value": "round",
+            "label": "Rund"
+          },
+          {
+            "value": "rounded",
+            "label": "Abgerundet"
+          },
+          {
+            "value": "square",
+            "label": "Eckig"
+          }
+        ],
+        "group": "Optionaler Album-Favorit"
+      },
+      {
+        "key": "favoriteFolder",
+        "type": "string",
+        "label": "Album-Kennung",
+        "default": "",
+        "maxLength": 32,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteTitle",
+        "type": "string",
+        "label": "Album-Anzeigename",
+        "default": "",
+        "maxLength": 200,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteTrackTitle",
+        "type": "string",
+        "label": "Erster Titel (Anzeigename)",
+        "default": "",
+        "maxLength": 200,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteTrack",
+        "type": "string",
+        "label": "Kennung des ersten Titels",
+        "default": "",
+        "maxLength": 32,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
+      },
+      {
+        "key": "favoriteRevision",
+        "type": "string",
+        "label": "Titelrevision",
+        "default": "",
+        "maxLength": 32,
+        "group": "Album-Zuordnung (App-Verwaltung)",
+        "help": "Wird von „Album zuordnen“ in der App-Verwaltung gesetzt. Zum Ändern bitte dort ein Album auswählen."
       }
     ]
   },
@@ -380,7 +465,8 @@
     "entry": "admin/index.html",
     "capabilities": [
       "settings.read",
-      "settings.write"
+      "settings.write",
+      "library.read"
     ]
   },
   "display": {

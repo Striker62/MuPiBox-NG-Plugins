@@ -55,6 +55,11 @@ CAPABILITIES = {
     "community.buecherkiste": {"shared-assets","audio","storage","media-library","media-library-control","playback-control"},
     "community.five-buttons": {"storage","playback-control"},
 }
+# Reviewed permissions for new packages; published older feed entries stay immutable.
+PUBLICATION_CAPABILITIES = {**CAPABILITIES,
+    "community.five-buttons": {"storage", "playback-control", "media-library-control"},
+}
+
 def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, check=True, text=True, **kwargs)
 def output(*args):
@@ -89,7 +94,7 @@ def plan(feeds):
         perms = set(manifest["permissions"])
         if dest == "apps" and not perms <= BASE_PERMISSIONS:
             raise ValueError(f"New permissions require compatible catalog: {slug}")
-        if dest == "capability-apps" and perms != CAPABILITIES.get(manifest["id"]):
+        if dest == "capability-apps" and perms != PUBLICATION_CAPABILITIES.get(manifest["id"]):
             raise ValueError(f"Unreviewed capability set: {slug}")
         candidates.append((slug, asset, builder, dest, manifest, current[1] if current else {}))
     return candidates
