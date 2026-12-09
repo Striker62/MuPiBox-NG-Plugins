@@ -2,12 +2,12 @@
  'use strict';
  const $=id=>document.getElementById(id),model=window.FiveButtons,sdk=window.MuPiBoxAdminSDK;
  if(!model||!window.FiveButtonsView){$('message').textContent='Die Verwaltungsdateien konnten nicht geladen werden. Bitte die App aktualisieren und die Verwaltung neu öffnen.';$('message').classList.add('error');return}
- let loaded=null,revision=null,clean='',busy=false;
- const allControls=()=>[...document.querySelectorAll('#fields input,#fields select,.general input,#reset')];
+ let loaded=null,revision=null,clean='',busy=false,favoriteAlbum=null,picker=null;
+ const allControls=()=>[...document.querySelectorAll('#fields input,#fields select,.general input,#favorite-settings input,#favorite-settings select,#favorite-settings button,#reset')];
  const snapshot=value=>JSON.stringify(model.normalize(value));
  function message(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error)}
  function draft(){
-  const value={symbols:$('symbols').checked,background:$('background').value};
+  const value={symbols:$('symbols').checked,background:$('background').value,favoriteEnabled:$('favorite-enabled').checked,favoriteAlbum,color_5:$('color_5').value,shape_5:$('shape_5').value};
   model.positions.forEach((_,i)=>{for(const key of ['shape','color','action'])value[key+'_'+i]=$(key+'_'+i).value});
   return model.normalize(value);
  }
@@ -16,11 +16,13 @@
  function preview(){
   const value=draft();window.FiveButtonsView.render($('preview'),value,()=>{});
   model.positions.forEach((_,i)=>$('dot_'+i).style.backgroundColor=value['color_'+i]);
+  $('favorite-album').textContent=value.favoriteAlbum?'Album: '+value.favoriteAlbum.folderTitle:'Kein Album ausgewählt.';
+  $('favorite-remove').disabled=busy||loaded===null||!favoriteAlbum;
   $('save').disabled=busy||!dirty();
   if(loaded!==null)message(dirty()?'Änderungen noch nicht gespeichert.':'Alle Änderungen gespeichert.');
  }
  function fill(value){
-  const config=model.normalize(value);$('symbols').checked=config.symbols;$('background').value=config.background;
+  const config=model.normalize(value);favoriteAlbum=config.favoriteAlbum;$('favorite-enabled').checked=config.favoriteEnabled;$('color_5').value=config.color_5;$('shape_5').value=config.shape_5;$('symbols').checked=config.symbols;$('background').value=config.background;
   model.positions.forEach((_,i)=>{for(const key of ['shape','color','action'])$(key+'_'+i).value=config[key+'_'+i]});preview();
  }
  model.positions.forEach((position,index)=>{
@@ -37,6 +39,12 @@
   }
   card.append(fields);$('fields').append(card);
  });
+ $('favorite-enabled').onchange=preview;$('color_5').oninput=preview;$('shape_5').onchange=preview;
+ $('favorite-choose').onclick=async()=>{
+  if(busy||loaded===null)return;const album=await (picker ||= window.AlbumPicker.create(sdk)).open();
+  if(album&&!busy&&loaded!==null){favoriteAlbum=album;preview();message('Album ausgewählt. Bitte Änderungen speichern.');}
+ };
+ $('favorite-remove').onclick=()=>{if(!busy&&loaded!==null){favoriteAlbum=null;preview();}};
  $('symbols').onchange=preview;$('background').oninput=preview;
  async function load(){
   if(busy)return;lock(true);
@@ -56,7 +64,7 @@
   try{
    const current=await sdk.settings.get();
    if(current.revision!==revision)throw Error('Die Einstellungen wurden woanders geändert. Dein Entwurf bleibt erhalten. Bitte neu laden und die Änderungen erneut übernehmen.');
-   await sdk.settings.set({...loaded,...value},{expectedRevision:revision});
+   await sdk.settings.set(model.encode(value),{expectedRevision:revision});
    const result=await sdk.settings.get();
    if(typeof result.revision!=='string'||snapshot(result.value)!==snapshot(value))throw Error('Der gespeicherte Stand konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten. Bitte neu laden.');
    loaded=result.value;revision=result.revision;clean=snapshot(value);message('Gespeichert. Auf der Box die App schließen und neu öffnen.');
