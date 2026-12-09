@@ -27,6 +27,14 @@ class PublicationTests(unittest.TestCase):
             self.assertNotIn(slug,pub.EXCLUDED)
             self.assertTrue(not old or pub.version(manifest["version"]) > pub.version(old["version"]))
 
+    def test_phoniebox_publication_requests_album_control_without_rewriting_old_feed(self):
+        candidate = next(c for c in pub.plan(self.feeds()) if c[0] == "five-buttons")
+        self.assertEqual(set(candidate[4]["permissions"]),
+                         {"storage", "playback-control", "media-library-control"})
+        self.assertEqual(candidate[3], "capability-apps")
+        self.assertEqual(pub.CAPABILITIES["community.five-buttons"],
+                         {"storage", "playback-control"})
+
     def test_new_app_requires_explicit_review(self):
         with patch.dict(pub.BUILDS,{},clear=True):
             with self.assertRaisesRegex(ValueError,"Classify every app"):
@@ -37,7 +45,8 @@ class PublicationTests(unittest.TestCase):
         for e in feeds["apps"]["apps"]:
             self.assertLessEqual(set(e["permissions"]),pub.BASE_PERMISSIONS)
         for e in feeds["capability-apps"]["apps"]:
-            self.assertEqual(set(e["permissions"]),pub.CAPABILITIES[e["id"]])
+            self.assertIn(set(e["permissions"]),
+                          (pub.CAPABILITIES[e["id"]], pub.PUBLICATION_CAPABILITIES[e["id"]]))
 
     def test_newer_version_selected_over_legacy(self):
         feeds=self.feeds()

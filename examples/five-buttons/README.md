@@ -100,7 +100,7 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 ## Grenzen und Verhalten
 
 - Die Wirkung von Vor/Zurück hängt von der aktiven Quelle und Warteschlange
-  der Box ab. Die App wählt keine Hörspiele aus und greift nicht auf Dateien zu.
+  der Box ab. Die optionale Stern-Taste startet das zugeordnete Album. Die App greift nicht direkt auf Dateien zu.
 - Lauter/Leiser verwenden die Host-Schritte und die bestehenden Lautstärke-
   und Elternschutzgrenzen. Stopp ist nicht bei jeder Quelle verfügbar.
 - Jeder Klick sendet höchstens einen Befehl. Während eines laufenden Befehls
@@ -115,10 +115,10 @@ der Anzeige durch die zugehörigen Standardwerte ersetzt.
 
 ```sh
 node --test tests/test_five_buttons.cjs
-python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.2.mupiapp --exclude README.md
-python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.2.mupiapp
+python3 tools/mupiapp.py pack examples/five-buttons dist/Phoniebox-Emulator-0.2.0-beta.4.mupiapp --exclude README.md
+python3 tools/mupiapp.py validate dist/Phoniebox-Emulator-0.2.0-beta.4.mupiapp
 ```
 
-Version 0.1.0-beta.2 ist ein erster Teststand. Automatisierte SDK- und
+Version 0.2.0-beta.4 wurde vom Beitragenden auf seiner Box erprobt. Automatisierte SDK- und
 Browserprüfungen ersetzen keinen Test von Touchscreen und Audio auf der Box.
 Quelltext und die selbst gezeichnete Fünf-Tasten-Grafik: MIT, siehe LICENSE.txt.

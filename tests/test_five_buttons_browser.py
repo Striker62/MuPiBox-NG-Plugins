@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/'examples/five-buttons'
-BROWSER=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
+BROWSER=os.environ.get('MUPIBOX_TEST_BROWSER') or shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
 
 @unittest.skipUnless(BROWSER and os.environ.get('MUPIBOX_RUN_BROWSER_SMOKE')=='1','requires enabled Chromium')
 class FiveButtonsBrowserTest(unittest.TestCase):
@@ -113,7 +113,8 @@ assert(JSON.stringify(calls.at(-1))===JSON.stringify(['a'.repeat(32),0,{track_id
    outer=outer[:outer.index("document.getElementById('app').srcdoc=")]+"document.getElementById('app').src='http://127.0.0.1:"+str(server.server_port)+"/lease/admin/index.html';</script>"
   output=ROOT/'dist';output.mkdir(exist_ok=True)
   screenshot=output/('five-buttons-'+('admin' if admin else str(width)+'x'+str(height))+'.png')
-  with tempfile.TemporaryDirectory() as tmp:
+  # Edge may briefly retain cache handles after closing on Windows.
+  with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
    p=Path(tmp)/'test.html';p.write_text(outer,encoding='utf-8')
    # Read separate HTTP resources and async settings in wall time. Fast
    # virtual timers can otherwise end the browser before the final save.
@@ -122,7 +123,8 @@ assert(JSON.stringify(calls.at(-1))===JSON.stringify(['a'.repeat(32),0,{track_id
    try:
     for _ in range(100):
      active=profile/'DevToolsActivePort'
-     lines=active.read_text().splitlines() if active.exists() else []
+     try:lines=active.read_text().splitlines()
+     except OSError:lines=[]
      if len(lines)>=2 and lines[0].isdigit():break
      time.sleep(.1)
     port=lines[0]
@@ -140,7 +142,7 @@ const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(
 if(result!=='PASS')throw Error(result||'no test result');console.log(result);
 })().catch(e=>{console.error(e);process.exit(1)});
 """
-    result=subprocess.run(['node','-e',driver,target,p.as_uri(),str(screenshot),str(width),str(height)],capture_output=True,text=True,timeout=45)
+    result=subprocess.run(['node','--experimental-websocket','-e',driver,target,p.as_uri(),str(screenshot),str(width),str(height)],capture_output=True,text=True,timeout=45)
    finally:
     browser.terminate();browser.wait(timeout=10)
     if server:server.shutdown();server.server_close()
