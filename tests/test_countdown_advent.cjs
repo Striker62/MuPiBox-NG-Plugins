@@ -56,7 +56,7 @@ test('browser picture fallback preserves the personal reference and reports the 
  assert.match(h.get('advent-status').textContent,/Freigabe/);assert.match(h.get('advent-status').textContent,/01 - Mein Bild.JPG/);
 });
 
-test('opening a door starts its stable audio reference and a late start is stopped on close',async()=>{
+test('closing during an in-flight start never sends an unscoped stop after its completion',async()=>{
  const h=harness(),item=sample(),calls=[];item.adventTest=true;
  item.adventAudio[23]={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:23,trackTitle:'Tag 24',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
  h.sdk.supports=async()=>true;h.sdk.capabilities=async()=>({libraryTrackReferences:true});
@@ -64,8 +64,32 @@ test('opening a door starts its stable audio reference and a late start is stopp
  await h.ui.show(item);assert.deepEqual(calls,[]);h.get('advent-doors').children[23].onclick();await new Promise(r=>setImmediate(r));
  assert.equal(h.get('advent-audio').hidden,false);assert.equal(h.get('advent-audio-play').hidden,true);
  assert.deepEqual(calls[0],[item.adventAudio[23].folderId,23,{track_id:item.adventAudio[23].trackId,revision:item.adventAudio[23].revision}]);
- h.ui.close();release();await new Promise(r=>setImmediate(r));assert.equal(calls.at(-1),'stop');assert.equal(h.get('advent-audio').hidden,true);
+ h.ui.close();release();await new Promise(r=>setImmediate(r));assert.equal(calls.length,1);assert.equal(h.get('advent-audio').hidden,true);h.ui.hide();await new Promise(r=>setImmediate(r));assert.equal(calls.length,1);
 });
+test('cleanup never stops another player source after a door has started audio',async()=>{
+ for(const cleanup of ['close','pause','hide','switch']){
+  const h=harness(),item=sample(),calls=[];item.adventTest=true;
+  item.adventAudio[0]={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+  let playing='before';h.sdk.supports=async()=>true;h.sdk.capabilities=async()=>({libraryTrackReferences:true});
+  h.sdk.library={play:async()=>{playing='door';calls.push('door')}};
+  h.sdk.playback={control:async action=>{calls.push(action);playing='stopped'}};
+  await h.ui.show(item);h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.equal(playing,'door');
+  playing='another album';
+  if(cleanup==='switch')await h.ui.show({...item,id:'another-calendar'});else h.ui[cleanup]();
+  await new Promise(r=>setImmediate(r));assert.equal(playing,'another album',cleanup);assert.deepEqual(calls,['door'],cleanup);
+ }
+});
+
+test('closing invalidates a queued explicit stop before it can affect newer playback',async()=>{
+ const h=harness(),item=sample(),calls=[];item.adventTest=true;
+ item.adventAudio[0]={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ h.sdk.supports=async()=>true;h.sdk.capabilities=async()=>({libraryTrackReferences:true});let release;
+ h.sdk.library={play:async()=>{calls.push('start');await new Promise(r=>release=r)}};
+ h.sdk.playback={control:async action=>calls.push(action)};
+ await h.ui.show(item);h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));
+ h.get('advent-audio-stop').onclick();h.ui.close();release();await new Promise(r=>setImmediate(r));assert.deepEqual(calls,['start']);
+});
+
 test('locked taps cannot open; hold reads just the number and suppresses opening; open state is saved',async()=>{
  const h=harness(),item=sample();item.target='2020-12-31T23:59:59Z';await h.ui.show(item);
  const door=h.get('advent-doors').children[6];assert.equal(h.get('advent-doors').children.length,24);

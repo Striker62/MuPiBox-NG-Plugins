@@ -21,10 +21,13 @@
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
     const previews=new Map();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
-    let audioLink=null,audioGeneration=0,audioOwned=false,audioQueue=Promise.resolve();
-    function stopAudio(){
-      ++audioGeneration;audioLink=null;$('advent-audio').hidden=true;
-      audioQueue=audioQueue.catch(()=>{}).then(async()=>{if(audioOwned){await sdk.playback.control('stop');audioOwned=false;}});
+    let audioLink=null,audioGeneration=0,audioQueue=Promise.resolve();
+    function stopAudio(explicit=false){
+      const request=++audioGeneration;audioLink=null;$('advent-audio').hidden=true;
+      // The public stop command controls the global player, not an owned session.
+      // Closing UI must never stop audio that another source may have started.
+      if(!explicit)return Promise.resolve();
+      audioQueue=audioQueue.catch(()=>{}).then(async()=>{if(request===audioGeneration)await sdk.playback.control('stop');});
       return audioQueue;
     }
     function playAudio(){
@@ -36,13 +39,13 @@
         if(request!==audioGeneration)return;
         if(!await sdk.supports('playback.control'))throw Error('Bitte die Stopp-Berechtigung playback-control freigeben.');
         await voice.stop();if(request!==audioGeneration)return;
-        await mediaReference.play(sdk,link);audioOwned=true;
+        await mediaReference.play(sdk,link);
         if(request===audioGeneration)$('advent-audio-status').textContent='';
       }).catch(error=>{if(request===audioGeneration){$('advent-audio-status').textContent=error.message;$('advent-audio-play').hidden=false;}});
       return audioQueue;
     }
     $('advent-audio-play').onclick=playAudio;
-    $('advent-audio-stop').onclick=()=>{const link=audioLink;void stopAudio().catch(error=>{$('advent-audio-status').textContent=error.message;});audioLink=link;$('advent-audio').hidden=!link;$('advent-audio-play').hidden=false;};
+    $('advent-audio-stop').onclick=()=>{const link=audioLink;void stopAudio(true).catch(error=>{$('advent-audio-status').textContent=error.message;});audioLink=link;$('advent-audio').hidden=!link;$('advent-audio-play').hidden=false;};
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
     function close(){ void stopAudio().catch(error=>{$('advent-status').textContent=error.message;});++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
     function pause(){paused=true;cancel();close();}
