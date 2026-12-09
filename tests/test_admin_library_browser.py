@@ -19,10 +19,11 @@ class AdminLibraryBrowser(unittest.TestCase):
     def test_book_editor_all_24_pages_and_reopen(self):
         app = ROOT / 'examples/Buecherkiste/admin'
         html = (app / 'index.html').read_text(encoding='utf-8')
+        script_names = re.findall(r'<script src="([^"]+)"', html)
         html = re.sub(r'<link[^>]+>', '', html)
         html = re.sub(r'<script src="[^"]+"></script>', '', html)
         css = '\n'.join((app / n).read_text(encoding='utf-8') for n in ['style.css', 'library-picker.css'])
-        scripts = '\n'.join((app / n).read_text(encoding='utf-8') for n in ['library-reference.js', 'library-picker.js', 'book-store.js', 'book-recorder.js', 'app.js'])
+        scripts = '\n'.join((app / n).read_text(encoding='utf-8') for n in script_names)
         mock = r"""
 const db=new Map(),versions=new Map();let folderReads=0;
 const put=(p,b)=>{db.set(p,b);versions.set(p,String(Number(versions.get(p)||0)+1))};
