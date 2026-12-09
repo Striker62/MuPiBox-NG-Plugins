@@ -18,15 +18,6 @@ class PublicationTests(unittest.TestCase):
         self.assertLess(pub.version("1.2.0-beta.14"),pub.version("1.2.0"))
         self.assertLess(pub.version("1.2.0"),pub.version("1.2.1-alpha.1"))
 
-    def test_all_feeds_valid_and_classified(self):
-        feeds = self.feeds()
-        for data in feeds.values():
-            validate(data)
-        for slug,asset,builder,dest,manifest,old in pub.plan(feeds):
-            self.assertIn(slug,pub.BUILDS)
-            self.assertNotIn(slug,pub.EXCLUDED)
-            self.assertTrue(not old or pub.version(manifest["version"]) > pub.version(old["version"]))
-
     def test_phoniebox_publication_requests_album_control_without_rewriting_old_feed(self):
         feeds = self.feeds()
         # Exercise planning even after this package has been officially published.
@@ -40,6 +31,15 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(candidate[3], "capability-apps")
         self.assertEqual(pub.CAPABILITIES["community.five-buttons"],
                          {"storage", "playback-control"})
+
+    def test_all_feeds_valid_and_classified(self):
+        feeds = self.feeds()
+        for data in feeds.values():
+            validate(data)
+        for slug,asset,builder,dest,manifest,old in pub.plan(feeds):
+            self.assertIn(slug,pub.BUILDS)
+            self.assertNotIn(slug,pub.EXCLUDED)
+            self.assertTrue(not old or pub.version(manifest["version"]) > pub.version(old["version"]))
 
     def test_new_app_requires_explicit_review(self):
         with patch.dict(pub.BUILDS,{},clear=True):
