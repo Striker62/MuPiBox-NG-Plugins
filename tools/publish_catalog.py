@@ -57,6 +57,7 @@ CAPABILITIES = {
 }
 # Reviewed permissions for new packages; published older feed entries stay immutable.
 PUBLICATION_CAPABILITIES = {**CAPABILITIES,
+    "community.countdown": {"storage", "shared-assets", "audio", "media-library-control", "playback-control", "playback"},
     "community.five-buttons": {"storage", "playback-control", "media-library-control"},
 }
 

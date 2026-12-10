@@ -50,7 +50,7 @@ class PublicationTests(unittest.TestCase):
         candidate = next(c for c in pub.plan(feeds) if c[0] == "countdown")
         self.assertEqual(candidate[3], "capability-apps")
         self.assertEqual(set(candidate[4]["permissions"]),
-                         {"storage", "shared-assets", "audio", "media-library-control", "playback-control"})
+                         {"storage", "shared-assets", "audio", "media-library-control", "playback-control", "playback"})
 
     def test_new_app_requires_explicit_review(self):
         with patch.dict(pub.BUILDS,{},clear=True):

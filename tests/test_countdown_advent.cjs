@@ -142,3 +142,41 @@ test('reset command closes only its calendar once and preserves subsequently reo
  item.adventResetToken='b'.repeat(24);await h.ui.show(item);assert.deepEqual(records.find(r=>r.id===item.id).days,[]);assert.deepEqual(records.find(r=>r.id==='other').days,[3]);h.ui.hide();
  assert.throws(()=>model.validate([{...item,adventResetToken:'not valid'}]),/Reset/);
 });
+
+function statusHarness(){
+ const h=harness(),item=sample(),calls=[];item.adventTest=true;
+ item.adventAudio[0]={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ h.sdk.supports=async()=>true;h.sdk.capabilities=async()=>({libraryTrackReferences:true});
+ let state='playing';h.sdk.library={play:async()=>{calls.push('library.play');state='playing'}};
+ h.sdk.playback={status:async()=>({state}),control:async action=>{calls.push(action);state=action==='play'?'playing':'stopped'}};
+ return {...h,item,calls,setState:value=>state=value};
+}
+const settle=()=>new Promise(r=>setImmediate(r));
+
+test('external pause and resume update symbols; resume continues instead of restarting the door title',async()=>{
+ const h=statusHarness();await h.ui.show(h.item);h.get('advent-doors').children[0].onclick();await settle();
+ assert.equal(h.get('advent-audio').dataset.state,'playing');assert.equal(h.get('advent-audio-playing').hidden,false);assert.equal(h.get('advent-audio-paused').hidden,true);
+ h.setState('paused');h.ui.tick();await settle();
+ assert.equal(h.get('advent-audio').dataset.state,'paused');assert.equal(h.get('advent-audio-play').hidden,false);assert.equal(h.get('advent-audio-playing').hidden,true);assert.equal(h.get('advent-audio-paused').hidden,false);
+ await h.get('advent-audio-play').onclick();await settle();assert.deepEqual(h.calls,['library.play','play']);assert.equal(h.get('advent-audio').dataset.state,'playing');
+ h.setState('paused');h.ui.tick();await settle();h.setState('playing');h.ui.tick();await settle();assert.equal(h.get('advent-audio-play').hidden,true);
+ h.setState('stopped');h.ui.tick();await settle();assert.equal(h.get('advent-audio').dataset.state,'stopped');assert.equal(h.get('advent-audio-play').hidden,false);
+ await h.get('advent-audio-play').onclick();await settle();assert.deepEqual(h.calls,['library.play','play','library.play']);h.ui.hide();
+});
+
+test('status polling is single-flight, read-only and ignores results after close',async()=>{
+ const h=statusHarness();await h.ui.show(h.item);h.get('advent-doors').children[0].onclick();await settle();
+ let finish,reads=0;h.sdk.playback.status=()=>{reads++;return new Promise(r=>finish=r)};
+ h.ui.tick();await settle();h.ui.tick();h.ui.tick();assert.equal(reads,1);
+ h.ui.close();finish({state:'paused'});await settle();assert.equal(h.get('advent-audio').hidden,true);assert.equal(h.get('advent-audio-paused').hidden,true);assert.deepEqual(h.calls,['library.play']);
+ h.ui.tick();await settle();assert.equal(reads,1);h.ui.hide();
+});
+
+test('missing status permission and failed status reads clear stale indicators without controlling playback',async()=>{
+ const h=statusHarness();h.sdk.supports=async method=>method!=='playback.status';let reads=0;
+ h.sdk.playback.status=async()=>{reads++;return {state:'playing'}};
+ await h.ui.show(h.item);h.get('advent-doors').children[0].onclick();await settle();assert.equal(reads,0);assert.equal(h.get('advent-audio').dataset.state,'unknown');assert.deepEqual(h.calls,['library.play']);
+ h.sdk.supports=async()=>true;h.sdk.playback.status=async()=>({state:'paused'});h.ui.tick();await settle();assert.equal(h.get('advent-audio-paused').hidden,false);
+ h.sdk.playback.status=async()=>{throw Error('session inactive')};h.ui.tick();await settle();assert.equal(h.get('advent-audio-paused').hidden,true);assert.equal(h.get('advent-audio').dataset.state,'unknown');assert.deepEqual(h.calls,['library.play']);
+ h.ui.pause();h.ui.tick();await settle();assert.deepEqual(h.calls,['library.play']);
+});

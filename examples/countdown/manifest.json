@@ -4,7 +4,7 @@
   "name": "Wie lange noch?",
   "description": "Kinder-Countdowns für Geburtstag, Weihnachten und Urlaub – eingerichtet von Eltern.",
   "author": "Striker62",
-  "version": "1.2.0-beta.5",
+  "version": "1.2.0-beta.6",
   "runtime": "web",
   "entry": "index.html",
   "category": "tools",
@@ -13,7 +13,8 @@
     "shared-assets",
     "audio",
     "media-library-control",
-    "playback-control"
+    "playback-control",
+    "playback"
   ],
   "permissionReasons": {
     "storage": "Liest die von Eltern eingerichteten Countdowns.",
@@ -21,7 +22,8 @@
     "audio": "Liest die Restzeit auf Wunsch bei langem Drücken mit der TTS-Stimme der Box vor.",
     "admin.library.read": "Zeigt lokale und NAS-Hörspielordner und Titel zur bewussten Zuordnung in der Verwaltung an.",
     "media-library-control": "Startet den ausdrücklich hinter einem Türchen ausgewählten Hörspieltitel beim Öffnen des Türchens.",
-    "playback-control": "Stoppt die aktuelle Box-Wiedergabe ausschließlich nach bewusstem Antippen der Stopp-Taste."
+    "playback-control": "Stoppt oder setzt die aktuelle Box-Wiedergabe ausschließlich nach bewusstem Antippen der sichtbaren Wiedergabetasten fort.",
+    "playback": "Liest den Status der aktuellen Box-Wiedergabe, damit die Anzeige auch nach Pause oder Fortsetzen am Drehregler stimmt."
   },
   "sharedDirectories": [
     "bilder"

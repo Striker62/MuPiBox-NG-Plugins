@@ -1,5 +1,20 @@
 # Wie lange noch?
 
+## 1.2.0-beta.6: Wiedergabestatus vom Drehregler anzeigen
+
+Bei geöffnetem Türchen wird der aktuelle Box-Wiedergabestatus einmal pro
+Sekunde gelesen. Laufende Wiedergabe zeigt ein Balkensymbol, Pause zwei
+Pausebalken. Die grüne Taste setzt eine pausierte Box-Wiedergabe fort,
+ohne den Titel erneut von vorne zu starten. Nach Stopp startet sie das
+zugeordnete Türchen-Hörspiel erneut. Die Anzeige beschreibt den globalen
+Box-Player; sie behauptet keine exklusive Zuordnung zum Türchen.
+
+Für diese rein lesende Anzeige die zusätzliche Berechtigung **Wiedergabe**
+(`playback`) freigeben. Ohne Statusfreigabe bleibt die bisherige manuelle
+Steuerung möglich, der Zustand wird nicht geraten. Bei verborgenem Türchen
+oder pausierter App werden keine neuen Statusabfragen begonnen. Schließen
+sendet weiterhin keinen automatischen Stopp.
+
 ## 1.2.0-beta.5: fremde Wiedergabe beim Schließen schützen
 
 Beim Schließen eines Türchens, Kalenderwechsel, Pausieren oder Verlassen

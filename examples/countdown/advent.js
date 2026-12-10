@@ -21,9 +21,35 @@
     const $=id=>doc.getElementById(id);let item=null,run=0,url='',surpriseURL='',openRun=0,records=[],opened=new Set(),selected=1,paused=false,press=null,hold=null,held=false,ready=false,writes=Promise.resolve();
     const previews=new Map();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
-    let audioLink=null,audioGeneration=0,audioQueue=Promise.resolve();
+    let audioLink=null,audioGeneration=0,audioQueue=Promise.resolve(),audioState='unknown',statusPending=false;
+    function audioDisplay(state){
+      audioState=state;
+      const area=$('advent-audio');area.dataset.state=state;
+      $('advent-audio-playing').hidden=state!=='playing';
+      $('advent-audio-paused').hidden=state!=='paused';
+      const resume=state==='paused',play=$('advent-audio-play');
+      play.hidden=state==='playing'||state==='starting';
+      play.setAttribute('aria-label',resume?'Aktuelle Box-Wiedergabe fortsetzen':'Türchen-Hörspiel erneut starten');
+      play.setAttribute('title',resume?'Fortsetzen':'Nochmal abspielen');
+    }
+    async function refreshAudio(){
+      if(statusPending||!audioLink||paused||doc.hidden||$('advent-surprise').hidden||audioState==='starting')return;
+      const request=audioGeneration;statusPending=true;
+      const current=()=>request===audioGeneration&&audioLink&&!paused&&!doc.hidden&&!$('advent-surprise').hidden;
+      try{
+        if(typeof sdk.playback?.status!=='function'||!await sdk.supports('playback.status')){
+          if(current()){audioDisplay('unknown');$('advent-audio').setAttribute('title','Für die Statusanzeige das App-Recht Wiedergabe (playback) freigeben.');}
+          return;
+        }
+        if(!current())return;
+        const value=await sdk.playback.status();if(!current())return;
+        const state=['playing','paused','stopped'].includes(value?.state)?value.state:'unknown';
+        audioDisplay(state);$('advent-audio').setAttribute('title','Status der aktuellen Box-Wiedergabe');
+      }catch{if(current()){audioDisplay('unknown');$('advent-audio').setAttribute('title','Wiedergabestatus zurzeit nicht verfügbar.');}}
+      finally{statusPending=false;}
+    }
     function stopAudio(explicit=false){
-      const request=++audioGeneration;audioLink=null;$('advent-audio').hidden=true;
+      const request=++audioGeneration;audioLink=null;audioDisplay('unknown');$('advent-audio').hidden=true;
       // The public stop command controls the global player, not an owned session.
       // Closing UI must never stop audio that another source may have started.
       if(!explicit)return Promise.resolve();
@@ -33,18 +59,28 @@
     function playAudio(){
       if(!audioLink||paused||$('advent-surprise').hidden)return;
       const link=audioLink,request=++audioGeneration;
-      $('advent-audio-play').hidden=true;
+      audioDisplay('starting');
       $('advent-audio-status').textContent='Hörspiel wird gestartet …';
       audioQueue=audioQueue.catch(()=>{}).then(async()=>{
         if(request!==audioGeneration)return;
         if(!await sdk.supports('playback.control'))throw Error('Bitte die Stopp-Berechtigung playback-control freigeben.');
         await voice.stop();if(request!==audioGeneration)return;
         await mediaReference.play(sdk,link);
-        if(request===audioGeneration)$('advent-audio-status').textContent='';
-      }).catch(error=>{if(request===audioGeneration){$('advent-audio-status').textContent=error.message;$('advent-audio-play').hidden=false;}});
+        if(request===audioGeneration){$('advent-audio-status').textContent='';audioDisplay('unknown');void refreshAudio();}
+      }).catch(error=>{if(request===audioGeneration){$('advent-audio-status').textContent=error.message;audioDisplay('unknown');}});
       return audioQueue;
     }
-    $('advent-audio-play').onclick=playAudio;
+    $('advent-audio-play').onclick=()=>{
+      if(audioState!=='paused')return playAudio();
+      if(paused||!audioLink||$('advent-surprise').hidden)return;
+      const request=++audioGeneration;audioDisplay('starting');
+      audioQueue=audioQueue.catch(()=>{}).then(async()=>{
+        if(request!==audioGeneration)return;
+        await sdk.playback.control('play');
+        if(request===audioGeneration){audioDisplay('unknown');void refreshAudio();}
+      }).catch(error=>{if(request===audioGeneration){audioDisplay('unknown');$('advent-audio-status').textContent=error.message;}});
+      return audioQueue;
+    };
     $('advent-audio-stop').onclick=()=>{const link=audioLink;void stopAudio(true).catch(error=>{$('advent-audio-status').textContent=error.message;});audioLink=link;$('advent-audio').hidden=!link;$('advent-audio-play').hidden=false;};
     function cancel(){if(hold!==null)clearTimeout(hold);hold=null;press=null;}
     function close(){ void stopAudio().catch(error=>{$('advent-status').textContent=error.message;});++openRun;if(surpriseURL)URL.revokeObjectURL(surpriseURL);surpriseURL='';const wasOpen=!$('advent-surprise').hidden;$('advent-surprise').hidden=true;$('advent-gif').removeAttribute('src');$('advent-doors').inert=false;void voice.stop();if(wasOpen)Array.from($('advent-doors').children).find(button=>Number(button.dataset.day)===selected)?.focus(); }
@@ -106,7 +142,7 @@
     }
     $('advent-close').onclick=close;
     $('advent-surprise').addEventListener('keydown',event=>{if(event.key==='Tab'){const nodes=[...$('advent-surprise').querySelectorAll('button')].filter(n=>!n.disabled&&n.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&doc.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&doc.activeElement===last){event.preventDefault();first.focus();}}});
-    return {show,hide,pause,tick:paint,close,cancelPress:()=>{held=true;cancel();void voice.stop();}};
+    return {show,hide,pause,tick:()=>{paint();void refreshAudio();},close,cancelPress:()=>{held=true;cancel();void voice.stop();}};
   }
   const api={available,numberText,order,create};if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.CountdownAdvent=api;
 })();
