@@ -45,7 +45,7 @@ BUILDS = {
 # These examples are intentionally not official installable catalog entries.
 EXCLUDED = {
     "admin-audio-recording-demo", "admin-settings-demo", "photo-library-demo",
-    "qtquick-scene-demo", "mupi-run", "mupi-links", "mupi-homeassistant",
+    "qtquick-scene-demo", "mupi-run", "mupi-links", "mupi-homeassistant", "mupi-party",
 }
 BASE_PERMISSIONS = {"storage", "controller", "audio", "camera", "photo-save", "shared-assets"}
 CAPABILITIES = {
