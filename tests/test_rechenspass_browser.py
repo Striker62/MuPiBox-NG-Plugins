@@ -41,7 +41,24 @@ assert(speech.length===1,'task not spoken after start');
 const object=document.querySelector('.object:not(.removed)');object.click();assert(el('count').textContent==='1','count marking failed');object.click();assert(el('count').textContent==='0','count undo failed');
 for(const op of ['+','−','×','÷']){
  [...el('operations').children].find(b=>b.textContent===op).click();await settle();
- const answer=result(),equation=el('equation').textContent;const buttons=[...el('answers').children];buttons.find(b=>Number(b.textContent)!==answer).click();await settle();assert(el('equation').textContent===equation&&!el('next').hidden===false,'wrong answer advanced');
+
+ if(op==='×'){
+  assert(document.querySelectorAll('.array-row').length===2,'first example must have two rows');assert(document.querySelectorAll('.array-row')[0].children.length===5,'first row must contain five');
+  el('swap-rows').click();await settle();assert(document.querySelectorAll('.array-row').length===5,'transpose must have five rows');assert(document.querySelectorAll('.array-row')[0].children.length===2,'transposed row must contain two');assert(result()===10,'transpose changed total');
+ }
+ if(op==='÷'){
+  const stage=el('picture');assert(stage.querySelectorAll('.distribution-basket').length===3,'division needs three empty baskets');assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===6,'division must begin with six unplaced cars');assert([...el('answers').children].every(b=>b.disabled),'answers active before distributing');
+  const drag=(piece,target,cancel=false)=>{const a=piece.getBoundingClientRect(),b=target.getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2;window.lastDrop={x,y,tx,ty,hit:document.elementFromPoint(tx,ty)?.outerHTML?.slice(0,150)};piece.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:7,isPrimary:true,button:0,clientX:x,clientY:y}));stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:7,isPrimary:true,clientX:tx,clientY:ty}));if(cancel){listeners['lifecycle.pause']();assert(!document.querySelector('.drag-ghost'),'pause left drag ghost');listeners['lifecycle.resume']();}else stage.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,isPrimary:true,clientX:tx,clientY:ty}));};
+  drag(stage.querySelector('[data-piece="0"]'),stage.querySelector('.distribution-basket[data-drop="0"]'));await settle();assert(stage.querySelector('.distribution-basket[data-drop="0"] [data-piece="0"]'),'pointer drag failed '+JSON.stringify(window.lastDrop));
+  drag(stage.querySelector('[data-piece="1"]'),stage.querySelector('.distribution-basket[data-drop="1"]'),true);await settle();assert(stage.querySelector('.distribution-pool [data-piece="1"]'),'cancelled drag moved a piece');
+  const put=(piece,to)=>{stage.querySelector('[data-piece="'+piece+'"]').click();stage.querySelector('.basket-target[data-drop="'+to+'"]').click();};
+  const tapped=stage.querySelector('[data-piece="1"]'),tapRect=tapped.getBoundingClientRect(),tapEvent=name=>new PointerEvent(name,{bubbles:true,pointerId:8,isPrimary:true,button:0,clientX:tapRect.left+tapRect.width/2,clientY:tapRect.top+tapRect.height/2});
+  tapped.dispatchEvent(tapEvent('pointerdown'));stage.dispatchEvent(tapEvent('pointerup'));stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));assert(stage.querySelector('[data-piece="1"]').classList.contains('selected'),'pointer tap lost selection');stage.querySelector('.basket-target[data-drop="1"]').click();
+  for(let i=2;i<6;i++)put(i,i%3);
+  assert(![...el('answers').children].some(b=>b.disabled),'equal distribution did not unlock answers');assert([...stage.querySelectorAll('.distribution-basket')].every(b=>b.querySelectorAll('[data-piece]').length===2),'unequal final amounts');
+  put(0,1);assert([...el('answers').children].every(b=>b.disabled),'unequal redistribution accepted');put(0,0);assert(![...el('answers').children].some(b=>b.disabled),'redistribution failed');
+ }
+ const answer=result(),equation=el('equation').textContent;const buttons=[...el('answers').children];buttons.find(b=>Number(b.textContent)!==answer).click();await settle();assert(el('equation').textContent===equation&&el('next').hidden,'wrong answer advanced');
  buttons.find(b=>Number(b.textContent)===answer).click();await settle();assert(!el('next').hidden&&buttons.every(b=>b.disabled),'correct answer missing');
  el('next').click();await settle();assert(el('next').hidden,'next remains visible');
 }
@@ -56,14 +73,16 @@ for(const b of el('answers').children){const r=b.getBoundingClientRect();assert(
    html=html.replace('<script src="'+name+'"></script>','<script>'+content+'</script>')
   html=html.replace('<body>','<body><script>'+common+mock+'</script>',1)
   html=html.replace('</body>','<script>(async()=>{try{'+probe+"parent.postMessage('PASS','*')}catch(e){parent.postMessage('FAIL '+e.message,'*');console.error(e)}})();</script></body>")
-  html="<!doctype html><body style='margin:0'><iframe id='frame' sandbox='allow-scripts' style='border:0;width:"+str(width)+"px;height:"+str(height)+"px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('frame').contentWindow)document.body.dataset.result=e.data});document.getElementById('frame').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script></body>'
+  html="<!doctype html><body style='margin:0'><iframe id='frame' sandbox='allow-scripts' style='border:0;width:"+str(width)+"px;height:"+str(height)+"px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('frame').contentWindow)document.body.dataset.result=e.data});document.getElementById('frame').getBoundingClientRect();document.getElementById('frame').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script></body>'
   output=ROOT/'dist';output.mkdir(exist_ok=True)
   with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
    fixture=Path(tmp)/'test.html';fixture.write_text(html,encoding='utf-8')
    shot=output/('rechenspass-'+('admin' if admin else str(width)+'x'+str(height))+'.png')
-   result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+160),'--hide-scrollbars','--virtual-time-budget=4000','--screenshot='+str(shot),'--dump-dom',fixture.as_uri()],capture_output=True,encoding='utf-8',errors='replace',timeout=40)
+
+   result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--run-all-compositor-stages-before-draw','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+160),'--hide-scrollbars','--virtual-time-budget=6000','--screenshot='+str(shot),'--dump-dom',fixture.as_uri()],capture_output=True,encoding='utf-8',errors='replace',timeout=40)
   match=re.search(r'data-result="([^"]+)"',result.stdout)
   self.assertIsNotNone(match,'browser returned no test result: '+result.stderr[-600:]);self.assertEqual(match.group(1),'PASS');self.assertTrue(shot.exists())
+
  def test_runtime_800_480(self):self.run_page()
  def test_runtime_480_320(self):self.run_page(width=480,height=320)
  def test_admin_save_conflict_and_preview(self):self.run_page(admin=True,width=1000,height=800)

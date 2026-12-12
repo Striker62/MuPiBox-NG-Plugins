@@ -31,3 +31,21 @@ test('settings use only declared bounded primitives and never disable all operat
  assert.equal(fs.readFileSync(path.join(app,'mupibox-sdk.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../sdk/mupibox-sdk.js'),'utf8'));
  const html=fs.readFileSync(path.join(app,'admin/index.html'),'utf8');for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){assert.ok(!match[1].includes('..'));assert.ok(fs.existsSync(path.join(app,'admin',match[1])));}
 });
+
+
+test('division keeps every piece exactly once and only accepts a complete equal distribution',()=>{
+ const d=model.distribution(6,3);assert.deepEqual(d.snapshot().counts,[0,0,0]);assert.equal(d.snapshot().remaining,6);assert.equal(d.snapshot().ready,false);
+ for(let piece=0;piece<6;piece++)assert.equal(d.move(piece,piece%3),true);
+ assert.deepEqual(d.snapshot().counts,[2,2,2]);assert.equal(d.snapshot().ready,true);
+ assert.equal(d.move(0,1),true);assert.deepEqual(d.snapshot().counts,[1,3,2]);assert.equal(d.snapshot().ready,false);
+ d.move(0,-1);assert.equal(d.snapshot().remaining,1);d.move(0,0);assert.equal(d.snapshot().ready,true);
+ for(const pair of [[-1,0],[6,0],[0,3],[0,-2],[.5,0],[0,.5]])assert.equal(d.move(...pair),false);
+ const copy=d.snapshot();copy.places[0]=99;copy.counts[0]=99;assert.deepEqual(d.snapshot().counts,[2,2,2]);assert.equal(d.snapshot().places.length,6);
+ assert.throws(()=>model.distribution(5,3));assert.throws(()=>model.distribution(0,2));
+});
+test('introductory rows transpose without changing quantity or answer choices',()=>{
+ const t=model.example('multiply',{theme:'toys'}),flipped=model.transpose(t);
+ assert.equal(t.a,2);assert.equal(t.b,5);assert.equal(t.answer,10);assert.equal(flipped.a,5);assert.equal(flipped.b,2);assert.equal(flipped.answer,10);assert.deepEqual(flipped.options,t.options);assert.deepEqual(model.transpose(flipped),t);
+ const divided=model.example('divide',{theme:'toys'});assert.equal(divided.a,6);assert.equal(divided.b,3);assert.equal(divided.answer,2);assert.match(model.text(divided),/leere Körbe/);assert.match(model.text(t),/Reihen/);
+ for(const op of ['multiply','divide'])assert.ok(model.example(op,{range:'5'}).a<=5);
+});

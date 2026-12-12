@@ -1,15 +1,31 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.1.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.2.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
+
+## Beta 2: Geteilt selbst verteilen, Mal in Reihen
+
+Bei Geteilt startet die erste Runde im Zahlenraum ab 10 mit **6 Autos und 3 leeren
+Körben** (bei festem Fruchtmotiv mit Äpfeln). Mit Finger oder Maus ein Ding in den
+gewünschten Korb ziehen. Dinge lassen sich auch zwischen Körben und zurück in den
+Vorrat bewegen. Tipp-Alternative: Ding antippen, danach die Korbüberschrift.
+Erst wenn alle Dinge gleichmäßig verteilt sind, werden die Antworttasten aktiv.
+Eine abgebrochene Geste oder App-Pause verschiebt nichts; kein Ding geht verloren.
+
+Bei Mal startet die erste Runde ab Zahlenraum 10 mit **2 Reihen aus je 5 Dingen**.
+Der Tauschpfeil macht daraus **5 Reihen mit je 2 Dingen**. Zahlenaufgabe und
+Spracherklärung passen sich an, die Gesamtmenge bleibt gleich. Weitere Mal-Aufgaben
+haben höchstens fünf Reihen und fünf Spalten. Im Zahlenraum bis 5 bleiben auch
+die Einstiegsbeispiele innerhalb dieser Grenze.
 
 ## Spielen
 - Vier einzeln freischaltbare Rechenarten: Plus, Minus, Mal und Geteilt.
 - Zahlenräume bis 5, 10 und 20; keine negativen Zahlen und keine Division mit Rest oder durch null.
 - Plus fügt zwei Mengen zusammen, Minus zeigt weggenommene Dinge durchgestrichen,
-  Mal mehrere gleich große Körbe und Geteilt die gleiche Anzahl pro Korb.
+  Mal deutlich getrennte Reihen und Geteilt leere Körbe zum selbst Verteilen.
 - Originale lokale SVG-Äpfel und Spielzeugautos. Antippen markiert Dinge als gezählt;
-  erneutes Antippen nimmt die Markierung zurück. Keine Drag-and-drop-Pflicht.
+  erneutes Antippen nimmt die Markierung zurück. Bei Geteilt können Gegenstände
+  mit Finger oder Maus verschoben werden. Alternativ ein Ding und danach den Zielkorb antippen.
 - Drei große Antworttasten, freundliche Hilfe bei einem Fehler, Stern bei Erfolg.
   Ein Pfeil führt bewusst zur nächsten Aufgabe; keine Zeitlimits oder Noten.
 - Aufgaben und Hilfe über die vorhandene TTS-Stimme der Box. Kein automatischer Ton
@@ -32,7 +48,6 @@ Kein globaler Player-Stopp beim Öffnen, Pausieren oder Verlassen. Nur eigene TT
 
 ## Grenzen
 Zunächst Äpfel und Autos; weitere Früchte und Spielsachen können nach dem Gerätetest folgen.
-Die Mengen sind bereits angeordnet; interaktives Verteilen auf Körbe ist noch nicht enthalten.
 Nur eine aktive Lernrunde, keine Kinderkonten und keine Lernstandsüberwachung.
 Automatisierte Browserprüfungen ersetzen keinen echten 5-Zoll-Touchscreen- und TTS-Test.
 

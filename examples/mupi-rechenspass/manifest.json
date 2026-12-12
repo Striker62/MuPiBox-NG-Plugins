@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.rechenspass",
   "name": "MuPi Rechenspaß",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Plus, Minus, Mal und Geteilt anschaulich mit Früchten und Spielsachen üben.",
   "author": "Striker62",
   "runtime": "web",
