@@ -1,0 +1,52 @@
+# MuPi Rechenspaß – erster Teststand
+
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.1.
+Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
+
+## Spielen
+- Vier einzeln freischaltbare Rechenarten: Plus, Minus, Mal und Geteilt.
+- Zahlenräume bis 5, 10 und 20; keine negativen Zahlen und keine Division mit Rest oder durch null.
+- Plus fügt zwei Mengen zusammen, Minus zeigt weggenommene Dinge durchgestrichen,
+  Mal mehrere gleich große Körbe und Geteilt die gleiche Anzahl pro Korb.
+- Originale lokale SVG-Äpfel und Spielzeugautos. Antippen markiert Dinge als gezählt;
+  erneutes Antippen nimmt die Markierung zurück. Keine Drag-and-drop-Pflicht.
+- Drei große Antworttasten, freundliche Hilfe bei einem Fehler, Stern bei Erfolg.
+  Ein Pfeil führt bewusst zur nächsten Aufgabe; keine Zeitlimits oder Noten.
+- Aufgaben und Hilfe über die vorhandene TTS-Stimme der Box. Kein automatischer Ton
+  beim bloßen Öffnen; automatische Ansage erst nach „Los geht’s“ und wählbar in der Verwaltung.
+- Spielbar per Touch und Maus, Zahlen 1/2/3 für Antwortpositionen, Escape zum Verlassen.
+
+## Verwaltung und Rechte
+Die App benötigt `storage` für die eigenen Admin-Einstellungen und `audio` für TTS.
+TTS muss in der Box eingerichtet und freigegeben sein. Die Browser-Vorschau simuliert
+keine Stimme. Ohne TTS bleibt die App voll visuell spielbar.
+
+App-Verwaltung öffnen: Rechenarten, Zahlenraum, Früchte/Spielsachen und Zahlenanzeige
+wählen. Mindestens eine Rechenart muss aktiv bleiben. Speichern nutzt den
+Revisionsschutz der öffentlichen Admin-SDK. Vorschau und Verwaltung spielen keinen Ton.
+Die gleichen Werte stehen auch im deklarativen Einstellungsformular bereit.
+
+Alle Admin-Dateien liegen unter `admin/`; keine Zugriffe auf andere App-Bereiche,
+keine Netzverbindungen, Kamera, Mikrofon, eigenen Audiodateien oder privaten Core-APIs.
+Kein globaler Player-Stopp beim Öffnen, Pausieren oder Verlassen. Nur eigene TTS wird beendet.
+
+## Grenzen
+Zunächst Äpfel und Autos; weitere Früchte und Spielsachen können nach dem Gerätetest folgen.
+Die Mengen sind bereits angeordnet; interaktives Verteilen auf Körbe ist noch nicht enthalten.
+Nur eine aktive Lernrunde, keine Kinderkonten und keine Lernstandsüberwachung.
+Automatisierte Browserprüfungen ersetzen keinen echten 5-Zoll-Touchscreen- und TTS-Test.
+
+## Prüfung und Entwicklung
+
+```sh
+node --test tests/test_rechenspass.cjs
+python -m unittest discover -s tests -p test_rechenspass_browser.py -v
+python tools/build_rechenspass_art.py
+python tools/mupiapp.py pack examples/mupi-rechenspass dist/MuPi-Rechenspass.mupiapp --exclude README.md
+```
+
+Die Browserprüfung benötigt Chromium sowie `MUPIBOX_RUN_BROWSER_SMOKE=1`;
+`MUPIBOX_TEST_BROWSER` kann einen lokalen Browserpfad vorgeben. Sie testet
+die tatsächlichen Skripte in isolierten 800×480- und 480×320-Rahmen sowie
+die Verwaltung. Die Mengenprüfung umfasst 6.000 generierte Aufgaben.
+Cover und Icon werden mit Pillow aus eigenen geometrischen Zeichnungen erzeugt.

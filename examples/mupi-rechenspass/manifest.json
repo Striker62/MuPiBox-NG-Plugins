@@ -1,0 +1,124 @@
+{
+  "apiVersion": "1",
+  "id": "community.rechenspass",
+  "name": "MuPi Rechenspaß",
+  "version": "0.1.0-beta.1",
+  "description": "Plus, Minus, Mal und Geteilt anschaulich mit Früchten und Spielsachen üben.",
+  "author": "Striker62",
+  "runtime": "web",
+  "entry": "index.html",
+  "category": "learning",
+  "icon": "assets/icon.png",
+  "cover": "assets/cover.png",
+  "permissions": [
+    "storage",
+    "audio"
+  ],
+  "permissionReasons": {
+    "storage": "Liest die von Eltern eingerichteten Rechenarten, Zahlenräume und Motive.",
+    "audio": "Liest Aufgaben und Hilfen auf bewussten Spielstart oder Tastendruck über die TTS-Stimme der Box vor.",
+    "admin.settings.read": "Lädt ausschließlich die Einstellungen von MuPi Rechenspaß.",
+    "admin.settings.write": "Speichert Rechenarten, Zahlenraum und Motive revisionsgeprüft."
+  },
+  "adminSettings": {
+    "title": "MuPi Rechenspaß · Lernen",
+    "fields": [
+      {
+        "key": "add",
+        "type": "boolean",
+        "label": "Plus (+)",
+        "default": true,
+        "group": "Rechenarten"
+      },
+      {
+        "key": "subtract",
+        "type": "boolean",
+        "label": "Minus (−)",
+        "default": true,
+        "group": "Rechenarten"
+      },
+      {
+        "key": "multiply",
+        "type": "boolean",
+        "label": "Mal (×)",
+        "default": true,
+        "group": "Rechenarten"
+      },
+      {
+        "key": "divide",
+        "type": "boolean",
+        "label": "Geteilt (÷)",
+        "default": true,
+        "group": "Rechenarten"
+      },
+      {
+        "key": "range",
+        "type": "select",
+        "label": "Zahlenraum",
+        "default": "10",
+        "options": [
+          {
+            "value": "5",
+            "label": "Bis 5"
+          },
+          {
+            "value": "10",
+            "label": "Bis 10"
+          },
+          {
+            "value": "20",
+            "label": "Bis 20"
+          }
+        ]
+      },
+      {
+        "key": "theme",
+        "type": "select",
+        "label": "Motive",
+        "default": "mixed",
+        "options": [
+          {
+            "value": "fruit",
+            "label": "Früchte"
+          },
+          {
+            "value": "toys",
+            "label": "Spielsachen"
+          },
+          {
+            "value": "mixed",
+            "label": "Abwechselnd"
+          }
+        ]
+      },
+      {
+        "key": "voice",
+        "type": "boolean",
+        "label": "Aufgaben automatisch vorlesen",
+        "default": true
+      },
+      {
+        "key": "equation",
+        "type": "boolean",
+        "label": "Rechenaufgabe mit Zahlen anzeigen",
+        "default": true
+      }
+    ]
+  },
+  "admin": {
+    "entry": "admin/index.html",
+    "capabilities": [
+      "settings.read",
+      "settings.write"
+    ]
+  },
+  "display": {
+    "orientation": "landscape",
+    "minWidth": 480,
+    "minHeight": 320,
+    "showBackButton": false,
+    "showSystemInfo": false,
+    "fullScreen": true,
+    "background": "app"
+  }
+}
