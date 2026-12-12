@@ -1,9 +1,24 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.1.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.2.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
 
-## 0.2.0-beta.1: Sortieren und Zuordnen
+## 0.2.0-beta.2: MuPi-Lerngarten
+
+Die Oberfläche verwendet einen gebündelten MuPi-Gartenhintergrund mit ruhiger Mitte.
+Bei Plus und Minus hängen die tatsächlich zählbaren Äpfel vor einer Baumkrone.
+Autos stehen auf Straßenflächen; Mal-Aufgaben zeigen eine Fahrspur pro Reihe.
+Beim Verteilen bleibt der Vorrat thematisch passend gestaltet, die Körbe bleiben
+als klare Ziele erhalten. Sortieraufgaben haben neutrale, gut erkennbare Felder.
+Die Kulisse enthält keine zusätzlichen Äpfel oder Autos, die mitgezählt werden könnten.
+Zahlenmengen, Aufgabenregeln, TTS und gespeicherte Einstellungen bleiben erhalten.
+
+Das Rasterbild `assets/learning-garden.png` wurde mit dem integrierten Bildwerkzeug
+erzeugt. Herkunft und vollständiger Prompt: ARTWORK.md. Die Baumkrone ist eine
+originale, lokale SVG-Zeichnung; Straßen und Spuren entstehen aus CSS. Die vorhandenen
+Zählobjekte bleiben unabhängig davon anklickbar und verschiebbar.
+
+## Sortieren und Zuordnen
 
 Auf dem Startbildschirm **Rechnen** oder **Sortieren** auswählen. Oben wechselt
 bei Bedarf die Symboltaste zwischen den Bereichen. Im Sortierbereich:
@@ -95,11 +110,11 @@ Automatisierte Browserprüfungen ersetzen keinen echten 5-Zoll-Touchscreen- und 
 node --test tests/test_rechenspass.cjs
 python -m unittest discover -s tests -p test_rechenspass_browser.py -v
 python tools/build_rechenspass_art.py
-python tools/mupiapp.py pack examples/mupi-rechenspass dist/MuPi-Rechenspass.mupiapp --exclude README.md
+python tools/mupiapp.py pack examples/mupi-rechenspass dist/MuPi-Rechenspass.mupiapp --exclude README.md --exclude ARTWORK.md
 ```
 
 Die Browserprüfung benötigt Chromium sowie `MUPIBOX_RUN_BROWSER_SMOKE=1`;
 `MUPIBOX_TEST_BROWSER` kann einen lokalen Browserpfad vorgeben. Sie testet
 die tatsächlichen Skripte in isolierten 800×480- und 480×320-Rahmen sowie
-die Verwaltung. Die Mengenprüfung umfasst 6.000 generierte Aufgaben.
+die Verwaltung sowie Baum-/Straßenszenen und unveränderte Objektzahlen. Die Mengenprüfung umfasst 6.000 generierte Aufgaben.
 Cover und Icon werden mit Pillow aus eigenen geometrischen Zeichnungen erzeugt.

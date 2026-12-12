@@ -20,3 +20,31 @@
 #picture.distribution{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}@media(max-height:400px){#picture.distribution{grid-template-rows:minmax(58px,.8fr) minmax(60px,1.2fr)}}
 
 nav button svg{width:32px;height:32px;fill:currentColor;display:block;margin:auto}.math-icon{font-size:17px;font-weight:800}.welcome-buttons{display:flex;gap:14px;justify-content:center}.welcome-buttons .primary{padding:14px 22px;font-size:23px}.sorting .sort-target{height:42px;min-height:42px;display:grid;place-items:center}.sort-target svg{display:block;width:40px;height:40px}.sorting .distribution-basket{background:#e5eee4;border-color:#acc4ac}.sorting .piece{background:#fffaf0;border-color:#dfdfd1;border-radius:13px}.sorting .piece svg{display:block;width:100%;height:100%}.sorting .empty-basket{font-size:22px}.sorting .distribution-pool{background:#fffcf6}@media(max-width:600px){header strong{display:none}.welcome-buttons .primary{font-size:18px;padding:12px 16px}.sorting .sort-target{height:26px;min-height:26px}.sort-target svg{width:26px;height:26px}}
+
+/* Learning garden: decoration never adds fruit or cars to a task. */
+body{background:#c2eee1 url('assets/learning-garden.png') center/cover no-repeat}
+header{background:#fffaf0e8;border-radius:0 0 20px 20px;box-shadow:0 3px 14px #2c655821;margin-bottom:6px}
+.task-head{background:#fffaf0ed;border-radius:18px;padding:3px 8px}
+#welcome{background:#fffaf0e8;border:2px solid #fff9d8;border-radius:28px;padding:20px;box-shadow:0 7px 22px #2e695829}
+#welcome .welcome-art{filter:drop-shadow(0 3px 1px #23495718)}
+.feedback p:not(:empty),#notice:not(:empty){background:#fffaf0ed;border-radius:14px;padding:5px 12px}
+#answers button{background:#fff9e9;box-shadow:0 4px 0 #bea363,0 6px 12px #29534f20;border-color:#ead29a}
+#answers button.correct{background:#d6edcf;border-color:#509063}
+.group{border-color:#fff8d9;box-shadow:0 3px 12px #254e5420}
+.group-label{position:relative;z-index:1;background:#fffaf0ee;color:#234957;padding:2px 12px;border-radius:10px;flex-shrink:0}
+.group.scene-tree{background:#e8f4ce url('assets/counting-tree.svg') center/100% 100% no-repeat;justify-content:flex-start;padding:5px 12px 12px;border-color:#b4d48a}
+.scene-tree .objects{flex:1;align-content:center;max-height:72%;padding:0 3%;isolation:isolate}
+.scene-tree .object{filter:drop-shadow(0 2px 1px #33532625)}
+.group.scene-road,#game[data-theme=toys][data-operation=multiply] .array-row,#game[data-theme=toys][data-operation=divide] .distribution-pool{background:#75818a;border:2px solid #e6dabb;box-shadow:inset 0 3px 0 #b8c2c1,inset 0 -3px 0 #b8c2c1}
+.scene-road .objects{align-content:center;background-image:repeating-linear-gradient(90deg,#ffecad 0 22px,transparent 22px 40px);background-size:100% 3px;background-repeat:no-repeat;background-position:center bottom;padding-bottom:7px}
+.scene-road .object,#game[data-theme=toys] .array-row .object,#game[data-theme=toys] .distribution-pool .piece{filter:drop-shadow(0 2px 1px #182b3d45)}
+#game[data-theme=toys][data-operation=multiply] .array-row{position:relative;background-image:repeating-linear-gradient(90deg,#ffecad 0 22px,transparent 22px 40px);background-size:100% 2px;background-position:center bottom 4px;background-repeat:no-repeat;padding-bottom:5px}
+#game[data-theme=toys][data-operation=divide] .distribution-pool .basket-target{background:#fffaf0ed;align-self:center;color:#234957}
+#game[data-theme=toys][data-operation=divide] .distribution-pool .distribution-items{background-image:repeating-linear-gradient(90deg,#ffecad 0 22px,transparent 22px 40px);background-size:100% 2px;background-repeat:no-repeat;background-position:center bottom;padding-bottom:5px}
+#game[data-theme=fruit][data-operation=multiply] .array-row{background:#e7f2d5eF;border-color:#a6c58e}
+#game[data-theme=fruit][data-operation=divide] .distribution-pool{background:#e7f2d5f2;border-color:#a6c58e}
+.distribution-basket{background:linear-gradient(0deg,#d9af72 0 4px,transparent 4px 100%),repeating-linear-gradient(0deg,#f6dfb4 0 9px,#e6c691 9px 11px);border-color:#c49b62}
+.sorting .distribution-basket{background:#f2f7eaf2;border-color:#acc4ac}
+.sorting .distribution-pool{background:#fffaf0f2}
+.array-label{background:#fffaf0ed;border-radius:12px;margin-bottom:3px}
+@media(max-height:400px){header{margin-bottom:3px}.task-head{padding:1px 5px}#welcome{padding:12px}.group.scene-tree{padding:3px 5px 8px}.group-label{padding:1px 7px}.array-label{margin-bottom:1px}}

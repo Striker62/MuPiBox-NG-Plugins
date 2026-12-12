@@ -1,15 +1,17 @@
 """Real Chromium smoke tests using shipped scripts in their actual HTML order."""
-import json,os,re,shutil,subprocess,tempfile,unittest
+import base64,json,os,re,shutil,subprocess,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/'examples/mupi-rechenspass'
 BROWSER=os.environ.get('MUPIBOX_TEST_BROWSER') or shutil.which('google-chrome') or shutil.which('chromium')
 @unittest.skipUnless(BROWSER and os.environ.get('MUPIBOX_RUN_BROWSER_SMOKE')=='1','requires enabled Chromium')
 class MathBrowserTests(unittest.TestCase):
- def run_page(self,admin=False,width=800,height=480):
+ def run_page(self,admin=False,width=800,height=480,scene=None):
   folder=APP/'admin' if admin else APP
   html=(folder/'index.html').read_text(encoding='utf-8')
-  html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+(folder/'style.css').read_text(encoding='utf-8')+'</style>')
+  css=(folder/'style.css').read_text(encoding='utf-8')
+  css=re.sub(r"url\('([^']+)'\)",lambda m:"url('data:"+('image/svg+xml' if m[1].endswith('.svg') else 'image/png')+';base64,'+base64.b64encode((folder/m[1]).read_bytes()).decode()+"')",css)
+  html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
   common="const assert=(v,m)=>{if(!v)throw Error(m)},el=id=>document.getElementById(id),settle=async()=>{for(let i=0;i<30;i++)await Promise.resolve()};"
   if admin:
    mock=r"""
@@ -88,6 +90,21 @@ for(const mode of ['Farben','Formen','Größen','Mengen']){
 }
 
 """
+  if scene:
+   probe+=r"""
+el('area').click();await settle();
+const originalTask=MathFun.task;
+MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],theme:'fruit',options:[4,5,6]}:op==='multiply'?{operation:op,a:2,b:5,answer:10,groups:[5,5],theme:'toys',options:[9,10,11]}:originalTask(op,c);
+const symbol=SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
+assert(el('game').dataset.theme===SCENE,'wrong scene theme');
+if(SCENE==='fruit'){
+ assert(document.querySelectorAll('.scene-tree').length===2,'trees missing');assert(document.querySelectorAll('.scene-tree .object').length===5,'tree changed quantity');
+ for(const tree of document.querySelectorAll('.scene-tree')){assert(getComputedStyle(tree).backgroundImage.includes('counting-tree')||getComputedStyle(tree).backgroundImage.includes('data:image/svg+xml'),'tree decoration missing');for(const item of tree.querySelectorAll('.object')){const a=item.getBoundingClientRect(),b=tree.getBoundingClientRect();assert(a.width>=40&&a.height>=40,'apples too small');assert(a.left>=b.left&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'apple outside tree');}}
+}else{
+ assert(document.querySelectorAll('.array-row').length===2,'road rows lost');assert(document.querySelectorAll('.array-row .object').length===10,'road changed car quantity');
+ for(const row of document.querySelectorAll('.array-row')){assert(getComputedStyle(row).backgroundImage.includes('gradient'),'road markings missing');for(const car of row.children){const a=car.getBoundingClientRect(),b=row.getBoundingClientRect();assert(a.width>0&&a.height>0&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'car outside lane');}}
+}
+""".replace('SCENE',json.dumps(scene))
   scriptpaths=re.findall(r'<script src="([^"]+)"></script>',html)
   for name in scriptpaths:
    content='' if name=='mupibox-sdk.js' else (folder/name).read_text(encoding='utf-8')
@@ -98,7 +115,7 @@ for(const mode of ['Farben','Formen','Größen','Mengen']){
   output=ROOT/'dist';output.mkdir(exist_ok=True)
   with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
    fixture=Path(tmp)/'test.html';fixture.write_text(html,encoding='utf-8')
-   shot=output/('rechenspass-'+('admin' if admin else str(width)+'x'+str(height))+'.png')
+   shot=output/('rechenspass-'+('admin' if admin else str(width)+'x'+str(height)+('-'+scene if scene else ''))+'.png')
 
    result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--run-all-compositor-stages-before-draw','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+160),'--hide-scrollbars','--virtual-time-budget=6000','--screenshot='+str(shot),'--dump-dom',fixture.as_uri()],capture_output=True,encoding='utf-8',errors='replace',timeout=40)
   match=re.search(r'data-result="([^"]+)"',result.stdout)
@@ -106,5 +123,9 @@ for(const mode of ['Farben','Formen','Größen','Mengen']){
 
  def test_runtime_800_480(self):self.run_page()
  def test_runtime_480_320(self):self.run_page(width=480,height=320)
+ def test_tree_800_480(self):self.run_page(scene='fruit')
+ def test_tree_480_320(self):self.run_page(width=480,height=320,scene='fruit')
+ def test_road_800_480(self):self.run_page(scene='toys')
+ def test_road_480_320(self):self.run_page(width=480,height=320,scene='toys')
  def test_admin_save_conflict_and_preview(self):self.run_page(admin=True,width=1000,height=800)
 if __name__=='__main__':unittest.main()
