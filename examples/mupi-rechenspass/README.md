@@ -1,7 +1,14 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.3.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.4.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
+
+## Beta 4: natürliche Vorlesetexte
+
+Zahlen werden für TTS bis zwanzig ausgeschrieben. Vor Gegenständen heißt es
+„ein Apfel“ oder „ein Auto“, bei Minus „Nimm einen Apfel weg“ beziehungsweise
+„Nimm ein Auto weg“. Auch „eine Reihe“ und „in jeder Reihe liegt ein Apfel“
+werden grammatisch passend vorgelesen. Bildschirmzahlen bleiben unverändert.
 
 ## Beta 3: größere Gegenstände
 

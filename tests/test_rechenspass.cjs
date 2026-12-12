@@ -17,9 +17,9 @@ test('all operations stay in range with exact groups, distinct valid answers and
 });
 test('constant random inputs terminate and speech is generated from the actual task',()=>{
  for(const operation of Object.keys(model.operations))for(const r of [0,.5,1]){
-  const t=model.task(operation,{},()=>r);assert.equal(t.options.length,3);assert.ok(model.text(t).includes(String(t.a)));assert.ok(model.hint(t).length>10);
+  const t=model.task(operation,{},()=>r);assert.equal(t.options.length,3);assert.ok(!/\d/.test(model.text(t)));assert.ok(model.hint(t).length>10);
  }
- assert.match(model.text({operation:'add',a:1,b:2,theme:'fruit'}),/1 Apfel und 2 Äpfel/);
+ assert.match(model.text({operation:'add',a:1,b:2,theme:'fruit'}),/Ein Apfel und zwei Äpfel/);
 });
 test('settings use only declared bounded primitives and never disable all operations',()=>{
  const raw={add:false,subtract:false,multiply:false,divide:false,range:'100000',theme:'<img>',voice:'yes',extra:'bad'};
@@ -60,4 +60,16 @@ test('object size uses free basket space and fits dense collections when possibl
   const size=fitObjects(w,h,n);assert.ok(Math.floor((w+4)/(size+4))*Math.floor((h+4)/(size+4))>=n);
  }
  assert.equal(fitObjects(0,0,6),44);
+});
+
+
+test('TTS uses natural singular and accusative forms rather than bare digit one',()=>{
+ assert.match(model.text({operation:'add',a:1,b:1,theme:'toys'}),/^Ein Auto und ein Auto/);
+ assert.match(model.text({operation:'subtract',a:3,b:1,theme:'fruit'}),/Da sind drei Äpfel\. Nimm einen Apfel weg/);
+ assert.match(model.text({operation:'subtract',a:2,b:1,theme:'toys'}),/Nimm ein Auto weg/);
+ assert.match(model.text({operation:'multiply',a:1,b:1,theme:'fruit'}),/Eine Reihe\. In dieser Reihe liegt ein Apfel/);
+ assert.match(model.text({operation:'multiply',a:3,b:1,theme:'toys'}),/Drei Reihen\. In jeder Reihe liegt ein Auto/);
+ assert.match(model.text({operation:'multiply',a:2,b:5,theme:'fruit'}),/In jeder Reihe liegen fünf Äpfel/);
+ assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Körbe/);
+ for(const theme of ['fruit','toys'])for(const operation of Object.keys(model.operations))for(let seed=0;seed<100;seed++)assert.doesNotMatch(model.text(model.task(operation,{theme,range:'20'},rng(seed))),/\beins (Apfel|Äpfel|Auto|Autos|Reihe)/i);
 });

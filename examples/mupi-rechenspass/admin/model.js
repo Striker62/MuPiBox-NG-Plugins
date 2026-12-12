@@ -13,7 +13,17 @@
   const options=[...choices];for(let i=options.length-1;i>0;i--){const j=randomInt(0,i,rng);[options[i],options[j]]=[options[j],options[i]];}
   return {operation,a,b,answer,groups,theme,options};
  }
- function text(t){const things=n=>`${n} ${t.theme==='fruit'?(n===1?'Apfel':'Äpfel'):(n===1?'Auto':'Autos')}`;if(t.operation==='add')return `${things(t.a)} und ${things(t.b)} kommen zusammen. Wie viele sind es insgesamt?`;if(t.operation==='subtract')return `Von ${things(t.a)} nehmen wir ${t.b} weg. Wie viele bleiben übrig?`;if(t.operation==='multiply')return `${t.a} Reihen mit jeweils ${things(t.b)}. Wie viele sind es insgesamt?`;return `Verteile ${things(t.a)} auf ${t.b} leere Körbe. In jeden Korb soll gleich viel kommen. Wie viele sind dann in jedem Korb?`;}
+ const numberWords=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig'];
+ function text(t){
+  const number=(n,one='eins')=>n===1?one:numberWords[n];
+  const things=(n,accusative=false)=>`${number(n,accusative&&t.theme==='fruit'?'einen':'ein')} ${t.theme==='fruit'?(n===1?'Apfel':'Äpfel'):(n===1?'Auto':'Autos')}`;
+  let sentence;
+  if(t.operation==='add')sentence=`${things(t.a)} und ${things(t.b)} kommen zusammen. Wie viele sind es insgesamt?`;
+  else if(t.operation==='subtract')sentence=`Da ${t.a===1?'ist':'sind'} ${things(t.a)}. Nimm ${things(t.b,true)} weg. Wie viele bleiben übrig?`;
+  else if(t.operation==='multiply')sentence=`${number(t.a,'eine')} ${t.a===1?'Reihe':'Reihen'}. In ${t.a===1?'dieser':'jeder'} Reihe ${t.b===1?'liegt':'liegen'} ${things(t.b)}. Wie viele sind es insgesamt?`;
+  else sentence=`Verteile ${things(t.a,true)} auf ${number(t.b)} leere Körbe. In jeden Korb soll gleich viel kommen. Wie viele sind dann in jedem Korb?`;
+  return sentence.charAt(0).toUpperCase()+sentence.slice(1);
+ }
 
  function hint(t){return t.operation==='divide'?'Schiebe die Dinge in die Körbe. In jeden Korb gehört gleich viel. Du kannst auch ein Ding und danach einen Korb antippen.':t.operation==='multiply'?'Zähle die Reihen und die Dinge in einer Reihe. Mit dem Tauschpfeil kannst du Reihen und Spalten tauschen.':t.operation==='subtract'?'Zähle nur die Dinge, die nicht durchgestrichen sind.':'Tippe jedes Ding einmal an und zähle mit.';}
 
