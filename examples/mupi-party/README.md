@@ -1,4 +1,4 @@
-# MuPi Party · 0.1.0-beta.2
+# MuPi Party · 0.1.0-beta.3
 
 Lokaler Teststand, kein Pull Request und kein Katalogeintrag.
 ID `community.mupi-party`. Offline-Spiele, eigene Motive und zwei Originalmelodien.
@@ -42,8 +42,11 @@ Bei mitgelieferter Musik verwendet die App nur ihre eigene Audio-Stimme.
 Bei Box-Musik steuert sie während des Stopptanz-Spiels den globalen Player nach
 Statusprüfung. Prüfung und Player-Befehl sind in der öffentlichen SDK nicht
 atomar; ein gleichzeitig gestarteter fremder Titel ist nicht vollständig absicherbar.
-Deshalb steuern Verlassen, Lifecycle-Pause und Fehlerbereinigung niemals automatisch
-den globalen Player. Box-Musik gegebenenfalls bewusst am Drehregler pausieren.
+Beim bewussten Verlassen über Zurück oder Zur Spielauswahl wird das Stopptanz-Lied
+nach derselben Prüfung pausiert, auch wenn der Start noch aussteht. Ein bereits
+geänderter Titel bleibt unangetastet. Lifecycle-Pause und Fehlerbereinigung steuern
+den globalen Player weiterhin nicht automatisch. Bei einer fehlgeschlagenen Prüfung
+wird ein Hinweis angezeigt; gegebenenfalls bewusst am Drehregler pausieren.
 Wiederaufnahme erfolgt ausdrücklich über **Weiterspielen**; ein Box-Lied beginnt
 dabei erneut. Fehler wegen fehlendem Ausgabegerät weisen auf dessen Verbindung hin.
 

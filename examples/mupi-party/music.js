@@ -1,4 +1,4 @@
-/* This manager controls only the current app's packaged music voice. */
+/* Packaged audio is owned; library transport requires an explicit game action. */
 (()=>{'use strict';
  function createBundled(sdk){let queue=Promise.resolve(),generation=0,asset='',live=false,held=false;
   const enqueue=fn=>(queue=queue.catch(()=>{}).then(fn));
@@ -39,8 +39,10 @@
      link=selected;session=q.session;return true;
     });
    },
-   pause(){if(!link)return own.pause();const run=generation;return enqueue(async()=>{if(!await check(run))return false;await sdk.playback.control('pause');return true;});},
+   pause(){const run=generation;return enqueue(async()=>{if(run!==generation)return false;if(!link)return own.pause();if(!await check(run))return false;await sdk.playback.control('pause');return true;});},
    resume(){if(!link)return own.resume();const run=generation;return enqueue(async()=>{if(!await check(run))return false;await sdk.playback.control('play');return true;});},
+   // Silence owned audio while retaining a library reference for a later explicit exit.
+   silence(){return own.stop();},
    // Cleanup never controls the global player: there is no conditional/owned
    // library transport in the public SDK. Status+control is not atomic.
    stop(){++generation;link=null;session=null;return own.stop();}
