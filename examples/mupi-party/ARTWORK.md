@@ -13,3 +13,20 @@ A few balloons and confetti, uncluttered rich turquoise-blue background, warm li
 Readable playful wooden sign with “MuPi Party”, no other text. Prominent central
 mascot and buzzer, safe margins and clear silhouette at icon size. No piano,
 additional mascots or watermark.
+
+# Party wallpaper (beta.2)
+Built-in image_gen, project file assets/party-background.png. Reference image:
+assets/cover.png, inspected before generation. No CLI/API fallback.
+
+Prompt:
+Create a landscape 16:9 children's party game wallpaper inspired by the attached
+MuPi Party icon's glossy colorful illustrated aesthetic. Reference is for
+character/style only, NOT an edit. Turquoise teal magical garden party, festive
+yellow pink purple balloons, lush green leaves and white flowers at outer corners,
+a few colorful confetti pieces, warm golden soft highlights. Small adorable orange
+axolotl MuPi with three pink gills each side and a striped party hat peeking from
+bottom right edge, taking at most 18% of the canvas. Crucial: large calm open
+turquoise central area 70% of canvas for game content, subdued detail there.
+Decorations stay near edges. Cheerful high quality softly rendered 3D storybook
+aesthetic matching icon. No words, no letters, no logos, no buttons, no UI.
+Full bleed landscape background.

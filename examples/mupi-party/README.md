@@ -1,76 +1,87 @@
-# MuPi Party · 0.1.0-beta.1
+# MuPi Party · 0.1.0-beta.2
 
-Erster lokaler Teststand, noch kein Pull Request und kein Katalogeintrag.
-ID `community.mupi-party`. Offline-Spiele, Originalmotive und zwei selbst erzeugte
-Instrumentalschleifen. Einstellungen und optionale eigene Bilder bleiben auf der Box.
+Lokaler Teststand, kein Pull Request und kein Katalogeintrag.
+ID `community.mupi-party`. Offline-Spiele, eigene Motive und zwei Originalmelodien.
 
 ## Drei Spiele
-- **Stopptanz:** Auf bewussten Start spielt eine gebündelte Partymelodie. Nach
-  zufälligen Zeitspannen pausiert sie, alle bleiben stehen. Niemand scheidet aus.
-  Der rote Buzzer kann einen Wechsel auch bewusst auslösen. Native App-eigene
-  Musikpausen werden verwendet; ältere Hosts stoppen/starten nur diese Musikstimme.
-  Keine globalen `playback.control`-Aufrufe und kein automatisches Wiederstarten
-  eines fremden Box-Titels. Eigene Bibliotheks-/Spotify-Musik ist in diesem
-  ersten Stand noch nicht auswählbar.
-- **Bilderraten:** 3×3 oder 4×4 Felder verdecken ein Bild. Zufällige Felder öffnen
-  sich nacheinander. Buzzern hält das Aufdecken sofort an. Die Spielleitung
-  bestätigt eine gesprochene Vermutung, deckt weiter auf oder zeigt die Lösung.
-  Keine Spracherkennung und keine automatische Bewertung der Kinderstimme.
-- **Was fehlt?:** Drei, vier oder sechs Bilder merken, kurze Verdeckung, dann
-  fehlt genau ein Bild. Buzzern und die fehlende Sache benennen; die Spielleitung
-  bestätigt, löst auf oder lässt die gleichen Bilder erneut merken.
 
-## Bedienung und Buzzer
-Großer roter Bildschirmknopf, Leertaste/Enter außerhalb anderer Bedienelemente
-oder native Tastatur-Aktivierung des fokussierten Buzzerknopfs. Zusätzlich werden
-vom Host weitergeleitete Controller-Ereignisse `A`/`START` mit `action:press`
-angenommen. Wiederholte Tastaturereignisse werden ignoriert. Back/Escape führt
-zur Spielauswahl; von dort zur MuPiBox.
+- **Stopptanz:** Musik läuft für zufällige Zeitspannen, dann wird pausiert.
+  Niemand scheidet aus. Der Bildschirm-Buzzer kann den Wechsel ebenfalls auslösen.
+  Wahlweise mitgelieferte Partymelodie oder ein in der Verwaltung gewählter
+  indizierter lokaler/NAS-Titel der Box. Bibliotheksstart verwendet gespeicherte
+  Track-ID und Revision; Pause/Fortsetzen prüfen zuvor Warteschlangensitzung und
+  Titel. Bei geändertem Titel wird das Spiel mit Hinweis unterbrochen.
+- **Bilderraten:** 3×3 oder 4×4 Felder auf einem quadratischen, ausgefüllten
+  Bildfeld. Ein Bild wird passend zugeschnitten, ohne freie seitliche Kacheln.
+  Buzzern hält das Aufdecken an. Spielleitung bestätigt, deckt weiter auf oder
+  löst auf. Eigene Bilder lassen sich dazumischen oder ausschließlich verwenden.
+- **Was fehlt?:** Drei, vier oder sechs Bilder auf begrenzten Karten merken.
+  Nach kurzer Verdeckung fehlt eines. Buzzern und benennen; die Spielleitung
+  bestätigt oder lässt dieselben Bilder nochmals merken. Keine Spracherkennung.
 
-Ein Bluetooth-ESP-Buzzer ist noch nicht geflasht oder auf echter Hardware getestet.
-Der Drehregler-Taster wird **nicht direkt** aus GPIO gelesen: Er kann erst als
-Spiel-Buzzer dienen, wenn der Box-Host ein passendes Eingabeereignis an die App
-weitergibt. Eine normale globale Play/Pause-Belegung reicht dafür nicht.
+## Spielwechsel und Sprache
 
-Bei App-/Browser-Pause stoppen Timer und die App-eigene Musik. Wieder sichtbar
-geworden, geht es erst nach „Weiterspielen“ bewusst weiter. Rätselfortschritt und
-Merkbilder bleiben dabei erhalten; ein unterbrochenes Bildladen beginnt neu.
+Ein Spielwechsel leert sofort die vorige Spielfläche. Bei aktiver Sprachregel
+erscheint die neue Einführung mit **Direkt spielen** zum Überspringen. Kürzere
+Ansagen werden mit `tts.prepare` vorbereitet, sofern verfügbar. Die Dauer der
+Erzeugung hängt von der TTS-Konfiguration der Box ab; sofortige Sprachausgabe
+kann die App nicht garantieren. Automatische Ansagen sind bei neuen Installationen
+ausgeschaltet und in der Verwaltung einschaltbar. Bestehende Einstellungen bleiben
+erhalten. Die Notentaste fordert die Regeln ausdrücklich an, auch ohne automatische
+Ansagen. Abgebrochene/übersprungene Ansagen starten keine alte Spielrunde nach.
 
-## Verwaltung und eigene Bilder
-App-Verwaltung öffnen: Spiele, Raster, Zeiten, Merkbildanzahl, Partymelodie und
-TTS wählen. Eigene JPEG/PNG/WebP-Dateien (maximal 8 MiB Eingang) werden nach
-Signaturprüfung als JPEG mit maximal 1280 Pixel Kantenlänge und 2 MiB gespeichert.
-Bis zu zwölf eigene Bilder ergänzen die acht mitgelieferten Motive. Bildtitel
-lassen sich bearbeiten und dienen als Lösung für die Spielleitung.
+## Box-Musik und Grenzen
 
-Dateien: `CommunityApps/community.mupi-party/images/`. Ein Upload legt eine
-neue, zufällig benannte Datei an und überschreibt keine vorhandene. Erst
-„Änderungen speichern“ übernimmt die Zuordnungen revisionsgeprüft. Entfernen
-löscht nur den Verweis aus dem Entwurf; schon hochgeladene Dateien werden nicht
-ungefragt gelöscht. Auch ein verworfener Entwurf kann daher Bilddateien zurücklassen.
+In der Verwaltung **Stopptanz · Lied von der Box → Lied auswählen**, Ordner und
+Titel auswählen, danach speichern und die App neu öffnen. Zusätzliche Rechte
+`media-library-control`, `playback`, `playback-control` und Admin `library.read`
+müssen freigegeben sein. Die öffentliche Bibliothekswiedergabe startet ab dem
+Titel; folgende Titel können weiterlaufen. Spotify ist hier keine Auswahlquelle.
 
-Rechte: `storage`, `audio`, `shared-assets`, `controller`; Admin separat
-`settings.read/write`, `files.read/write`, ausschließlich `images`. Kein Netzwerk,
-keine Mikrofonaufnahme, keine privaten Core-APIs und keine Gerätepfade.
-TTS nutzt die vorhandene Box-Konfiguration. Der normale Browserpreview täuscht
-keine hörbare Musik oder TTS vor; echte Audio-/Drehregler-Abnahme auf der Box nötig.
+Bei mitgelieferter Musik verwendet die App nur ihre eigene Audio-Stimme.
+Bei Box-Musik steuert sie während des Stopptanz-Spiels den globalen Player nach
+Statusprüfung. Prüfung und Player-Befehl sind in der öffentlichen SDK nicht
+atomar; ein gleichzeitig gestarteter fremder Titel ist nicht vollständig absicherbar.
+Deshalb steuern Verlassen, Lifecycle-Pause und Fehlerbereinigung niemals automatisch
+den globalen Player. Box-Musik gegebenenfalls bewusst am Drehregler pausieren.
+Wiederaufnahme erfolgt ausdrücklich über **Weiterspielen**; ein Box-Lied beginnt
+dabei erneut. Fehler wegen fehlendem Ausgabegerät weisen auf dessen Verbindung hin.
 
-## Gestaltung und Lizenz
-Originale SVG-Ratebilder und selbst synthetisierte Instrumentalmelodien: MIT,
-siehe LICENSE.txt. Das neue MuPi-Party-Cover wurde mit dem integrierten
-Bildwerkzeug erzeugt. Die öffentliche MuPi-Klavier-Illustration diente nur als
-Figuren-/Stilreferenz; es wurden keine privaten Core-Assets übernommen.
-Icon und Cover verwenden im ersten Teststand dieselbe quadratische PNG-Datei.
-Siehe ARTWORK.md für Bildprompt und Herkunft.
+## Eigene Ratebilder
 
-## Lokale Prüfung
+Verwaltung: **Bilderraten · Eigene Bilder**. JPEG, PNG oder WebP bis 8 MiB werden
+signaturgeprüft, auf maximal 1280 Pixel und 2 MiB begrenzt und als JPEG gespeichert.
+Bis zwölf eigene Bilder. Titel sind die Lösung für die Spielleitung. Lange Titel
+mit vielen Sonderzeichen können zur Einhaltung der SDK-Grenzen gekürzt werden.
+**Nur meine eigenen Bilder verwenden** setzt mindestens ein Bild voraus.
 
-`node --test tests/mupi-party.test.cjs` prüft Spielzustände, sichere
-Bildzuordnungen und die ausschließlich App-eigene Musiksteuerung einschließlich
-verzögertem Musikstart beim Verlassen. `python tools/test_mupi_party_browser.py`
-prüft die Oberfläche in Edge bei 800 × 480 und 480 × 320 sowie die Verwaltung
-mit simuliertem SDK. Das ersetzt keine Prüfung von Audio, Touch und Drehregler
-auf der Box. `python tools/build_mupi_party_audio.py` erzeugt die beiden
-Originalmelodien reproduzierbar neu.
+Dateien: `CommunityApps/community.mupi-party/images/`. Jeder Upload legt eine
+neue Datei an. Erst **Änderungen speichern** übernimmt die Zuordnungen mit
+Revisionsprüfung. Entfernen löst die Zuordnung; hochgeladene Dateien werden nicht
+ungefragt gelöscht. Ein verworfener Entwurf kann daher Bilddateien zurücklassen.
 
-Paket erstellen: `python tools/mupiapp.py pack examples/mupi-party dist/mupi-party.mupiapp --exclude README.md --exclude ARTWORK.md`.
+## Bedienung und Hardware
+
+Touch-Buzzer, Leertaste/Enter oder weitergeleitete A-/Start-Controller-Ereignisse.
+Back/Escape führt zur Auswahl und danach zur Box. Während einer Pause stehen
+Timer still; Rätselfortschritt bleibt erhalten. Der Drehregler wird nicht direkt
+gelesen. Erst wenn der Host den Druck als Eingabe weitergibt, kann er als Buzzer
+dienen. Bluetooth-ESP-Buzzer und konkrete Drehregler-Anbindung sind ungetestet.
+
+Keine privaten Core-APIs, kein Netzwerk und keine Mikrofonaufnahme. Eigene Bilder
+verwenden ausschließlich `shared-assets` und den Admin-Ordner `images`.
+
+## Gestaltung und Tests
+
+Neuer Party-Hintergrund mit MuPi, Luftballons und Konfetti: `assets/party-background.png`.
+Icon/Cover: `assets/cover.png`. Mit dem integrierten Bildwerkzeug erzeugt;
+Referenz und Prompts in ARTWORK.md. Originale SVG-Motive und synthetisierte Melodien,
+Lizenz siehe LICENSE.txt.
+
+`node --test tests/mupi-party.test.cjs` prüft Regeln, Einstellungen, Audio-Rennen
+und Bibliothekssitzungen. `python -X utf8 tools/test_mupi_party_browser.py` prüft
+800×480 und 480×320, langsame/übersprungene TTS, Kartenmaße und Admin-Speicherung
+mit simuliertem SDK. Echte Audio-/Touch-/Bibliotheks-Abnahme auf der Box bleibt nötig.
+`python tools/build_mupi_party_audio.py` erzeugt die Originalmelodien neu.
+
+Paket: `python tools/mupiapp.py pack examples/mupi-party dist/mupi-party.mupiapp --exclude README.md --exclude ARTWORK.md`.

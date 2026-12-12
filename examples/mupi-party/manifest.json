@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.mupi-party",
   "name": "MuPi Party",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Kinderparty mit Stopptanz, Bilderraten und Was fehlt – per Touch, Tastatur oder weitergeleitetem Buzzer.",
   "author": "Striker62",
   "runtime": "web",
@@ -14,7 +14,10 @@
     "storage",
     "audio",
     "shared-assets",
-    "controller"
+    "controller",
+    "media-library-control",
+    "playback",
+    "playback-control"
   ],
   "permissionReasons": {
     "storage": "Liest die Spielauswahl, Zeiten und Bildzuordnungen dieser App.",
@@ -24,7 +27,11 @@
     "admin.settings.read": "Lädt ausschließlich die Einstellungen von MuPi Party.",
     "admin.settings.write": "Speichert Spielauswahl, Zeiten und Bildzuordnungen revisionsgeprüft.",
     "admin.files.read": "Zeigt die eigenen Partybilder als Vorschau.",
-    "admin.files.write": "Speichert bewusst ausgewählte Bilder im eigenen Party-Bildordner."
+    "admin.files.write": "Speichert bewusst ausgewählte Bilder im eigenen Party-Bildordner.",
+    "media-library-control": "Startet den in der Verwaltung ausdrücklich ausgewählten Stopptanz-Titel.",
+    "playback": "Prüft Titel und Warteschlangensitzung, bevor Stopptanz die Wiedergabe pausiert oder fortsetzt.",
+    "playback-control": "Pausiert und setzt während des ausdrücklich gestarteten Stopptanz-Spiels den gewählten Box-Titel fort.",
+    "admin.library.read": "Zeigt die indizierten lokalen und NAS-Titel zur Auswahl der Stopptanz-Musik."
   },
   "sharedDirectories": [
     "images"
@@ -208,8 +215,8 @@
       {
         "key": "voice",
         "type": "boolean",
-        "label": "Spielregeln vorlesen",
-        "default": true
+        "label": "Sprachregeln automatisch vorlesen",
+        "default": false
       },
       {
         "key": "picture01",
@@ -294,6 +301,55 @@
         "label": "Eigenes Ratebild 12 (App-Verwaltung)",
         "default": "",
         "maxLength": 200
+      },
+      {
+        "key": "songFolder",
+        "type": "string",
+        "label": "Musikordner-ID",
+        "default": "",
+        "maxLength": 32
+      },
+      {
+        "key": "songTrack",
+        "type": "string",
+        "label": "Musiktitel-ID",
+        "default": "",
+        "maxLength": 32
+      },
+      {
+        "key": "songRevision",
+        "type": "string",
+        "label": "Musiktitel-Revision",
+        "default": "",
+        "maxLength": 32
+      },
+      {
+        "key": "songTitle",
+        "type": "string",
+        "label": "Gewähltes Lied",
+        "default": "",
+        "maxLength": 200
+      },
+      {
+        "key": "songFolderTitle",
+        "type": "string",
+        "label": "Musikordner",
+        "default": "",
+        "maxLength": 200
+      },
+      {
+        "key": "songIndex",
+        "type": "integer",
+        "label": "Titelposition",
+        "default": 0,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "key": "ownOnly",
+        "type": "boolean",
+        "label": "Beim Bilderraten nur eigene Bilder verwenden",
+        "default": false
       }
     ]
   },
@@ -303,7 +359,8 @@
       "settings.read",
       "settings.write",
       "files.read",
-      "files.write"
+      "files.write",
+      "library.read"
     ],
     "directories": [
       "images"
