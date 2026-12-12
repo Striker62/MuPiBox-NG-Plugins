@@ -1,7 +1,29 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.4.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.1.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
+
+## 0.2.0-beta.1: Sortieren und Zuordnen
+
+Auf dem Startbildschirm **Rechnen** oder **Sortieren** auswählen. Oben wechselt
+bei Bedarf die Symboltaste zwischen den Bereichen. Im Sortierbereich:
+
+- **Farben:** Gleich große Autos in zwei oder drei Farben zu Farbfeldern zuordnen.
+- **Formen:** Gleichfarbige Kreise, Dreiecke und optional Vierecke zur gleichen Form legen.
+- **Größen:** Gleichfarbige Äpfel als klein/groß, optional klein/mittel/groß zuordnen.
+- **Mengen:** Kärtchen mit einem, zwei oder drei Äpfeln/Autos zu gleich vielen Punkten legen.
+  Es sind keine geschriebenen Zahlen als Antwort erforderlich.
+
+Es wird immer nur **ein Merkmal** verändert. Verschieben mit Finger/Maus oder
+Ding antippen und danach das Ziel antippen. Ein falsches Ziel verändert den
+Stand nicht und gibt eine freundliche Hilfe. Nach vollständiger Zuordnung
+erscheint ein Stern; das Kind startet die nächste Aufgabe selbst.
+
+Die Verwaltung schaltet alle acht Rechen-/Lernbereiche einzeln frei. Es ist auch
+reiner Sortierbetrieb möglich. Fürs Sortieren zwei oder drei Zuordnungsfelder
+wählen. Die neue Version benötigt keine weiteren Rechte; bestehende
+Recheneinstellungen bleiben erhalten. Kombinierte Merkmale und überlappende
+Mengen sind noch nicht Bestandteil dieses ersten Sortier-Teststands.
 
 ## Beta 4: natürliche Vorlesetexte
 
@@ -54,7 +76,7 @@ TTS muss in der Box eingerichtet und freigegeben sein. Die Browser-Vorschau simu
 keine Stimme. Ohne TTS bleibt die App voll visuell spielbar.
 
 App-Verwaltung öffnen: Rechenarten, Zahlenraum, Früchte/Spielsachen und Zahlenanzeige
-wählen. Mindestens eine Rechenart muss aktiv bleiben. Speichern nutzt den
+wählen. Mindestens ein Rechen- oder Lernbereich muss aktiv bleiben. Speichern nutzt den
 Revisionsschutz der öffentlichen Admin-SDK. Vorschau und Verwaltung spielen keinen Ton.
 Die gleichen Werte stehen auch im deklarativen Einstellungsformular bereit.
 

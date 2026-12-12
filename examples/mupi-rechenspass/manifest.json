@@ -2,8 +2,8 @@
   "apiVersion": "1",
   "id": "community.rechenspass",
   "name": "MuPi Rechenspaß",
-  "version": "0.1.0-beta.4",
-  "description": "Plus, Minus, Mal und Geteilt anschaulich mit Früchten und Spielsachen üben.",
+  "version": "0.2.0-beta.1",
+  "description": "Rechnen, Farben, Formen, Größen und Mengen mit Bildern, TTS und verschiebbaren Gegenständen entdecken.",
   "author": "Striker62",
   "runtime": "web",
   "entry": "index.html",
@@ -102,6 +102,50 @@
         "type": "boolean",
         "label": "Rechenaufgabe mit Zahlen anzeigen",
         "default": true
+      },
+      {
+        "key": "colors",
+        "type": "boolean",
+        "label": "Farben",
+        "default": true,
+        "group": "Sortieren und Zuordnen"
+      },
+      {
+        "key": "shapes",
+        "type": "boolean",
+        "label": "Formen",
+        "default": true,
+        "group": "Sortieren und Zuordnen"
+      },
+      {
+        "key": "sizes",
+        "type": "boolean",
+        "label": "Größen",
+        "default": true,
+        "group": "Sortieren und Zuordnen"
+      },
+      {
+        "key": "quantities",
+        "type": "boolean",
+        "label": "Mengen zuordnen",
+        "default": true,
+        "group": "Sortieren und Zuordnen"
+      },
+      {
+        "key": "sortLevel",
+        "type": "select",
+        "label": "Sortieren: Anzahl der Zuordnungsfelder",
+        "default": "2",
+        "options": [
+          {
+            "value": "2",
+            "label": "Einfach: zwei Farben, Formen, Größen oder Mengen"
+          },
+          {
+            "value": "3",
+            "label": "Erweitert: drei Farben, Formen, Größen oder Mengen"
+          }
+        ]
       }
     ]
   },

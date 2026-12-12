@@ -14,19 +14,22 @@ class MathBrowserTests(unittest.TestCase):
   if admin:
    mock=r"""
 let saved={},revision=1,sets=0,reject=false;
-const fields=['add','subtract','multiply','divide','range','theme','voice','equation'];
+const fields=['add','subtract','multiply','divide','range','theme','voice','equation','colors','shapes','sizes','quantities','sortLevel'];
 window.MuPiBoxAdminSDK={settings:{get:async()=>({value:structuredClone(saved),revision:String(revision)}),set:async(value,opts)=>{if(reject)throw Error('permission denied');assert(opts.expectedRevision===String(revision),'wrong revision');assert(Object.keys(value).every(key=>fields.includes(key)),'undeclared setting');saved=structuredClone(value);revision++;sets++;}}};
 """
    probe=r"""
 await settle();assert(!el('reload').disabled,'admin load failed');assert(el('preview').children.length===6,'preview missing');
 el('range').value='20';el('range').dispatchEvent(new Event('change'));el('theme').value='toys';el('theme').dispatchEvent(new Event('change'));
-for(const key of ['add','subtract','multiply','divide']){el(key).checked=false;el(key).dispatchEvent(new Event('change'));}
+for(const key of ['add','subtract','multiply','divide','colors','shapes','sizes','quantities']){el(key).checked=false;el(key).dispatchEvent(new Event('change'));}
 assert(el('save').disabled,'all-disabled operations accepted');el('divide').checked=true;el('divide').dispatchEvent(new Event('change'));assert(!el('save').disabled,'valid draft blocked');
 el('save').click();await settle();assert(sets===1&&saved.range==='20'&&saved.theme==='toys'&&saved.divide&&!saved.add,'settings not persisted');assert(el('save').disabled,'saved draft dirty');
 el('range').value='5';el('range').dispatchEvent(new Event('change'));revision++;el('save').click();await settle();assert(sets===1&&el('range').value==='5'&&el('message').textContent.includes('woanders'),'conflict lost draft');
 el('reload').click();assert(el('discard').open,'dirty reload lacks confirmation');el('keep').click();assert(el('range').value==='5','cancel lost draft');
 el('reload').click();el('confirm').click();await settle();assert(el('range').value==='20','reload lost stored settings');
 reject=true;el('voice').checked=false;el('voice').dispatchEvent(new Event('change'));el('save').click();await settle();assert(!el('voice').checked&&el('message').textContent.includes('permission denied')&&sets===1,'permission failure lost draft');
+reject=false;
+for(const key of ['add','subtract','multiply','divide','colors','shapes','sizes','quantities']){el(key).checked=key==='colors';el(key).dispatchEvent(new Event('change'));}
+el('sortLevel').value='3';el('sortLevel').dispatchEvent(new Event('change'));assert(el('preview').querySelectorAll('svg').length===3,'sorting preview missing');el('save').click();await settle();assert(saved.colors&&!saved.add&&!saved.divide&&saved.sortLevel==='3','sorting-only settings not saved');
 assert(document.documentElement.scrollWidth<=innerWidth,'horizontal admin overflow');
 """
   else:
@@ -67,6 +70,23 @@ const equation=el('equation').textContent,spoken=speech.length;listeners['lifecy
 el('help').click();await settle();assert(el('feedback').textContent.includes('Korb'),'division help missing');
 assert(document.documentElement.scrollWidth<=innerWidth,'horizontal game overflow');assert(document.body.scrollHeight<=innerHeight+1,'vertical viewport overflow '+document.body.scrollHeight+'/'+innerHeight);
 for(const b of el('answers').children){const r=b.getBoundingClientRect();assert(r.width>=48&&r.height>=48,'answer target too small '+r.width+'x'+r.height);assert(r.bottom<=innerHeight,'answers clipped');}
+el('area').click();await settle();
+for(const mode of ['Farben','Formen','Größen','Mengen']){
+ [...el('operations').children].find(b=>b.getAttribute('aria-label')===mode).click();await settle();
+ const stage=el('picture');assert(el('answers').hidden,'sorting must not need numeric answers');assert(stage.querySelectorAll('.distribution-basket').length===2,'beginner needs two fields');assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===4,'sorting pool incomplete');
+ if(mode==='Größen'){assert(stage.querySelector('[data-piece][data-sort-key="small"] svg g').getAttribute('transform').includes('0.45'),'small and large look the same');}
+ if(mode==='Mengen'){for(const [key,n] of [['one',1],['two',2]])assert(stage.querySelector('.distribution-basket[data-sort-key="'+key+'"] .sort-target svg').querySelectorAll('circle').length===n,'quantity target has wrong dot count');}
+ const first=stage.querySelector('[data-piece]'),id=first.dataset.piece,key=first.dataset.sortKey;
+ first.click();stage.querySelector('.distribution-basket:not([data-sort-key="'+key+'"]) .basket-target').click();await settle();assert(stage.querySelector('.distribution-pool [data-piece="'+id+'"]'),'wrong category accepted');assert(el('feedback').textContent.includes('Schau'),'wrong category gives no help');assert(el('next').hidden,'wrong category completed task');
+ stage.querySelector('.distribution-basket[data-sort-key="'+key+'"] .basket-target').click();
+ const rest=[...stage.querySelectorAll('.distribution-pool [data-piece]')].map(node=>node.dataset.piece);
+ for(const value of rest){const piece=stage.querySelector('[data-piece="'+value+'"]'),targetKey=piece.dataset.sortKey;piece.click();stage.querySelector('.distribution-basket[data-sort-key="'+targetKey+'"] .basket-target').click();}
+ await settle();assert(!el('next').hidden,'sorting completion missing');assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===0,'not all cards assigned');assert([...stage.querySelectorAll('.distribution-basket')].every(b=>b.querySelectorAll('[data-piece]').length===2),'sorting lost or duplicated items');
+ el('next').click();await settle();const piece=stage.querySelector('[data-piece]'),targetKey=piece.dataset.sortKey;piece.click();stage.querySelector('.distribution-basket[data-sort-key="'+targetKey+'"] .basket-target').click();
+ listeners['lifecycle.pause']();listeners['lifecycle.resume']();await settle();assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===3,'pause lost sorting progress');
+ assert(document.documentElement.scrollWidth<=innerWidth,'sorting horizontal overflow');assert(document.body.scrollHeight<=innerHeight+1,'sorting vertical overflow');
+}
+
 """
   scriptpaths=re.findall(r'<script src="([^"]+)"></script>',html)
   for name in scriptpaths:

@@ -22,12 +22,12 @@ test('constant random inputs terminate and speech is generated from the actual t
  assert.match(model.text({operation:'add',a:1,b:2,theme:'fruit'}),/Ein Apfel und zwei Äpfel/);
 });
 test('settings use only declared bounded primitives and never disable all operations',()=>{
- const raw={add:false,subtract:false,multiply:false,divide:false,range:'100000',theme:'<img>',voice:'yes',extra:'bad'};
+ const raw={add:false,subtract:false,multiply:false,divide:false,colors:false,shapes:false,sizes:false,quantities:false,range:'100000',theme:'<img>',voice:'yes',extra:'bad'};
  const config=model.normalize(raw);assert.equal(config.add,true);assert.equal(config.range,'10');assert.equal(config.theme,'mixed');assert.equal(config.voice,true);assert.equal(config.extra,undefined);
  assert.throws(()=>model.task('evil'),/freigegeben/);assert.throws(()=>model.task('divide',{divide:false}),/freigegeben/);
  const app=path.join(__dirname,'../examples/mupi-rechenspass'),m=JSON.parse(fs.readFileSync(path.join(app,'manifest.json')));
  assert.deepEqual(new Set(Object.keys(config)),new Set(m.adminSettings.fields.map(f=>f.key)));
- for(const name of ['model.js','art.js'])assert.equal(fs.readFileSync(path.join(app,name),'utf8'),fs.readFileSync(path.join(app,'admin',name),'utf8'));
+ for(const name of ['model.js','art.js','sorting.js'])assert.equal(fs.readFileSync(path.join(app,name),'utf8'),fs.readFileSync(path.join(app,'admin',name),'utf8'));
  assert.equal(fs.readFileSync(path.join(app,'mupibox-sdk.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../sdk/mupibox-sdk.js'),'utf8'));
  const html=fs.readFileSync(path.join(app,'admin/index.html'),'utf8');for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){assert.ok(!match[1].includes('..'));assert.ok(fs.existsSync(path.join(app,'admin',match[1])));}
 });
@@ -72,4 +72,21 @@ test('TTS uses natural singular and accusative forms rather than bare digit one'
  assert.match(model.text({operation:'multiply',a:2,b:5,theme:'fruit'}),/In jeder Reihe liegen fünf Äpfel/);
  assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Körbe/);
  for(const theme of ['fruit','toys'])for(const operation of Object.keys(model.operations))for(let seed=0;seed<100;seed++)assert.doesNotMatch(model.text(model.task(operation,{theme,range:'20'},rng(seed))),/\beins (Apfel|Äpfel|Auto|Autos|Reihe)/i);
+});
+
+
+test('sorting isolates one feature and assigns every item to one matching target',()=>{
+ const sort=require('../examples/mupi-rechenspass/sorting.js'),art=require('../examples/mupi-rechenspass/art.js');
+ for(const operation of ['colors','shapes','sizes','quantities'])for(const sortLevel of ['2','3'])for(let seed=0;seed<100;seed++){
+  const t=sort.task(operation,{sortLevel},rng(seed));assert.equal(t.targets.length,Number(sortLevel));assert.equal(t.items.length,Number(sortLevel)*2);
+  const d=sort.assignment(t);assert.equal(d.snapshot().ready,false);assert.equal(d.snapshot().remaining,t.items.length);
+  t.items.forEach((item,i)=>{const correct=t.targets.findIndex(target=>target.key===item.key);assert.ok(correct>=0);assert.equal(d.move(i,(correct+1)%t.b),false);assert.equal(d.snapshot().places[i],-1);assert.equal(d.move(i,correct),true);assert.ok(sort.label(t,i).length>0);const picture=sort.visual(t,item.key,art);assert.ok(picture.startsWith('<svg'));assert.equal((picture.match(/<svg\b/g)||[]).length,1);assert.equal((picture.match(/<\/svg>/g)||[]).length,1);});
+  assert.equal(d.snapshot().ready,true);assert.ok(d.snapshot().counts.every(n=>n===2));d.move(0,-1);assert.equal(d.snapshot().remaining,1);assert.equal(d.snapshot().ready,false);
+  const copy=d.snapshot();copy.places[0]=99;assert.equal(d.snapshot().places[0],-1);assert.equal(d.move(-1,0),false);assert.equal(d.move(0,99),false);
+  if(operation==='sizes'&&sortLevel==='2')assert.deepEqual(t.targets.map(x=>x.key),['small','large']);
+ }
+ assert.throws(()=>sort.task('unknown'));
+});
+test('sorting-only configuration stays valid and old settings receive enabled learning defaults',()=>{
+ const c=model.normalize({add:false,subtract:false,multiply:false,divide:false,colors:true});assert.equal(c.add,false);assert.equal(c.colors,true);assert.equal(model.normalize({range:'5'}).range,'5');assert.equal(model.normalize({}).sortLevel,'2');
 });
