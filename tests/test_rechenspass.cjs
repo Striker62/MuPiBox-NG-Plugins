@@ -49,3 +49,15 @@ test('introductory rows transpose without changing quantity or answer choices',(
  const divided=model.example('divide',{theme:'toys'});assert.equal(divided.a,6);assert.equal(divided.b,3);assert.equal(divided.answer,2);assert.match(model.text(divided),/leere Körbe/);assert.match(model.text(t),/Reihen/);
  for(const op of ['multiply','divide'])assert.ok(model.example(op,{range:'5'}).a<=5);
 });
+
+
+test('object size uses free basket space and fits dense collections when possible',()=>{
+ const {fitObjects}=require('../examples/mupi-rechenspass/distribute.js');
+ assert.ok(fitObjects(740,82,6)>=78);assert.ok(fitObjects(230,90,2)>=84);
+ assert.equal(fitObjects(230,90,2),90);
+ const dense=fitObjects(380,96,10);assert.ok(dense>=44&&dense<60);
+ for(const [w,h,n] of [[740,82,6],[230,90,2],[380,96,10],[130,60,2]]){
+  const size=fitObjects(w,h,n);assert.ok(Math.floor((w+4)/(size+4))*Math.floor((h+4)/(size+4))>=n);
+ }
+ assert.equal(fitObjects(0,0,6),44);
+});

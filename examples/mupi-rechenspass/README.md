@@ -1,7 +1,16 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.2.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.1.0-beta.3.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
+
+## Beta 3: größere Gegenstände
+
+Autos und Äpfel nutzen die freie Fläche im Vorrat und in den Körben. Die Größe
+passt sich an Display, Korbgröße und Gegenstandsanzahl an (bis 96 Pixel statt
+bisher fest 44 Pixel im normalen Querformat). Bei vielen Gegenständen wird
+schrittweise verkleinert. Die Vorschau unter dem Finger vergrößert sich passend.
+Auch die Reihenbilder bei Mal erlauben größere Gegenstände. Rechenlogik und
+bestehende Einstellungen bleiben erhalten.
 
 ## Beta 2: Geteilt selbst verteilen, Mal in Reihen
 
