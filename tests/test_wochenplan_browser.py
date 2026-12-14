@@ -15,7 +15,7 @@ window.addEventListener('error',event=>parent.postMessage('FAIL exception '+even
 RUNTIME=r"""
 (async()=>{try{
 if(TEST_CASE==='failed-load'){await wait(()=>!el('retry').hidden);assert(writes===0,'failed load overwrote storage');assert(el('content').inert,'editing active after failed load');failLoad=false;el('retry').click();}
-await wait(()=>!el('content').inert);assert(el('board').querySelectorAll('.day').length===7,'missing weekday columns');assert(speech.length===0,'speech without user action');
+await wait(()=>!el('content').inert);assert(el('board').querySelectorAll('.day').length===7,'missing weekday columns');assert(speech.length===0,'speech without user action');assert(el('bank').hidden,'drawer shown on start');assert(el('undo').hidden&&el('menu').hidden,'edit controls shown on start');const beforeView=writes;el('board').querySelector('.slot-card').click();await sleep(60);assert(writes===beforeView,'view tap changed plan');assert(el('item-actions').hidden,'view selected editable item');el('board').querySelector('[data-day="1"] .empty').click();assert(el('board').classList.contains('detail'),'readonly day not opened');el('overview').click();el('edit-mode').click();assert(!el('bank').hidden,'edit mode has no drawer');assert(el('edit-mode-text').textContent==='Fertig','done action missing');
 function layout(){assert(document.documentElement.scrollWidth<=innerWidth+1,'horizontal overflow');assert(document.body.scrollHeight<=innerHeight+1,'vertical overflow');const board=el('board').getBoundingClientRect();assert(board.height>80,'board too short');for(const n of document.querySelectorAll('.bank-card')){const r=n.getBoundingClientRect();assert(r.width>=44&&r.height>=44,'magnet too small');assert(r.bottom<=innerHeight,'magnet below screen');}}
 await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));layout();assert(!document.querySelector('.bank-card.selected'),'unselected bank marked');
 const bank=id=>el('magnets').querySelector('[data-magnet="'+id+'"]'),day=n=>el('board').querySelector('[data-day="'+n+'"]'),placed=id=>el('board').querySelector('[data-item="'+id+'"]');
@@ -29,10 +29,12 @@ failWrites=true;bank('kita').click();day(5).querySelector('.empty').click();awai
 el('menu').click();el('clear-week').click();assert(el('confirm').open,'clear lacks confirmation');el('confirm-no').click();assert(data.days[1].length===1,'cancel cleared plan');el('menu').click();el('clear-week').click();el('confirm-yes').click();await wait(()=>data.days.flat().length===0);el('undo').click();await wait(()=>data.days[1].length===1);
 el('menu').click();el('apply-template').click();el('confirm-yes').click();await wait(()=>data.days.flat().length===1&&data.days[0][0]?.magnet==='arzt');assert(data.days.flat().length===1,'template merged instead of replaced');
 el('voice').click();await settle();const spoken=speech.length;bank('kita').click();await sleep(60);assert(speech.length===spoken,'muted tap spoke');el('read-day').click();await wait(()=>speech.length>spoken);assert(speech.at(-1).length>0,'empty day speech');
+el('edit-mode').click();assert(el('bank').hidden,'done did not hide drawer');assert(el('undo').hidden&&el('menu').hidden,'done kept mutation tools');assert(!el('board').querySelector('.empty').textContent,'view still shows plus');const readonlyWrites=writes;el('board').querySelector('.slot-card').click();await sleep(60);assert(writes===readonlyWrites,'readonly tap saved data');
 if(TEST_CASE==='preview'){
+ el('edit-mode').click();
  el('cancel-select').click();for(let d=0;d<5;d++){bank('kita').click();day(d).querySelector('.empty').click();}
  el('categories').querySelector('[data-category="familie"]').click();for(let d=5;d<7;d++){el('magnets').querySelector('[data-magnet="familie"]').click();day(d).querySelector('.empty').click();}
- el('categories').querySelector('[data-category="freizeit"]').click();for(const [id,d]of [['spielplatz',1],['schwimmen',5],['freunde',3]]){el('magnets').querySelector('[data-magnet="'+id+'"]').click();day(d).querySelector('.empty').click();}await sleep(150);
+ el('categories').querySelector('[data-category="freizeit"]').click();for(const [id,d]of [['spielplatz',1],['schwimmen',5],['freunde',3]]){el('magnets').querySelector('[data-magnet="'+id+'"]').click();day(d).querySelector('.empty').click();}await sleep(150);el('edit-mode').click();
 }
 parent.postMessage('PASS','*');
 }catch(e){parent.postMessage('FAIL '+e.message,'*')}})();
@@ -60,7 +62,7 @@ def run(case,width,height):
   source=(app/'index.html').read_text(encoding='utf-8');source=source.replace('<head>','<head><base href="http://127.0.0.1:'+str(server.server_port)+'/">')
   for file in re.findall(r'<script src="([^"]+)"></script>',source):
    code='' if file=='mupibox-sdk.js' else (app/file).read_text(encoding='utf-8');source=source.replace('<script src="'+file+'"></script>','<script>'+code+'</script>')
-  source=source.replace('<body>','<body><script>const TEST_CASE='+json.dumps(case)+';'+MOCK+'</script>');source=source.replace('</body>','<script>'+(ADMIN if case=='admin' else RUNTIME)+'</script></body>')
+  source=re.sub(r'<body([^>]*)>',lambda match:match.group(0)+'<script>const TEST_CASE='+json.dumps(case)+';'+MOCK+'</script>',source,count=1);source=source.replace('</body>','<script>'+(ADMIN if case=='admin' else RUNTIME)+'</script></body>')
   outer='<!doctype html><body style="margin:0"><iframe id="frame" sandbox="allow-scripts" style="display:block;border:0;width:'+str(width)+'px;height:'+str(height)+'px"></iframe><script>window.addEventListener("message",e=>document.body.dataset.result=e.data);document.getElementById("frame").srcdoc='+json.dumps(source).replace('</',r'<\/')+'</script>'
   server.page=outer.encode('utf-8');out=ROOT/'dist';out.mkdir(exist_ok=True)
   with tempfile.TemporaryDirectory(ignore_cleanup_errors=True)as tmp:

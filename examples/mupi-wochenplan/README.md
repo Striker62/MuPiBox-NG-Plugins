@@ -2,7 +2,13 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.1 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.2 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+
+## Wochenansicht und Bearbeiten
+
+Die App startet mit der großen Wochenübersicht **ohne Magnet-Schubladen**. Tage lassen sich vergrößern und Magnete vorlesen; der Plan kann dabei nicht versehentlich verändert werden.
+
+Über die Taste **Bearbeiten** (Stift) werden die Schubladen und Änderungsfunktionen eingeblendet. **Fertig** (Haken) beendet das Bearbeiten und zeigt wieder die reine Übersicht. Änderungen werden bereits während des Bearbeitens gespeichert. Die Taste ist eine einfache Umschaltung, kein Passwortschutz. Bei jedem neuen App-Start ist zunächst wieder die Wochenansicht aktiv.
 
 ## Auf der Tafel
 
