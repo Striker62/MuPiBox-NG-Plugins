@@ -2,7 +2,14 @@
 
 FotoSpaß ist ein kindgerechtes Fotobox-Plugin für MuPiBox-NG.
 
-## 1.3.0: stabile Version
+## 1.3.1-beta.3: aktueller Reviewstand mit SDK 1.2
+
+Enthält die folgenden 1.3.0-Funktionen sowie den optionalen Helligkeitsregler.
+Die SDK bleibt unverändert auf dem offiziellen Stand. Der Basiskatalog verweist
+weiterhin auf das veröffentlichte Paket 1.0.0; neue Rechte benötigen eine
+passende Box-Version und ausdrückliche Freigabe.
+
+## 1.3.0: bisheriger Funktionsstand
 
 Der auf der Box getestete Stand enthält folgende Funktionen:
 
@@ -38,8 +45,9 @@ und Albumfunktionen benötigen einen Host mit den entsprechenden
 SDK-Capabilities und die freigegebenen App-Berechtigungen.
 
 Drucken bleibt als nächste Erweiterung offen. Der gemeldete
-Helligkeitsunterschied bei automatischer Kameraauflösung bleibt ein bekannter
-Punkt; bei 640 × 480 wurde er im Gerätetest nicht beobachtet.
+Der Helligkeitsunterschied zwischen Vorschau und Einzelaufnahme wurde später
+bei allen getesteten Auflösungen beobachtet, auch bei 640 × 480. Der optionale
+Gamma-Regler in 1.3.1-beta.3 ermöglicht eine Korrektur des aufgenommenen Fotos.
 
 Die folgenden Abschnitte dokumentieren die Entwicklung bis zur Freigabe.
 
@@ -467,13 +475,10 @@ ist, können die Bilder per SMB in `originale` kopiert werden. Dann in der
 App „Vorlagen“ wählen und bei Bedarf „Aktualisieren“ drücken.
 
 
-## Stable-Abgleich mit SDK 1.2 (5. Dezember 2026)
+## Helligkeitskorrektur: Stable-Abgleich 1.3.1-beta.3
 
-Kameramodi, Vorschau, getrennte Fotoordner und Albumimport sind jetzt Bestandteil der offiziellen SDK 1.2. Der Aufnahmeablauf bleibt unverändert; eine Vorbereitung des Fotostreams während des Countdowns ist noch nicht dokumentiert. Die separat getestete Helligkeitskorrektur bleibt auf ihrem eigenen Zweig erhalten.
-
-Neue Methoden müssen vom Host ausdrücklich über seine Fähigkeiten gemeldet werden.
-Die öffentliche SDK allein aktiviert sie auf einer älteren Box nicht. Für die
-Bibliothekssuche und das Starten von Hörspielen sind die getrennten Rechte
-`media-library` und `media-library-control` erforderlich. Sie werden erst mit
-der entsprechenden App-Funktion angefordert; dieser Abgleich erweitert die
-bestehenden App-Berechtigungen nicht.
+Diese separate Testversion enthält die offizielle SDK 1.2. Die Einzelaufnahme
+in der gewählten Auflösung und der optionale Helligkeitsregler bleiben erhalten.
+100 Prozent ist unverändert. Die Gamma-Korrektur wird vor dem Speichern in das
+Fotobild gerechnet. Die Berechtigungen bleiben unverändert. Das Paket wird
+nicht automatisch auf der Box installiert oder im offiziellen Katalog veröffentlicht.

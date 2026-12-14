@@ -216,9 +216,9 @@ Klang-Memory **0.1.2** hat nun ein eigenes Ton-Einstellungsmenü mit Lautstärke
 
 Das neue SDK erlaubt per `camera`-Berechtigung USB-Webcams. Ein Beispiel `Webcam-Vorschau` ist als experimentelle, lokal begrenzte Kamera-App verfügbar. Vor jeder Nutzung muss direkt am Touchdisplay eine zweite Freigabe bestätigt werden; ein roter Hinweis zeigt den Kamerabetrieb und bietet sofortiges Stoppen. Fotos werden nicht automatisch gespeichert oder hochgeladen. Auf Box 85 war bisher keine USB-Kamera angeschlossen, weshalb ein echter Hardwaretest noch aussteht.
 
-## Community-Fotobox: FotoSpaß 1.3.0
+## Community-Fotobox: FotoSpaß
 
-[FotoSpaß](examples/fotospass) wurde von [@Striker62](https://github.com/Striker62) mit [Pull Request #4](https://github.com/splitti/MuPiBox-NG-Plugins/pull/4) beigesteuert. Die auf der Box getestete Version **1.3.0** bietet:
+[FotoSpaß](examples/fotospass) wurde von [@Striker62](https://github.com/Striker62) mit [Pull Request #4](https://github.com/splitti/MuPiBox-NG-Plugins/pull/4) beigesteuert. Die App bietet:
 
 - **Kamera und Countdown:** gespiegeltes Livebild und Foto, automatische Anpassung an Vorschau-Limits sowie eine in der Adminseite einstellbare Aufnahmeauflösung. Die Kameraauswahl erfolgt automatisch, damit Kinder keinen technischen Auswahldialog bedienen müssen.
 - **Bild ausrichten:** Nach der Aufnahme oder dem Laden zuerst den Ausschnitt mit zwei Fingern zoomen und verschieben, anschließend mit dem Haken zur Bearbeitung wechseln.
@@ -229,6 +229,6 @@ Das neue SDK erlaubt per `camera`-Berechtigung USB-Webcams. Ein Beispiel `Webcam
 
 Benötigte App-Berechtigungen sind `camera`, `photo-save`, `shared-assets`, `photo-import` und `storage`; die Adminfunktionen werden separat freigegeben. Es wird kein `network`-Recht angefordert. Neue Kamera- und Albumfunktionen setzen die entsprechenden Host-Capabilities voraus. [Anleitung, Speicherorte und technische Details](examples/fotospass/README.md) · [Foto-/Kamera-SDK](docs/photo-camera-sdk.md) · [Beitrag und Prüfnachweis](CONTRIBUTORS.md).
 
-**Noch offen:** direkter Fotodruck. Bei automatischer Kameraauflösung wurde außerdem ein Helligkeitsunterschied zwischen Vorschau und Aufnahme gemeldet; bei 640 × 480 trat er im Gerätetest nicht auf.
+**Aktueller Quellstand:** 1.3.1-beta.3 enthält einen Gamma-Regler für den Helligkeitstest. Eine eigenständige Druck-SDK ist weiterhin nicht veröffentlicht. Der Geräteabgleich mit Stable 1.1.1 und Test 1.1.2-test.1 ist von den lokalen SDK-/Paketprüfungen zu unterscheiden.
 
 Die Aufnahme des Quellcodes in `main` ist **keine** Aufnahme in den offiziellen App-Katalog. Erst ein geprüftes, veröffentlichtes `.mupiapp`-Paket mit kontrollierter SHA-256 darf dort eingetragen werden. Die internen Ordner-/App-IDs älterer Spiele bleiben aus Kompatibilitätsgründen bestehen; ihre **sichtbaren Titel** lauten MuPi Kreuz & Kreis, MuPi 4er-Reihe und MuPi Krümelwurm.

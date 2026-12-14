@@ -2,17 +2,19 @@ name: Buecherkiste code audit
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/buecherkiste-aufraeumen, 'feature/buecherkiste-*']
+    branches: [main, dev/buecherkiste-aufraeumen, 'feature/buecherkiste-*', 'feature/admin-library-*']
     paths:
       - 'examples/Buecherkiste/**'
       - 'tests/test_buecherkiste_shared.js'
       - 'tests/test_buecherkiste_admin_store.cjs'
+      - 'tests/test_buecherkiste_recording*.cjs'
       - '.github/workflows/buecherkiste-audit.yml'
   pull_request:
     paths:
       - 'examples/Buecherkiste/**'
       - 'tests/test_buecherkiste_shared.js'
       - 'tests/test_buecherkiste_admin_store.cjs'
+      - 'tests/test_buecherkiste_recording*.cjs'
       - '.github/workflows/buecherkiste-audit.yml'
 permissions:
   contents: read
@@ -29,14 +31,13 @@ jobs:
           node --check examples/Buecherkiste/app.js
           node --check examples/Buecherkiste/admin/app.js
           node --check examples/Buecherkiste/admin/book-store.js
+          node --check examples/Buecherkiste/admin/book-recorder.js
       - name: Test book administration persistence
-        run: node --test tests/test_buecherkiste_admin_store.cjs
-      - name: Test administration in opaque-origin browser sandbox
+        run: node --test tests/test_admin_library.cjs tests/test_buecherkiste_admin_store.cjs tests/test_buecherkiste_recording.cjs tests/test_buecherkiste_recording_ui.cjs
+      - name: Test administration in the sandboxed browser
         env:
           MUPIBOX_RUN_BROWSER_SMOKE: '1'
-        run: |
-          command -v google-chrome || command -v chromium
-          python3 -m unittest discover -s tests -p test_buecherkiste_admin_browser.py -v
+        run: python -m unittest discover -s tests -p test_buecherkiste_admin_browser.py -v
       - name: Test additional SMB books and SDK
         run: node --test tests/test_buecherkiste_shared.js tests/test_sdk_shared.js
       - name: Check CSS brace and comment structure
@@ -145,7 +146,7 @@ jobs:
                       raise SystemExit('Unexpected app identifier')
                   if manifest.get('runtime') != 'web':
                       raise SystemExit('Unexpected app runtime')
-                  if manifest.get('permissions') != ['shared-assets', 'audio']:
+                  if manifest.get('permissions') != ['shared-assets', 'audio', 'storage', 'media-library', 'media-library-control', 'playback-control']:
                       raise SystemExit('Unexpected app permissions')
                   for name in sorted(names):
                       digest = hashlib.sha256(archive.read(name)).hexdigest()

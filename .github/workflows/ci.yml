@@ -9,12 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26.x'
+      - name: Enforce catalog version and publication policy
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/publish_catalog.py --check-pr "$BASE_SHA"
       - name: Validate Python packaging and security checks
         run: python3 -m unittest discover -s tests -v
       - name: Test new Community Suite board engines

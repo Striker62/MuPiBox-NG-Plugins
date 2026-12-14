@@ -21,6 +21,8 @@
   const get = id => document.getElementById(id);
   const panel = get('book-admin');
   let loadedId = null;
+  let bookLink;
+  let picker;
   let loadedRevision = null;
   let previous = null;
   const sdk = window.MuPiBoxAdminSDK;
@@ -31,12 +33,16 @@
   let selected = -1;
   let importing = false;
   let importVersion = 0;
-  let savedDraft = '';
-  function snapshot() {
-    return JSON.stringify([loadedId,get('admin-title').value,get('layout').value,get('editor-cover').checked,
-      pages.map(p => [p.path || p.file.name,p.file.size,p.text,p.displayText])]);
+  const fileIds = new WeakMap();let nextFileId = 0, cleanSnapshot = '';
+  function draftSnapshot() {
+    return JSON.stringify({bookLink,id:loadedId,title:get('admin-title').value,layout:get('layout').value,coverOnly:get('editor-cover').checked,
+      pages:pages.map(page => {
+        if (!fileIds.has(page.file)) fileIds.set(page.file,++nextFileId);
+        return {file:fileIds.get(page.file),path:page.path || '',text:page.text,displayText:page.displayText,recording:page.recording || null,libraryLink:page.libraryLink};
+      })});
   }
-  function dirty() { return snapshot() !== savedDraft; }
+  function markClean() { cleanSnapshot = draftSnapshot(); }
+  function hasUnsavedChanges() { return busy || importing || recordLocked || draftSnapshot() !== cleanSnapshot; }
   function confirmTrash(message,id='') {
     const dialog=get('confirm-dialog'), field=get('confirm-id'), submit=get('confirm-submit');
     get('confirm-message').textContent=message;
@@ -52,11 +58,89 @@
     });
   }
 
+  let recordLocked = false;
+  let inputSignature = '';
+  let recorder = window.BookRecorder.create(sdk, {update:renderRecording,lock:setRecordingLock});
+  function setRecordingLock(value) {
+    recordLocked = value;
+    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','editor-existing','admin-add','admin-new','admin-up','admin-down','admin-remove','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = busy || value;
+    get('admin-pages').inert = busy || value;
+    get('trash').disabled = busy || value || recordLocked || !loadedId;
+    get('trash-last').disabled = busy || value || recordLocked || !previous?.pages?.length;
+    if (!value && !busy) renderSelection();
+  }
+  function renderRecording() {
+    if (!recorder) return;
+    const state = recorder.snapshot;
+    const page = pages[selected],cover = get('editor-cover').checked && selected === 0;
+    const devices = JSON.stringify(state.inputs);
+    if (devices !== inputSignature) {
+      inputSignature = devices;get('audio-device').replaceChildren();
+      state.inputs.forEach((device,index) => {const option = document.createElement('option');option.value = String(index);option.textContent = (device.source === 'box' ? 'Box: ' : 'PC: ') + device.label;get('audio-device').append(option);});
+    }
+    const device = state.inputs[Number(get('audio-device').value)];
+    get('audio-format-label').hidden = device?.source !== 'browser';
+    get('audio-scan').disabled = !state.supported || state.scanning || state.locked;
+    get('audio-device').disabled = state.locked;get('audio-format').disabled = state.locked;
+    get('audio-start').disabled = !state.supported || state.locked || !device || !loadedId || !page?.path || busy || importing || recordLocked;
+    get('audio-start').textContent = page?.recording ? '● Neu aufnehmen' : '● Aufnehmen';
+    get('audio-stop').disabled = !state.active || state.command;
+    get('audio-cancel').disabled = !state.active || state.command;
+    get('audio-play').disabled = !state.supported || state.active || state.command || !(state.candidate || page?.recording);
+    get('audio-play-stop').disabled = !state.playing;
+    get('audio-adopt').hidden = get('audio-discard').hidden = !state.candidate;
+    get('audio-adopt').disabled = !state.candidate?.heard || state.command;
+    get('audio-discard').disabled = state.command;
+    get('audio-unassign').hidden = !page?.recording || Boolean(state.candidate);
+    get('audio-unassign').disabled = state.locked;
+    get('audio-assignment').textContent = page?.recording ? 'Zugeordnet: ' + page.recording.path : 'Noch keine eigene Aufnahme zugeordnet.';
+    get('audio-status').textContent = state.message || (!loadedId || !page?.path ? 'Das Buch zuerst speichern. Danach kannst du diese Seite einsprechen.' : cover ? 'Cover bereit. Du kannst zum Beispiel den Buchtitel einsprechen.' : 'Seite bereit. Mikrofon auswählen und aufnehmen.');
+    const clock = ms => {const seconds=Math.floor(Math.max(0,ms || 0)/1000);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');};
+    const pageLabel = cover ? 'Cover' : state.context?.number > 0 ? 'Seite ' + state.context.number : 'keine Buchseite';
+    get('audio-now').textContent = state.active ? (state.state === 'pending' ? 'Aufnahme bestätigen · ' : 'Aufnahme · ') + pageLabel : state.playing ? 'Wiedergabe · ' + pageLabel + (state.candidate ? ' · neue Aufnahme' : ' · gespeicherte Aufnahme') : 'Ausgewählt: ' + pageLabel;
+    get('audio-time').textContent = state.active ? clock(state.durationMs)+' / 02:00' : state.playbackDurationMs > 0 ? clock(state.playbackMs)+' / '+clock(state.playbackDurationMs) : 'Dauer: '+(state.candidate && state.durationMs > 0 ? clock(state.durationMs) : 'zum Ermitteln anhören');
+    get('audio-progress').max = state.active ? 120000 : state.playbackDurationMs || 1;
+    get('audio-progress').value = state.active ? state.durationMs : state.playbackMs;
+  }
+  function audioAction(id, action) {
+    get(id).onclick = async () => {try {await action();} catch (error) {get('audio-status').textContent = error.message;showError(error);} };
+  }
+  get('audio-device').onchange = renderRecording;
+  audioAction('audio-scan',()=>recorder.scan());
+  audioAction('audio-start',()=>recorder.start(Number(get('audio-device').value),get('audio-format').value));
+  audioAction('audio-stop',()=>recorder.stop());audioAction('audio-cancel',()=>recorder.cancel());
+  audioAction('audio-play',()=>recorder.play());audioAction('audio-play-stop',()=>recorder.stopPreview());
+  audioAction('audio-adopt',()=>recorder.adopt());audioAction('audio-unassign',()=>recorder.unassign());
+  get('audio-discard').onclick = () => {get('audio-discard-dialog').hidden = false;get('audio-discard-keep').focus();};
+  get('audio-discard-keep').onclick = () => {get('audio-discard-dialog').hidden = true;};
+  audioAction('audio-discard-yes',async()=>{await recorder.discard();get('audio-discard-dialog').hidden = true;});
+
   function message(text) {
     get('admin-message').textContent = text;
   }
 
+  function renderLibrary() {
+    const link=get('library-scope').value==='book'?bookLink:pages[selected]?.libraryLink;
+    get('library-assigned').textContent=link?'Zugeordnet: '+link.folderTitle+' · '+link.trackTitle:link===null?'Keine Zuordnung (gespeicherte alte Zuordnung wird ersetzt).':'Keine Admin-Zuordnung. Bisherige Box-Zuordnungen bleiben erhalten.';
+    get('library-choose').disabled=get('library-remove').disabled=busy||importing||recordLocked||!pages[selected];
+  }
+  get('library-scope').onchange=renderLibrary;
+  get('library-choose').onclick=async()=>{
+    if(busy||importing||recordLocked||!pages[selected])return;
+    const page=pages[selected],whole=get('library-scope').value==='book',id=loadedId;
+    const link=await (picker ||= window.AdminLibraryPicker.create(sdk)).open(whole?'das ganze Buch':get('admin-page-heading').textContent);
+    if(!link||busy||recordLocked||id!==loadedId||!pages.includes(page))return;
+    if(whole)bookLink=link;else page.libraryLink=link;renderLibrary();
+    message('Hörspiel vorgemerkt. Bitte das Buch speichern.');
+  };
+  get('library-remove').onclick=()=>{
+    if(busy||recordLocked||!pages[selected])return;
+    if(get('library-scope').value==='book')bookLink=null;else pages[selected].libraryLink=null;
+    renderLibrary();message('Entfernung vorgemerkt. Bitte das Buch speichern.');
+  };
+
   function renderSelection() {
+    renderLibrary();
     const page = pages[selected];
     get('admin-empty').hidden = Boolean(page);
     get('admin-page-editor').hidden = !page;
@@ -69,7 +153,7 @@
       get('display-text-editor').hidden = get('layout').value !== 'image-and-text';
       get('admin-display-text').value = page.displayText ?? page.text;
       const isCover = get('editor-cover').checked && selected === 0;
-      get('admin-page-text').disabled = isCover;
+      get('admin-page-text').disabled = false;
       if (isCover) get('admin-page-heading').textContent = 'Cover (00)';
       get('admin-text-count').textContent = Array.from(page.text).length + ' Zeichen';
     } else get('admin-image').removeAttribute('src');
@@ -78,6 +162,8 @@
     for (const button of get('admin-pages').children) {
       button.setAttribute('aria-current', String(Number(button.dataset.index) === selected));
     }
+    if (recordLocked) for (const id of ['admin-up','admin-down','admin-remove']) get(id).disabled = true;
+    recorder.setPage({bookId:loadedId,page,number:selected+1-(get('editor-cover').checked?1:0),isCover:get('editor-cover').checked&&selected===0,saved:Boolean(loadedId&&page?.path)});
     get('admin-page-count').textContent = pages.length + (pages.length === 1 ? ' Seite' : ' Seiten');
   }
 
@@ -111,11 +197,12 @@
   panel.addEventListener('keydown', event => {
     event.stopPropagation();
     if (event.key === 'Escape') {
-      if (!get('admin-discard').hidden) get('admin-keep').click();
+      if (!get('audio-discard-dialog').hidden) get('audio-discard-keep').click();
+      else if (!get('admin-discard').hidden) get('admin-keep').click();
 
     }
     if (event.key === 'Tab') {
-      const scope = get('admin-discard').hidden ? panel : get('admin-discard');
+      const scope = !get('audio-discard-dialog').hidden ? get('audio-discard-dialog') : get('admin-discard').hidden ? panel : get('admin-discard');
       const controls = Array.from(scope.querySelectorAll('button,input,textarea,[tabindex]'))
         .filter(node => !node.disabled && node.getClientRects().length);
       const first = controls[0], last = controls[controls.length - 1];
@@ -136,7 +223,7 @@
   get('admin-up').onclick = () => { selected = movePage(pages, selected, -1); renderPages(); };
   get('admin-down').onclick = () => { selected = movePage(pages, selected, 1); renderPages(); };
   get('admin-remove').onclick = async () => {
-    if (busy || importing || !pages[selected]) return;
+    if (recordLocked || busy || importing || !pages[selected]) return;
     if (!await confirmTrash('Seite aus dem Entwurf entfernen? Die Änderung wird mit „Buch speichern“ übernommen.')) return;
     if (selected === 0 && get('editor-cover').checked) get('editor-cover').checked = false;
     const [removed] = pages.splice(selected, 1);
@@ -146,7 +233,7 @@
   };
 
   function clearDraft() {
-    loadedId = null;
+    loadedId = null;bookLink=undefined;
     loadedRevision = null;
     previous = null;
     get('layout').value = 'full-page';
@@ -161,20 +248,20 @@
     get('admin-discard').hidden = true;
     updateFolder();
     renderPages();
-    savedDraft = snapshot();
+    markClean();
     message('Neuer Entwurf. Wähle die Bilder für dein Buch.');
     get('admin-title').focus();
   }
   function confirmDiscard(action) {
-    if (dirty()) {
+    if (hasUnsavedChanges()) {
       pendingAction = action;
       get('admin-discard-heading').textContent = 'Aktuellen Entwurf verlassen?';
       get('admin-discard').hidden = false;
       get('admin-keep').focus();
-    } else action();
+    } else return action();
   }
   get('admin-new').onclick = () => {
-    if (busy || importing) return;
+    if (recordLocked || busy || importing) return;
     confirmDiscard(() => {
       get('new-book').hidden=false;get('new-title').value='';get('new-slug').value='';get('new-title').focus();
     });
@@ -185,18 +272,18 @@
     if(event.key==='Enter'&&event.target.tagName==='INPUT'){event.preventDefault();get('new-submit').click()}
   };
   get('new-submit').onclick=async()=>{
-    if(busy||importing)return;
+    if(recordLocked||busy||importing)return;
     setBusy(true);
     try{
       const created=await store.createBook(get('new-title').value.trim(),get('new-slug').value.trim());
       clearDraft();loadedId=created.id;previous=created;loadedRevision=created.revision;
       get('admin-title').value=created.info.title;get('new-book').hidden=true;
-      updateFolder();savedDraft=snapshot();await loadLibrary();
+      updateFolder();markClean();await loadLibrary();
       message('Neues Buch angelegt. Jetzt Seitenbilder hinzufügen.');
     }catch(error){showError(error)}finally{setBusy(false)}
   };
   get('trash').onclick=async()=>{
-    if(busy||importing||!loadedId)return;
+    if(recordLocked||busy||importing||!loadedId)return;
     const id=loadedId;
     if(!await confirmTrash('Zum Verschieben bitte die Buch-ID eingeben: '+id,id)){message('Löschen abgebrochen.');return}
     setBusy(true);
@@ -204,8 +291,8 @@
     catch(error){showError(error)}finally{setBusy(false)}
   };
   get('trash-last').onclick=async()=>{
-    if(busy||importing||!previous?.pages.length)return;
-    if(dirty()){message('Bitte Änderungen zuerst speichern oder den Entwurf verwerfen.');return}
+    if(recordLocked||busy||importing||!previous?.pages.length)return;
+    if(hasUnsavedChanges()){message('Bitte Änderungen zuerst speichern oder den Entwurf verwerfen.');return}
     setBusy(true);
     try {
       if(!await confirmTrash('Letzte gespeicherte Seite wirklich in den Papierkorb verschieben?'))return;
@@ -280,7 +367,7 @@
     message(added + ' Bilder hinzugefügt.' + (rejected ? ' ' + rejected + ' Bilder konnten nicht geladen werden (Format oder Größenlimit).' : ''));
   };
   window.addEventListener('pagehide', () => {
-    importVersion++;
+    importVersion++;recorder.dispose();
     for (const page of pages) URL.revokeObjectURL(page.url);
   });
   // A restored browser page keeps File objects but needs fresh object URLs.
@@ -299,11 +386,12 @@
   }
   function setBusy(value) {
     busy = value;
-    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = value;
-    get('trash').disabled = value || !loadedId;
-    get('trash-last').disabled = value || !previous?.pages?.length;
+    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = value || recordLocked;
+    get('trash').disabled = value || recordLocked || !loadedId;
+    get('trash-last').disabled = value || recordLocked || !previous?.pages?.length;
+    renderLibrary();
     get('admin-page-editor').inert = value;
-    get('admin-pages').inert = value;
+    get('admin-pages').inert = value || recordLocked;
   }
   function showError(error) {
     const detail = error?.message || String(error || 'Unbekannter Fehler');
@@ -316,59 +404,59 @@
   }
   get('editor-error-close').onclick = () => { get('editor-error').hidden = true; };
   async function openBook(id) {
-    if (busy || importing || !id) return;
+    if (recordLocked || busy || importing || !id) return;
     setBusy(true);
     const incoming = [];
     try {
       const data = await store.load(id);
       for (const page of data.pages) {
         const file = new File([page.blob],page.path.split('/').pop(),{type:page.blob.type});
-        incoming.push({file,url:URL.createObjectURL(file),text:page.text,displayText:page.displayText,path:page.path});
+        incoming.push({file,url:URL.createObjectURL(file),text:page.text,displayText:page.displayText,path:page.path,recording:page.recording,libraryLink:page.libraryLink});
       }
       for (const page of pages) URL.revokeObjectURL(page.url);
       pages = incoming;
-      previous = data;
+      previous = data;bookLink=data.info.libraryBookLink;
       loadedId = id;
       loadedRevision = data.revision;
       selected = 0;
       get('admin-title').value = data.info.title;
       get('layout').value = data.info.layout || 'full-page';
-      savedDraft = ''; 
+
       get('editor-cover').checked = data.coverOnly;
-      updateFolder(); renderPages(); savedDraft = snapshot();
+      updateFolder(); renderPages(); markClean();
       get('editor-save-status').textContent = 'Buch geladen. Änderungen werden erst mit „Buch speichern“ übernommen.';
-      message('Seiten und Vorlesetexte geladen. Ein separates Cover hat keinen Vorlesetext.');
+      message('Seiten und Vorlesetexte geladen. Auch für das Cover kannst du Titel und Beschreibung eingeben.');
     } catch (error) {
       for (const page of incoming) URL.revokeObjectURL(page.url);
       showError(error);
-    } finally { setBusy(false); }
+    } finally { setBusy(false); renderSelection(); }
   }
   get('editor-load').onclick = () => {
-    if (busy || importing) return;
+    if (recordLocked || busy || importing) return;
     const id = get('editor-existing').value;
-    if (id) confirmDiscard(() => openBook(id)); else message('Bitte zuerst ein Buch auswählen.');
+    if (id) return confirmDiscard(() => openBook(id)); else message('Bitte zuerst ein Buch auswählen.');
   };
   get('editor-refresh').onclick = async () => {
-    if (busy || importing) return;
+    if (recordLocked || busy || importing) return;
     setBusy(true);
     try { await loadLibrary(); message('Bücherliste aktualisiert. Der Entwurf bleibt erhalten.'); }
-    catch (error) { showError(error); } finally { setBusy(false); }
+    catch (error) { showError(error); } finally { setBusy(false); renderSelection(); }
   };
   get('editor-cover').onchange = renderPages;
   get('editor-save').onclick = async () => {
-    if (busy || importing) return;
+    if (recordLocked || busy || importing) return;
     if (!store) { message('Die MuPiBox-Admin-SDK ist nicht verfügbar.'); return; }
     setBusy(true);
     get('editor-error').hidden = true;
     get('editor-save-status').textContent = 'Buch wird gespeichert …';
     try {
       const result = await store.save({id:get('admin-folder').value,title:get('admin-title').value,
-        pages,layout:get('layout').value,coverOnly:get('editor-cover').checked,previous},message);
+        bookLink,pages,layout:get('layout').value,coverOnly:get('editor-cover').checked,previous},message);
       loadedId = result.id;
       previous = result;
       pages.forEach((page,i) => { page.path = result.pages[i].path; });
       loadedRevision = result.revision;
-      savedDraft = snapshot();
+      markClean();
       get('editor-save-status').textContent = result.warning || 'Buch und index.json gespeichert.';
       message(result.warning || 'Gespeichert. Vorlesetexte bleiben vollständig erhalten.');
       if (result.warning) showError(result.warning);
@@ -377,11 +465,11 @@
     } catch (error) {
       const detail = showError(error);
       get('editor-save-status').textContent = 'Speichern fehlgeschlagen: ' + detail + ' – Der Entwurf bleibt geöffnet.';
-    } finally { setBusy(false); }
+    } finally { setBusy(false); renderSelection(); }
   };
   window.addEventListener('beforeunload',event => {
-    if (dirty()) { event.preventDefault(); event.returnValue = ''; }
+    if (hasUnsavedChanges()) { event.preventDefault(); event.returnValue = ''; }
   });
-  updateFolder(); renderPages(); savedDraft = snapshot();
+  updateFolder(); renderPages(); markClean();
   loadLibrary().catch(showError);
 })();

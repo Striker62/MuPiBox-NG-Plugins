@@ -14,3 +14,8 @@ A browser-only plugin host is available starting with MuPiBox-NG **0.2.0-alpha.1
 By contributing code here, you agree to publish it under this repository's MIT license. Individual external app authors may pick their own licenses.
 
 For inclusion in the optional built-in app catalog, see [catalog/README.md](catalog/README.md). A normal PR is not a trusted release. Only curated, reviewed .mupiapp packages published by the MuPiBox-NG-Plugins maintainers in this repository’s official GitHub Releases can be added. Always provide artifact SHA-256 and matching permissions.
+
+
+## Automatic official catalog publication
+
+For curated apps, bump the manifest version when runtime code or assets change. New apps must be explicitly classified in `tools/publish_catalog.py` during review, including the build recipe and compatible permissions feed. CI rejects unclassified examples or missing version bumps. After merge into main and successful CI, GitHub Actions publishes the verified packages and updates the catalog automatically. Do not manually edit an artifact digest or upload an unreviewed binary. Developer demos, signed Lost Notes releases, and themes keep their separate publication policies.

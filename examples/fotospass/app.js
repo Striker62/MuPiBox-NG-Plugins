@@ -233,12 +233,12 @@ function restore(state){
  renderStickers();controls();
 }
 // Render only the background photo. Paint and accessories remain independent.
-let imageSource=null,imageView={zoom:1,x:0,y:0,mirror:false},imageDrag=null;
+let imageSource=null,brightnessSource=null,brightnessGamma=null,imageView={zoom:1,x:0,y:0,mirror:false,gamma:1},imageDrag=null;
 const imagePointers=new Map();let imageGesture=null;
 function resetImageSource(source,mirror=false){
  imageSource=document.createElement('canvas');imageSource.width=photo.width;imageSource.height=photo.height;
  imageSource.getContext('2d').drawImage(source,0,0);
- imageView={zoom:1,x:0,y:0,mirror};clearImageGesture();renderImageView();
+ brightnessSource=null;brightnessGamma=null;imageView={zoom:1,x:0,y:0,mirror,gamma:1};clearImageGesture();renderImageView();
 }
 function renderImageView(){
  if(!imageSource)return;
@@ -247,9 +247,30 @@ function renderImageView(){
  photoCtx.clearRect(0,0,w,h);photoCtx.fillStyle='#fff';photoCtx.fillRect(0,0,w,h);
  photoCtx.save();photoCtx.translate(w/2+imageView.x*w,h/2+imageView.y*h);
  photoCtx.scale(imageView.mirror?-imageView.zoom:imageView.zoom,imageView.zoom);
- photoCtx.drawImage(imageSource,-w/2,-h/2,w,h);photoCtx.restore();
+ photoCtx.drawImage(correctedImage(),-w/2,-h/2,w,h);photoCtx.restore();
+ $('photo-brightness').value=String(imageView.gamma || 1);
+ $('brightness-value').textContent=Math.round((imageView.gamma || 1)*100)+' %';
 
 }
+// Cache the corrected source so zoom/pan do not repeat full-image pixel work.
+function correctedImage(){
+ const gamma=imageView.gamma || 1;
+ if(gamma===1)return imageSource;
+ if(brightnessSource&&brightnessGamma===gamma)return brightnessSource;
+ const adjusted=document.createElement('canvas');adjusted.width=imageSource.width;adjusted.height=imageSource.height;
+ const c=adjusted.getContext('2d'),source=imageSource.getContext('2d').getImageData(0,0,adjusted.width,adjusted.height);
+ source.data.set(window.PhotoBrightness.adjustPixels(source.data,gamma));
+ c.putImageData(source,0,0);brightnessSource=adjusted;brightnessGamma=gamma;return adjusted;
+}
+let brightnessEditing=false,brightnessFrame=null;
+$('photo-brightness').addEventListener('input',()=>{
+ if(!frozen||mode!=='photo'||saving)return;
+ if(!brightnessEditing){saveHistory();brightnessEditing=true}
+ imageView.gamma=Math.max(1,Math.min(2.5,Number($('photo-brightness').value)||1));
+ photoDirty=true;++photoRevision;
+ if(brightnessFrame===null)brightnessFrame=requestAnimationFrame(()=>{brightnessFrame=null;renderImageView()});
+});
+$('photo-brightness').addEventListener('change',()=>{brightnessEditing=false});
 function clearImageGesture(){imagePointers.clear();imageGesture=null;imageDrag=null}
 function imagePosition(point){
  const r=canvas.getBoundingClientRect(),box=photoBox();

@@ -30,6 +30,50 @@ function draft(loaded) {
   return {id:loaded.id,title:loaded.info.title,coverOnly:loaded.coverOnly,previous:loaded,
     pages:loaded.pages.map(page=>({...page,file:new File([page.blob],page.path.split('/').pop()),text:page.text}))};
 }
+
+test('the real admin script order loads library references before saving assigned pages',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const root=path.join(__dirname,'../examples/Buecherkiste/admin');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1]);
+ assert.ok(scripts.indexOf('library-reference.js')<scripts.indexOf('book-store.js'));
+ const context=vm.createContext({window:{},Blob,File,TextEncoder,console});
+ for(const name of scripts)vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
+ const f=fixture(),store=context.window.BookStore.create(f.sdk),input=draft(await store.load('buch'));
+ const link={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ input.bookLink=link;input.pages[1].libraryLink=link;await store.save(input);
+ const loaded=await store.load('buch');assert.equal(loaded.info.libraryBookLink.trackId,link.trackId);assert.equal(loaded.pages[1].libraryLink.trackId,link.trackId);
+});
+
+test('missing reference dependency rejects saving before writing any file',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const context=vm.createContext({window:{},Blob,File,TextEncoder,console});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../examples/Buecherkiste/admin/book-store.js'),'utf8'),context);
+ const f=fixture(),store=context.window.BookStore.create(f.sdk),input=draft(await store.load('buch'));
+ input.pages[1].libraryLink={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ await assert.rejects(store.save(input),/Hörspiel-Zuordnungen prüfen:.*Bibliotheksdatei/);assert.equal(f.writes.length,0);
+});
+
+test('stable library references follow reordered pages, reopen, and remove without deleting media',async()=>{
+ const f=fixture(),input=draft(await f.store.load('buch'));
+ const link={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:23,trackTitle:'Tag 24',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ input.bookLink=link;input.pages[1].libraryLink=link;input.pages[2].libraryLink=null;
+ [input.pages[1],input.pages[2]]=[input.pages[2],input.pages[1]];
+ await f.store.save(input);const reopened=await f.store.load('buch');
+ assert.deepEqual(reopened.info.libraryBookLink,link);assert.equal(reopened.pages[1].libraryLink,null);assert.deepEqual(reopened.pages[2].libraryLink,link);
+ const removed=draft(reopened);removed.bookLink=null;removed.pages[2].libraryLink=null;await f.store.save(removed);
+ const final=await f.store.load('buch');assert.equal(final.info.libraryBookLink,null);assert.equal(final.pages[2].libraryLink,null);
+ assert.ok(f.data.has('books/buch/images/01.jpg'));
+});
+test('cover text and recording survive saving and reopening without shifting page texts',async()=>{
+  const f=fixture(),input=draft(await f.store.load('buch'));
+  f.put('books/buch/audio/cover.ogg',new Blob(['audio']));
+  const item={path:'audio/cover.ogg',revision:f.data.get('books/buch/audio/cover.ogg').revision,size:5};
+  input.pages[0].text='Mein Buchtitel';input.pages[0].recording=item;
+  const saved=await f.store.save(input),reopened=await f.store.load('buch');
+  assert.equal(reopened.pages[0].text,'Mein Buchtitel');assert.deepEqual(reopened.pages[0].recording,item);
+  const tts=JSON.parse(await f.data.get('books/buch/'+saved.info.tts).blob.text());
+  assert.deepEqual(tts.pages,[{text:'Lang '.repeat(500)},{text:''}]);
+});
 test('cover is separate; mixed extensions, blanks and long texts retain their mapping',async()=>{
   const f=fixture(), loaded=await f.store.load('buch');
   assert.equal(loaded.coverOnly,true);
@@ -88,6 +132,41 @@ test('read-only failures name the saving step and retain the published book',asy
     return true;
   });
   assert.equal(f.data.get('books/buch/book.json'),original);
+});
+
+test('page recordings are stored separately from unchanged TTS and follow reordered images',async()=>{
+  const f=fixture();f.put('books/buch/audio/a.ogg',new Blob(['audio']));
+  const item={path:'audio/a.ogg',revision:f.data.get('books/buch/audio/a.ogg').revision,size:5};
+  const loaded=await f.store.load('buch'),input=draft(loaded);input.pages[1].recording=item;
+  [input.pages[1],input.pages[2]]=[input.pages[2],input.pages[1]];
+  const saved=await f.store.save(input),updated=await f.store.load('buch');
+  assert.equal(updated.pages[0].recording,null);assert.equal(updated.pages[1].recording,null);
+  assert.deepEqual(updated.pages[2].recording,item);
+  assert.deepEqual(saved.info.pageRecordings[saved.pages[2].path],item);
+  const tts=JSON.parse(await f.data.get('books/buch/'+saved.info.tts).blob.text());
+  assert.deepEqual(tts.pages,[{text:''},{text:'Lang '.repeat(500)}]);
+  assert.ok(f.data.has('books/buch/images/01.jpg'));assert.ok(f.data.has('books/buch/audio/a.ogg'));
+});
+
+test('unsafe or changed recordings cannot publish book metadata',async()=>{
+  const f=fixture(),loaded=await f.store.load('buch'),input=draft(loaded);
+  input.pages[1].recording={path:'../other.ogg',revision:'1',size:5};
+  await assert.rejects(f.store.save(input),/Ungültige Seitenaufnahme/);assert.equal(f.writes.length,0);
+  f.put('books/buch/audio/a.ogg',new Blob(['audio']));
+  input.pages[1].recording={path:'audio/a.ogg',revision:'outdated',size:5};
+  await assert.rejects(f.store.save(input),/zwischenzeitlich geändert/);assert.equal(f.writes.length,0);
+});
+
+test('failed metadata replacement keeps previous recording assignment and its audio file',async()=>{
+  const f=fixture();f.put('books/buch/audio/old.ogg',new Blob(['old']));f.put('books/buch/audio/new.ogg',new Blob(['new']));
+  const info=JSON.parse(await f.data.get('books/buch/book.json').blob.text());
+  info.pageRecordings={'images/01.jpg':{path:'audio/old.ogg',revision:f.data.get('books/buch/audio/old.ogg').revision,size:3}};
+  f.put('books/buch/book.json',info);const before=f.data.get('books/buch/book.json');
+  const input=draft(await f.store.load('buch'));
+  input.pages[1].recording={path:'audio/new.ogg',revision:f.data.get('books/buch/audio/new.ogg').revision,size:3};
+  const write=f.sdk.files.write;f.sdk.files.write=async(path,...args)=>{if(path==='books/buch/book.json')throw Error('409');return write(path,...args);};
+  await assert.rejects(f.store.save(input),/409/);
+  assert.equal(f.data.get('books/buch/book.json'),before);assert.ok(f.data.has('books/buch/audio/old.ogg'));assert.ok(f.data.has('books/buch/audio/new.ogg'));
 });
 
 test('new-book form can create an empty book, rejects duplicate IDs and propagates write failures',async()=>{

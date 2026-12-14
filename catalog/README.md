@@ -15,12 +15,12 @@ You can develop in your own repository without NG core access. For inclusion in 
 1. Open an issue here explaining the app, screenshots, open-source license and why requested permissions are needed.
 2. Submit a Pull Request with your source code (e.g. under `examples/<app>`) or a documented reviewable external source repository and a tested `.mupiapp` package.
 3. Maintainers review code, permissions, licensing, accessibility, offline use and security. **Only maintainers can publish artifacts to the official trusted GitHub Releases area.**
-4. After a trusted Release asset is published, submit or update the `catalog/apps.json` entry, with its exact Release tag, asset filename, digest and matching manifest metadata.
-5. CI validates the catalog's structure; a maintainer confirms the Release asset and may reject or remove entries. A PR is **not** automatically installed on any box.
+4. For a new app, classify it in `tools/publish_catalog.py` (curated build or explicitly excluded developer demo); select the compatible feed and required permissions. Increase the manifest version for app runtime changes; CI enforces this for PRs targeting main.
+5. After merge into **main** and successful SDK/example CI, the publication workflow builds the reviewed source, validates the packages, publishes a trusted GitHub prerelease, checks GitHub's SHA-256 asset digests, and commits the matching catalog entries and dates. A failed build, invalid package or mismatching digest never updates the catalog. A PR is **not** automatically installed on any box.
 
 ### Maintenance
 
-On new versions, upload the vetted artifact as an official Release asset, then update `version`, `releaseTag`, `asset`, and `sha256`. Do not change app IDs. Installed versions are only updated after user confirmation. Manual `.mupiapp` upload remains available to developers independently of catalog review.
+New versions of enrolled apps are published automatically by `.github/workflows/publish-catalog.yml`. Only merged main is eligible; approving or closing a PR without merging is insufficient. A maintainer can rerun the workflow or manually dispatch it on main. Catalog updates use a normal non-force push; a newer main commit takes precedence. Never overwrite an existing Release asset. The signed Lost Notes catalog and separately curated themes remain on their dedicated publication paths. Do not change app IDs. Installed versions are only updated after user confirmation. Manual `.mupiapp` upload remains available to developers independently of catalog review.
 
 The catalog only lists **curated official copies** of apps; do not link arbitrary third-party URLs because this would bypass the host's download allowlist.
 
@@ -38,8 +38,8 @@ approval of newly requested permissions when a new release is installed.
 als UTC-ISO-8601-Zeitstempel. `publishedAt` ist die erste Aufnahme in
 `apps.json`, `updatedAt` der letzte Commit, der deren Katalogeintrag
 geändert hat. Die Werte wurden aus der Git-Historie des Katalogs ermittelt.
-Bei jeder neuen Veröffentlichung oder Änderung der App sind die Werte in
-`app-dates.json` zu pflegen; das erste Veröffentlichungsdatum bleibt gleich.
+Bei jeder automatischen Veröffentlichung werden die Werte in
+`app-dates.json` gepflegt; das erste Veröffentlichungsdatum bleibt gleich.
 Der neue Aktualisierungswert entspricht dem Commit-Zeitpunkt der Katalogänderung.
 Diese Daten dienen **nur der Sortierung** und werden nicht zur Prüfung des
 heruntergeladenen Pakets verwendet.
