@@ -44,7 +44,7 @@ BUILDS = {
 }
 # These examples are intentionally not official installable catalog entries.
 EXCLUDED = {
-    "mupi-escape",
+    "mupi-escape", "mupi-wochenplan",
     "admin-audio-recording-demo", "admin-settings-demo", "photo-library-demo",
     "qtquick-scene-demo", "mupi-run", "mupi-links", "mupi-homeassistant",
 }

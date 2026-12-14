@@ -1,0 +1,74 @@
+"""Exercise shipped weekly planner UI with mocked public runtime/admin SDKs."""
+import functools,json,os,re,subprocess,tempfile,threading
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];APP=ROOT/'examples/mupi-wochenplan'
+EDGE=Path(os.environ.get('MUPIBOX_TEST_BROWSER',r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'))
+MOCK=r"""
+const el=id=>document.getElementById(id),assert=(v,m)=>{if(!v)throw Error(m)},sleep=ms=>new Promise(r=>setTimeout(r,ms)),settle=async()=>{for(let i=0;i<30;i++)await Promise.resolve()},wait=async p=>{for(let i=0;i<700;i++){if(p())return;await sleep(20)}throw Error('timeout '+(el('status')||el('message'))?.textContent)};
+let data=null,writes=0,failWrites=false,failLoad=TEST_CASE==='failed-load',speech=[],events={},exitCalls=0,adminValue={title:'Finns Woche',voice:true,labels:true,ownerData:'keep'},revision='r1',saveCalls=0,failAdmin=false,fileWrites=0,files=new Map();
+const configValue={title:'Finns Woche',voice:true,labels:true,templateStamp:'v2',template:[[{magnet:'arzt',time:'09:00'}],[],[],[],[],[],[]]};
+window.MuPiBoxSDK={isHosted:true,config:{get:async()=>structuredClone(configValue)},storage:{get:async()=>{if(failLoad)throw Error('test read failed');return structuredClone(data)},set:async(k,v)=>{writes++;if(failWrites)throw Error('test write failed');data=structuredClone(v)}},on:(name,fn)=>events[name]=fn,exit:async()=>exitCalls++,shared:{read:async path=>{if(!files.has(path))throw Error('missing image');return files.get(path)}},tts:{status:async()=>({available:true}),stop:async()=>true,speak:async text=>{speech.push(text);return {done:true}}}};
+window.MuPiBoxAdminSDK={settings:{get:async()=>({value:structuredClone(adminValue),revision}),set:async(v,options)=>{saveCalls++;assert(options.expectedRevision===revision,'revision missing');if(failAdmin)throw Error('test admin save failed');adminValue=structuredClone(v);revision='r'+(saveCalls+1);}},files:{write:async(path,blob,options)=>{fileWrites++;assert(options.expectedRevision==='','file overwrite attempted');assert(path.startsWith('magnete/'),'out of scope upload');files.set(path,blob);return {revision:'file1'};},read:async path=>({blob:files.get(path)})}};
+window.addEventListener('error',event=>parent.postMessage('FAIL exception '+event.message,'*'));
+"""
+RUNTIME=r"""
+(async()=>{try{
+if(TEST_CASE==='failed-load'){await wait(()=>!el('retry').hidden);assert(writes===0,'failed load overwrote storage');assert(el('content').inert,'editing active after failed load');failLoad=false;el('retry').click();}
+await wait(()=>!el('content').inert);assert(el('board').querySelectorAll('.day').length===7,'missing weekday columns');assert(speech.length===0,'speech without user action');
+function layout(){assert(document.documentElement.scrollWidth<=innerWidth+1,'horizontal overflow');assert(document.body.scrollHeight<=innerHeight+1,'vertical overflow');const board=el('board').getBoundingClientRect();assert(board.height>80,'board too short');for(const n of document.querySelectorAll('.bank-card')){const r=n.getBoundingClientRect();assert(r.width>=44&&r.height>=44,'magnet too small');assert(r.bottom<=innerHeight,'magnet below screen');}}
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));layout();assert(!document.querySelector('.bank-card.selected'),'unselected bank marked');
+const bank=id=>el('magnets').querySelector('[data-magnet="'+id+'"]'),day=n=>el('board').querySelector('[data-day="'+n+'"]'),placed=id=>el('board').querySelector('[data-item="'+id+'"]');
+bank('kita').click();day(1).querySelector('.empty').click();await wait(()=>data?.days[1].length===1);const first=data.days[1][0].id;bank('kita').click();day(2).querySelector('.empty').click();await wait(()=>data.days[2].length===1);assert(data.days[2][0].id!==first,'copies share identity');
+placed(first).click();el('time').click();el('time-value').value='15:30';el('time-save').click();await wait(()=>data.days[1][0].time==='15:30');
+const source=placed(first),dest=day(4).querySelector('.empty'),box=source.getBoundingClientRect(),target=dest.getBoundingClientRect();source.setPointerCapture=()=>{};source.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:7,button:0,clientX:box.left+box.width/2,clientY:box.top+box.height/2}));document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:7,clientX:target.left+target.width/2,clientY:target.top+target.height/2}));assert(document.querySelector('.drag-ghost'),'drag ghost missing');document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,clientX:target.left+target.width/2,clientY:target.top+target.height/2}));await wait(()=>data.days[4].some(v=>v.id===first));assert(data.days[4].find(v=>v.id===first).time==='15:30','drag lost time');assert(!document.querySelector('.drag-ghost'),'drag ghost stuck');await sleep(450);
+el('undo').click();await wait(()=>data.days[1].some(v=>v.id===first));placed(first).click();el('remove').click();await wait(()=>data.days[1].length===0);el('undo').click();await wait(()=>data.days[1].length===1);
+el('today').click();assert(el('board').classList.contains('detail'),'day view missing');assert(el('board').querySelectorAll('.day').length===1,'day view has seven columns');el('day-next').click();el('overview').click();assert(el('board').querySelectorAll('.day').length===7,'overview not restored');layout();
+events['lifecycle.pause']();assert(!el('pause').hidden&&el('content').inert,'pause does not block editing');events['lifecycle.resume']?.();assert(!el('pause').hidden,'unexpected automatic resume');el('resume').click();assert(!el('content').inert,'resume stuck');
+failWrites=true;bank('kita').click();day(5).querySelector('.empty').click();await wait(()=>!el('retry').hidden);const retained=day(5).querySelectorAll('.slot-card').length;assert(retained===1,'failed save lost visible plan');failWrites=false;el('retry').click();await wait(()=>data.days[5].length===1&&el('retry').hidden);
+el('menu').click();el('clear-week').click();assert(el('confirm').open,'clear lacks confirmation');el('confirm-no').click();assert(data.days[1].length===1,'cancel cleared plan');el('menu').click();el('clear-week').click();el('confirm-yes').click();await wait(()=>data.days.flat().length===0);el('undo').click();await wait(()=>data.days[1].length===1);
+el('menu').click();el('apply-template').click();el('confirm-yes').click();await wait(()=>data.days.flat().length===1&&data.days[0][0]?.magnet==='arzt');assert(data.days.flat().length===1,'template merged instead of replaced');
+el('voice').click();await settle();const spoken=speech.length;bank('kita').click();await sleep(60);assert(speech.length===spoken,'muted tap spoke');el('read-day').click();await wait(()=>speech.length>spoken);assert(speech.at(-1).length>0,'empty day speech');
+if(TEST_CASE==='preview'){
+ el('cancel-select').click();for(let d=0;d<5;d++){bank('kita').click();day(d).querySelector('.empty').click();}
+ el('categories').querySelector('[data-category="familie"]').click();for(let d=5;d<7;d++){el('magnets').querySelector('[data-magnet="familie"]').click();day(d).querySelector('.empty').click();}
+ el('categories').querySelector('[data-category="freizeit"]').click();for(const [id,d]of [['spielplatz',1],['schwimmen',5],['freunde',3]]){el('magnets').querySelector('[data-magnet="'+id+'"]').click();day(d).querySelector('.empty').click();}await sleep(150);
+}
+parent.postMessage('PASS','*');
+}catch(e){parent.postMessage('FAIL '+e.message,'*')}})();
+"""
+ADMIN=r"""
+(async()=>{try{
+await wait(()=>!el('add').disabled);assert(el('magnet-list').children.length===35,'builtins missing');el('add').click();const id=el('magnet-list').querySelector('.selected').dataset.id;el('name').value='Musikschule';el('name').dispatchEvent(new Event('input'));el('category').value='termine';el('category').dispatchEvent(new Event('change'));
+const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;canvas.getContext('2d').fillRect(0,0,2,2);const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],'test.png',{type:'image/png'}));el('picture').files=transfer.files;el('picture').dispatchEvent(new Event('change'));await wait(()=>!el('save').disabled&&el('preview').querySelector('img'));
+assert(fileWrites===0,'upload before save');el('tab-template').click();el('template-day').value='3';el('template-magnet').value=id;el('template-time').value='14:00';el('template-add').click();assert(el('template-days').children[3].querySelectorAll('.template-row').length===1,'template row missing');el('save').click();await wait(()=>el('message').textContent.startsWith('Gespeichert.'));assert(fileWrites===1,'image upload missing');const own=adminValue.magnets.find(v=>v.id===id);assert(own.name==='Musikschule'&&own.category==='termine','own magnet lost');assert(own.image.startsWith('magnete/'),'image not linked');assert(adminValue.template[3][0].magnet===id&&adminValue.template[3][0].time==='14:00','template lost');assert(adminValue.ownerData==='keep','unrelated settings overwritten');assert(adminValue.templateStamp!=='start','template change stamp missing');
+el('tab-magnets').click();el('name').value='Mein Entwurf';el('name').dispatchEvent(new Event('input'));failAdmin=true;el('save').click();await wait(()=>el('message').textContent.includes('test admin save failed'));assert(el('name').value==='Mein Entwurf','failed save lost draft');failAdmin=false;revision='changed-elsewhere';const calls=saveCalls;el('save').click();await wait(()=>el('message').textContent.includes('woanders'));assert(saveCalls===calls,'conflict overwritten');assert(el('name').value==='Mein Entwurf','conflict lost draft');
+el('reload').click();assert(el('confirm').open,'reload has no dirty confirmation');el('confirm-no').click();assert(el('name').value==='Mein Entwurf','cancel discarded draft');parent.postMessage('PASS','*');
+}catch(e){parent.postMessage('FAIL '+e.message,'*')}})();
+"""
+class Handler(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def do_GET(self):
+  if self.path=='/__week_probe__.html':
+   body=self.server.page;self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+  else:super().do_GET()
+
+def run(case,width,height):
+ app=APP/'admin' if case=='admin' else APP
+ server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(app)));thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+ try:
+  source=(app/'index.html').read_text(encoding='utf-8');source=source.replace('<head>','<head><base href="http://127.0.0.1:'+str(server.server_port)+'/">')
+  for file in re.findall(r'<script src="([^"]+)"></script>',source):
+   code='' if file=='mupibox-sdk.js' else (app/file).read_text(encoding='utf-8');source=source.replace('<script src="'+file+'"></script>','<script>'+code+'</script>')
+  source=source.replace('<body>','<body><script>const TEST_CASE='+json.dumps(case)+';'+MOCK+'</script>');source=source.replace('</body>','<script>'+(ADMIN if case=='admin' else RUNTIME)+'</script></body>')
+  outer='<!doctype html><body style="margin:0"><iframe id="frame" sandbox="allow-scripts" style="display:block;border:0;width:'+str(width)+'px;height:'+str(height)+'px"></iframe><script>window.addEventListener("message",e=>document.body.dataset.result=e.data);document.getElementById("frame").srcdoc='+json.dumps(source).replace('</',r'<\/')+'</script>'
+  server.page=outer.encode('utf-8');out=ROOT/'dist';out.mkdir(exist_ok=True)
+  with tempfile.TemporaryDirectory(ignore_cleanup_errors=True)as tmp:
+   args=['node','--experimental-websocket',str(ROOT/'tests/wochenplan_browser_driver.cjs'),str(EDGE),'http://127.0.0.1:'+str(server.server_port)+'/__week_probe__.html',str(Path(tmp)/'profile'),str(width),str(height),str(out/f'wochenplan-{case}-{width}x{height}.png')]
+   r=subprocess.run(args,capture_output=True,encoding='utf-8',errors='replace',timeout=65);lines=[v for v in r.stdout.splitlines()if v.startswith('{')];data=json.loads(lines[-1])if lines else {};result=data.get('outcome','NO RESULT');print(case,width,height,result,flush=True)
+   if result!='PASS':raise RuntimeError(result+' '+r.stderr[-4000:])
+ finally:server.shutdown();server.server_close();thread.join()
+
+def main():
+ for args in [('runtime',800,480),('runtime',480,320),('failed-load',800,480),('admin',1000,800)]:run(*args)
+if __name__=='__main__':main()

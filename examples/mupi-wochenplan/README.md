@@ -1,0 +1,54 @@
+# MuPi-Wochenplan
+
+Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
+
+**Stand:** 0.1.0-beta.1 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+
+## Auf der Tafel
+
+- Sieben Spalten von Montag bis Sonntag. Der heutige Tag wird hervorgehoben.
+- 35 Bildmagnete in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
+- Magnete ziehen und ablegen oder einen Magneten antippen und danach auf einen Tag tippen. Ein Magnet kann mehrfach verwendet werden.
+- Bereits gesetzte Magnete auf andere Tage verschieben, mit den Pfeiltasten im Auswahlbereich umsortieren oder zurücklegen.
+- Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
+- Den Tagesnamen antippen, um den Tag groß anzusehen. Die Sonne öffnet den heutigen Tag, das Raster die gesamte Woche.
+- Optionale Uhrzeit pro gesetztem Magneten; keine Erinnerungsalarme.
+- Vorlesen beim bewussten Antippen und eine Taste zum Vorlesen des ausgewählten Tages bzw. des heutigen Tages.
+- Änderungen werden auf der Box gespeichert und können über den gebogenen Pfeil rückgängig gemacht werden (bis zu 20 Schritte während der laufenden Sitzung).
+
+Die Woche wiederholt sich wie bei einer echten Magnettafel. Es gibt keinen automatischen Wochenwechsel, kein selbsttätiges Leeren und keine Punkte oder Belohnungen. Die App startet ohne Sprachansage.
+
+## Web-Verwaltung
+
+In der MuPiBox-Administration **Community-Apps → MuPi-Wochenplan → App-Verwaltung öffnen**.
+
+Unter **Magnete** stehen Überschrift, Vorlesen, Beschriftungen, Kategorien, Verfügbarkeit und Namen zur Verfügung. Bis zu 24 eigene Magnete können ergänzt werden. PNG, JPEG oder WebP mit höchstens 2 MB und 4 Megapixeln können als eigene Magnetbilder hochgeladen werden.
+
+Unter **Wochenvorlage** lässt sich eine typische Woche mit Magneten und optionalen Uhrzeiten vorbereiten. Eine Beispielwoche kann in den Entwurf geladen werden. Nach **Alles speichern** das Spiel schließen und neu öffnen.
+
+Die Vorlage wird beim ersten Start verwendet. Spätere Vorlagenänderungen überschreiben den Kinderplan nicht automatisch. Im Spiel kann die Vorlage bewusst über das Menü geladen werden; vor dem Ersetzen erscheint eine Bestätigung. Auch das Leeren einer Woche wird bestätigt und bleibt rückgängig machbar.
+
+Ausgeschaltete Magnete verschwinden aus der Schublade, bleiben aber auf bereits geplanten Tagen erhalten. Eigene Bilddateien werden beim Austauschen oder Ausblenden nicht automatisch gelöscht. Bei Speicherfehlern bleibt der Entwurf erhalten; konkurrierende Änderungen werden über eine Revision erkannt.
+
+## Speicher und eigene Bilder
+
+App-ID: `community.mupi-wochenplan`. Der gemeinsame Kinderplan der Box liegt im eigenen SDK-Speicher unter `week-plan-v1`; getrennte Kinderprofile und eine Planhistorie über mehrere Wochen sind nicht enthalten.
+
+Eigene Bilder liegen ausschließlich unter `CommunityApps/community.mupi-wochenplan/magnete/`. Die Web-Verwaltung schreibt neue, eindeutige Dateinamen und überschreibt vorhandene Dateien nicht. Keine externen Bild-URLs, keine Unterordner außerhalb dieses App-Bereichs. Ohne Zugriff auf ein eigenes Bild bleibt ein Ersatzsymbol sichtbar. Für den ersten Test ist kein eigener Inhalt erforderlich.
+
+Spielrechte: `storage`, `audio`, `shared-assets`. Verwaltungsrechte: `settings.read`, `settings.write`, `files.read`, `files.write`, begrenzt auf `magnete`. Die App verwendet keine Kamera, kein Mikrofon, keine Musikplayer-Steuerung und keine privaten Core-APIs. Die TTS-Stimme der Box muss für Sprachansagen eingerichtet sein; ohne Ton bleibt die Tafel bedienbar.
+
+Bei einer Unterbrechung pausiert die Bedienung. Fortsetzen erfolgt über **Weitermachen**. Bei einem Speicherfehler bleibt der aktuelle Plan sichtbar und kann erneut gespeichert werden. Die App meldet fehlgeschlagenes Laden, statt einen unbekannten gespeicherten Plan automatisch zu ersetzen.
+
+## Installation
+
+Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Paket auswählen** installieren und die angezeigten App- und Verwaltungsrechte freigeben. Alle mitgelieferten Magnete und das Cover sind lokal im Paket enthalten. Herkunft: [ARTWORK.md](ARTWORK.md), Code-Lizenz: [LICENSE.txt](LICENSE.txt).
+
+## Entwicklung
+
+Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
+
+```sh
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta1.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta1.mupiapp
+```
