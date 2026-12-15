@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.3 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.4 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -13,7 +13,7 @@ Die App startet mit der großen Wochenübersicht **ohne Magnet-Schubladen**. Tag
 ## Auf der Tafel
 
 - Sieben Spalten von Montag bis Sonntag. Der heutige Tag wird hervorgehoben.
-- 35 Bildmagnete in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
+- 35 bunte, plastisch gestaltete Bildmagnete im Stil des MuPi-Covers, in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
 - Magnete ziehen und ablegen oder einen Magneten antippen und danach auf einen Tag tippen. Ein Magnet kann mehrfach verwendet werden.
 - Bereits gesetzte Magnete auf andere Tage verschieben, mit den Pfeiltasten im Auswahlbereich umsortieren oder zurücklegen.
 - Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
@@ -61,3 +61,6 @@ python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta1.mupiapp
 
 
 Sprachausgabe in der Webansicht wird über die Box ausgegeben. Deshalb ist die Voreinstellung aus. Die bewusste Vorlesetaste funktioniert weiterhin. Eine zuvor ausdrücklich gespeicherte Vorlese-Einstellung bleibt erhalten; gegebenenfalls in der Web-Verwaltung einmal ausschalten und speichern.
+
+
+Die mitgelieferten Magnetbilder sind Teil des App-Pakets und funktionieren auch in der Webansicht ohne Zugriff auf lokale Nutzerdaten. Vorhandene Pläne, Bezeichnungen und eigene Bilder bleiben beim Update erhalten.
