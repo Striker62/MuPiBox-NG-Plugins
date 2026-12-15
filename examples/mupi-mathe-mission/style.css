@@ -3,3 +3,14 @@
 .answer-line input{flex:1;width:0}.answer-line strong{flex:0 0 auto;max-width:none;white-space:nowrap;overflow-wrap:normal}.brand-avatar{height:36px;width:36px;object-fit:contain;border-radius:9px;border:1px solid #718c8e66;flex-shrink:0}@media(max-height:400px){.brand-avatar{height:29px;width:29px;border-radius:7px}}
 
 .solution li{white-space:pre-line}.retry{align-self:center;flex-shrink:0;margin:0 10px 8px}
+
+/* Local illustrated frames follow the actual mission, including mixed sessions. */
+body[data-theme=trip]{--frame:url('assets/frame-trip.webp')}
+body[data-theme=shop]{--frame:url('assets/frame-shop.webp')}
+body[data-theme=sport]{--frame:url('assets/frame-sport.webp')}
+body[data-theme=lab]{--frame:url('assets/frame-lab.webp')}
+body[data-theme]:not([data-theme=all]){background-image:var(--frame);background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+body[data-theme]:not([data-theme=all]) header{background:#0b2637df}
+body[data-theme]:not([data-theme=all]) .paper-top{min-height:70px;background-image:linear-gradient(90deg,#fffaf0 0%,#fffaf0f5 54%,#fffaf0aa 100%),var(--frame);background-size:cover;background-position:center,bottom right}
+body[data-theme]:not([data-theme=all]) main{padding-left:clamp(16px,4vw,48px);padding-right:clamp(16px,4vw,48px)}
+@media(max-height:400px){body[data-theme]:not([data-theme=all]) .paper-top{min-height:42px}body[data-theme]:not([data-theme=all]) main{padding-left:12px;padding-right:12px}}
