@@ -103,7 +103,7 @@
     {
       "id": "community.mupi-weather",
       "name": "MuPi Wetter",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "permissions": [
         "weather",
         "storage",
@@ -112,12 +112,12 @@
       "description": "Mit MuPi das Wetter für heute, morgen und übermorgen entdecken – mit Kleidungstipps, großen Bildern und Vorlesen.",
       "category": "learning",
       "author": "MuPiBox Community",
-      "releaseTag": "v0.1.0-preview.49626155418",
+      "releaseTag": "v0.1.0-preview.49672730104",
       "asset": "mupi-weather.mupiapp",
-      "sha256": "1ebac55762397e191b896ebd7c02043e08afe13cc90ccf3dc1645a2000b05b29",
-      "icon": "examples/mupi-weather/assets/cover.webp",
+      "sha256": "37becae411db3a73d83f7b9b89e5affe46a214bc8f8954bfdb5f2afbca7c6638",
+      "icon": "examples/mupi-weather/assets/cover.jpg",
       "publishedAt": "2026-12-15T19:22:03Z",
-      "updatedAt": "2026-12-15T19:22:03Z"
+      "updatedAt": "2026-12-15T23:21:14Z"
     }
   ]
 }
