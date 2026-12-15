@@ -15,7 +15,8 @@
    const small=doc.defaultView.innerHeight<=400;
    for(const items of root.querySelectorAll('.distribution-items')){
     const count=Math.max(items.querySelectorAll('[data-piece]').length,items.closest('.distribution-basket')?task.a/task.b:1);
-    const size=fitObjects(items.clientWidth,items.clientHeight,count,small?32:44,small?72:96,4);
+    const style=doc.defaultView.getComputedStyle(items),width=items.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0),height=items.clientHeight-parseFloat(style.paddingTop||0)-parseFloat(style.paddingBottom||0);
+    const size=fitObjects(width,height,count,small?32:44,small?72:96,4);
     items.style.setProperty('--piece-size',size+'px');
    }
   }
