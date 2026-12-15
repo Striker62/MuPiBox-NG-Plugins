@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.8 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.9 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -57,8 +57,8 @@ Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Pa
 Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta8.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta8.mupiapp
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta9.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta9.mupiapp
 ```
 
 
@@ -69,3 +69,7 @@ Die mitgelieferten Magnetbilder sind Teil des App-Pakets und funktionieren auch 
 
 
 Zum späteren Ändern der Uhrzeit im Bearbeitungsmodus einen gesetzten Magneten antippen und die Uhr-Taste wählen. Beim Verschieben auf einen anderen Tag bleibt seine Uhrzeit erhalten. Die Pfeiltasten sortieren nur Einträge ohne Uhrzeit; Termine mit Uhrzeit bleiben chronologisch eingeordnet.
+
+## Automatische Aktualisierung
+
+In der normalen Anzeige prüft die App alle fünf Sekunden auf gespeicherte Änderungen des Plans und der Einstellungen. Wochen- oder Tagesansicht bleibt dabei erhalten, ohne automatische Sprachansage. Während Bearbeiten, offenen Dialogen, Speichern, Pause oder ausgeblendeter App erfolgt keine Übernahme. Bei vorübergehenden Verbindungsfehlern bleibt der sichtbare Plan erhalten; die nächste Prüfung versucht es erneut. Gleichzeitiges Bearbeiten auf mehreren Geräten wird nicht zusammengeführt; bitte jeweils nur an einem Gerät bearbeiten.
