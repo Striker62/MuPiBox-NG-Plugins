@@ -26,3 +26,7 @@ confused with decoration. Full bleed landscape.
 ## Garden scene prototype (0.2.0-beta.3)
 
 New original image_gen sprite sheet assets/garden-sprites.png: empty green tree, empty woven basket, one red apple, in three equal square cells. Existing learning-garden.png used only as style reference. Generated sprite sheet background removed with image_gen, then proportionally reduced to at most 1152 × 384 pixels. Display uses CSS viewports; no unrelated fruit appears in decorative props. Existing artwork retained.
+
+## New icon and cover (0.2.0-beta.7)
+
+Original image_gen artwork replacing the earlier procedural icon/cover: cheerful golden MuPi with pink external gills and turquoise backpack, holding one red apple and one blue toy car, with a green tree, curved road and colorful plus/minus/times symbols. Existing learning-garden.png used only as character/style reference. No letters, numbers, product logos or external artwork. Generated square image proportionally resized without cropping to assets/cover.png (512 × 512) and assets/icon.png (192 × 192), PNG without palette reduction. Original generated artwork retained separately.

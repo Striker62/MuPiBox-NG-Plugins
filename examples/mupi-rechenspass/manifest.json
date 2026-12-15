@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.rechenspass",
   "name": "MuPi Rechenspaß",
-  "version": "0.2.0-beta.6",
+  "version": "0.2.0-beta.7",
   "description": "Rechnen, Farben, Formen, Größen und Mengen mit Bildern, TTS und verschiebbaren Gegenständen entdecken.",
   "author": "Striker62",
   "runtime": "web",

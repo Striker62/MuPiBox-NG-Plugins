@@ -113,3 +113,18 @@ header{background:#fffaf0e8;border-radius:0 0 20px 20px;box-shadow:0 3px 14px #2
 
 #game[data-theme=fruit][data-operation=divide] #picture.distribution{grid-template-rows:minmax(40px,.65fr) minmax(64px,1.35fr)}
 .division-prop{top:0;width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+
+/* Multiplication: one clearly separated lane or apple row per group. */
+#game[data-operation=multiply] .array-panel{max-width:100%;width:100%}
+#game[data-operation=multiply] .array-label{background:#fff9e9f2;border:2px solid #edc46f;box-shadow:0 2px 0 #c9a55955;border-radius:16px;font-weight:700;padding:2px 10px;flex-shrink:0}
+#game[data-operation=multiply] .array-label button{background:#a9dfd6;color:#285d66;border:2px solid #fff9db;border-radius:12px}
+#game[data-operation=multiply] .array-board{gap:7px}
+#game[data-operation=multiply] .array-row{position:relative;padding:4px 6px;border-radius:18px;border:2px solid #fff4bc;overflow:hidden}
+#game[data-theme=toys][data-operation=multiply] .array-row{background-color:#75848f;background-image:repeating-linear-gradient(90deg,#ffed9a 0 22px,transparent 22px 40px),linear-gradient(#8dcf73 0 7%,#fff5cf 7% 9%,#75848f 9% 91%,#fff5cf 91% 93%,#8dcf73 93%);background-size:100% 3px,100% 100%;background-position:center center,center center;background-repeat:no-repeat;box-shadow:0 3px 0 #46765e50}
+#game[data-theme=fruit][data-operation=multiply] .array-row{background:linear-gradient(#f6ffe9,#d4edb4);border-color:#fff8c7;box-shadow:0 3px 0 #7fbd6855}
+#game[data-operation=multiply] .array-row .object{position:relative;z-index:1;width:var(--array-size,40px);height:var(--array-size,40px);max-height:none;min-width:0;min-height:0;padding:0;aspect-ratio:1}
+#game[data-theme=fruit][data-operation=multiply] .array-row .object{background-image:url('assets/garden-sprites.png');background-size:300% 100%;background-position:100% 0;background-repeat:no-repeat;filter:drop-shadow(0 2px 1px #70432b30)}
+#game[data-theme=fruit][data-operation=multiply] .array-row .object svg{visibility:hidden}
+#game[data-operation=multiply] .feedback:has(#feedback:empty){height:0;min-height:0;position:relative}
+#game[data-operation=multiply] .feedback:has(#feedback:empty) #help{position:absolute;left:0;bottom:0;z-index:2}
+@media(max-height:400px){#game[data-operation=multiply] .array-label{font-size:13px;padding:0 5px;min-height:26px}#game[data-operation=multiply] .array-board{gap:3px}#game[data-operation=multiply] .array-row{padding:1px 3px;border-width:1px;border-radius:10px}}

@@ -21,7 +21,7 @@
   let sentence;
   if(t.operation==='add')sentence=`${things(t.a)} und ${things(t.b)} kommen zusammen. Wie viele sind es insgesamt?`;
   else if(t.operation==='subtract')sentence=`Da ${t.a===1?'ist':'sind'} ${things(t.a)}. Nimm ${things(t.b,true)} weg. Wie viele bleiben übrig?`;
-  else if(t.operation==='multiply')sentence=`${number(t.a,'eine')} ${t.a===1?'Reihe':'Reihen'}. In ${t.a===1?'dieser':'jeder'} Reihe ${t.b===1?'liegt':'liegen'} ${things(t.b)}. Wie viele sind es insgesamt?`;
+  else if(t.operation==='multiply')sentence=`${number(t.a,'eine')} ${t.a===1?'Reihe':'Reihen'}. In ${t.a===1?'dieser':'jeder'} Reihe ${t.theme==='toys'?(t.b===1?'steht':'stehen'):(t.b===1?'liegt':'liegen')} ${things(t.b)}. Wie viele sind es insgesamt?`;
   else if(t.theme==='toys')sentence=`Verteile ${things(t.a,true)} auf ${number(t.b)} leere Straßen. Auf jeder Straße sollen gleich viele Autos stehen. Wie viele sind auf jeder Straße?`;
   else sentence=`Verteile ${things(t.a,true)} auf ${number(t.b)} leere Körbe. In jeden Korb soll gleich viel kommen. Wie viele sind dann in jedem Korb?`;
   return sentence.charAt(0).toUpperCase()+sentence.slice(1);

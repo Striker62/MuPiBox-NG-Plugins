@@ -68,7 +68,7 @@ test('TTS uses natural singular and accusative forms rather than bare digit one'
  assert.match(model.text({operation:'subtract',a:3,b:1,theme:'fruit'}),/Da sind drei Äpfel\. Nimm einen Apfel weg/);
  assert.match(model.text({operation:'subtract',a:2,b:1,theme:'toys'}),/Nimm ein Auto weg/);
  assert.match(model.text({operation:'multiply',a:1,b:1,theme:'fruit'}),/Eine Reihe\. In dieser Reihe liegt ein Apfel/);
- assert.match(model.text({operation:'multiply',a:3,b:1,theme:'toys'}),/Drei Reihen\. In jeder Reihe liegt ein Auto/);
+ assert.match(model.text({operation:'multiply',a:3,b:1,theme:'toys'}),/Drei Reihen\. In jeder Reihe steht ein Auto/);
  assert.match(model.text({operation:'multiply',a:2,b:5,theme:'fruit'}),/In jeder Reihe liegen fünf Äpfel/);
  assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Straßen/);
  for(const theme of ['fruit','toys'])for(const operation of Object.keys(model.operations))for(let seed=0;seed<100;seed++)assert.doesNotMatch(model.text(model.task(operation,{theme,range:'20'},rng(seed))),/\beins (Apfel|Äpfel|Auto|Autos|Reihe)/i);

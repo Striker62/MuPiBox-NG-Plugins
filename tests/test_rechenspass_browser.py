@@ -94,9 +94,9 @@ for(const mode of ['Farben','Formen','Größen','Mengen']){
    probe+=r"""
 el('area').click();await settle();
 const originalTask=MathFun.task;
-MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],theme:'fruit',options:[4,5,6]}:op==='subtract'?{operation:op,a:5,b:2,answer:3,groups:[5],theme:'fruit',options:[2,3,4]}:op==='divide'?{operation:op,a:6,b:3,answer:2,groups:[2,2,2],theme:SCENE==='fruit-divide'?'fruit':'toys',options:[1,3,2]}:op==='multiply'?{operation:op,a:2,b:5,answer:10,groups:[5,5],theme:'toys',options:[9,10,11]}:originalTask(op,c);
+MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],theme:'fruit',options:[4,5,6]}:op==='subtract'?{operation:op,a:5,b:2,answer:3,groups:[5],theme:'fruit',options:[2,3,4]}:op==='divide'?{operation:op,a:6,b:3,answer:2,groups:[2,2,2],theme:SCENE==='fruit-divide'?'fruit':'toys',options:[1,3,2]}:op==='multiply'?{operation:op,a:2,b:5,answer:10,groups:[5,5],theme:SCENE==='fruit-array'?'fruit':'toys',options:[9,10,11]}:originalTask(op,c);
 const symbol=SCENE.includes('divide')?'÷':SCENE==='minus'?'−':SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
-assert(el('game').dataset.theme===(SCENE==='minus'||SCENE==='fruit-divide'?'fruit':SCENE==='toy-divide'?'toys':SCENE),'wrong scene theme');
+assert(el('game').dataset.theme===(SCENE==='minus'||SCENE==='fruit-divide'||SCENE==='fruit-array'?'fruit':SCENE==='toy-divide'?'toys':SCENE),'wrong scene theme');
 if(SCENE.includes('divide')){
  const stage=el('picture'),fruit=SCENE==='fruit-divide',boxes=[...stage.querySelectorAll('.distribution-basket')];assert(boxes.length===3,'division target count changed');for(const box of boxes){assert(box.classList.contains(fruit?'division-fruit':'division-road'),'wrong target theme');assert(box.querySelector('.basket-target').textContent===(fruit?'Korb ':'Straße ')+(Number(box.dataset.drop)+1),'wrong target label');if(fruit){const prop=box.querySelector('.division-prop'),a=prop.getBoundingClientRect(),b=box.getBoundingClientRect();assert(getComputedStyle(prop).backgroundImage.includes('data:image/png'),'basket artwork missing');assert(Math.abs(a.width-a.height)<1&&a.left>=b.left-.5&&a.right<=b.right+.5&&a.bottom<=b.bottom+.5,'basket artwork clipped');}else assert(getComputedStyle(box).backgroundImage.includes('gradient'),'road markings missing');}
  for(let i=0;i<6;i++){stage.querySelector('[data-piece="'+i+'"]').click();stage.querySelector('.basket-target[data-drop="'+(i%3)+'"]').click();}
@@ -111,7 +111,10 @@ if(SCENE.includes('divide')){
 
 }else{
  assert(document.querySelectorAll('.array-row').length===2,'road rows lost');assert(document.querySelectorAll('.array-row .object').length===10,'road changed car quantity');
- for(const row of document.querySelectorAll('.array-row')){assert(getComputedStyle(row).backgroundImage.includes('gradient'),'road markings missing');for(const car of row.children){const a=car.getBoundingClientRect(),b=row.getBoundingClientRect();assert(a.width>0&&a.height>0&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'car outside lane');}}
+ for(const row of document.querySelectorAll('.array-row')){assert(getComputedStyle(row).backgroundImage.includes('gradient'),'row background missing');for(const car of row.children){const a=car.getBoundingClientRect(),b=row.getBoundingClientRect();assert(a.width>0&&a.height>0&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'car outside lane');}}
+ if(SCENE==='fruit-array')assert([...document.querySelectorAll('.array-row .object')].every(v=>getComputedStyle(v).backgroundImage.includes('data:image/png')),'3D apples missing');
+ const total=document.querySelectorAll('.array-row .object').length;el('swap-rows').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));assert(document.querySelectorAll('.array-row').length===5,'swap lost row count');assert(document.querySelectorAll('.array-row .object').length===total,'swap changed quantity');for(const row of document.querySelectorAll('.array-row'))for(const item of row.children){const a=item.getBoundingClientRect(),b=row.getBoundingClientRect();assert(Math.abs(a.width-a.height)<1,'counting object distorted');assert(a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5,'counting object clipped after swap');}
+
 }
 """.replace('SCENE',json.dumps(scene))
   scriptpaths=re.findall(r'<script src="([^"]+)"></script>',html)
@@ -141,6 +144,8 @@ if(SCENE.includes('divide')){
  def test_minus_garden_480_320(self):self.run_page(width=480,height=320,scene='minus')
  def test_tree_large_browser(self):self.run_page(width=1920,height=920,scene='fruit')
  def test_tree_480_320(self):self.run_page(width=480,height=320,scene='fruit')
+ def test_apple_rows_800_480(self):self.run_page(scene='fruit-array')
+ def test_apple_rows_480_320(self):self.run_page(width=480,height=320,scene='fruit-array')
  def test_road_800_480(self):self.run_page(scene='toys')
  def test_road_480_320(self):self.run_page(width=480,height=320,scene='toys')
  def test_admin_save_conflict_and_preview(self):self.run_page(admin=True,width=1000,height=800)
