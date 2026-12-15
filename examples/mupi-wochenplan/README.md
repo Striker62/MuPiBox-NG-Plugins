@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.12 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Version: 1.0.0** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -32,11 +32,11 @@ In der MuPiBox-Administration **Community-Apps → MuPi-Wochenplan → App-Verwa
 
 Unter **Magnete** stehen Überschrift, Vorlesen, Beschriftungen, Kategorien, Verfügbarkeit und Namen zur Verfügung. Bis zu 24 eigene Magnete können ergänzt werden. PNG, JPEG oder WebP mit höchstens 2 MB und 4 Megapixeln können als eigene Magnetbilder hochgeladen werden.
 
-Unter **Wochenvorlage** lässt sich eine typische Woche mit Magneten und optionalen Uhrzeiten vorbereiten. Eine Beispielwoche kann in den Entwurf geladen werden. Nach **Alles speichern** das Spiel schließen und neu öffnen.
+Unter **Wochenvorlage** lässt sich eine typische Woche mit Magneten und optionalen Uhrzeiten vorbereiten. Eine Beispielwoche kann in den Entwurf geladen werden. Nach **Alles speichern** übernimmt die normale App-Anzeige die Einstellungen automatisch. Eine geänderte Wochenvorlage muss weiterhin ausdrücklich im Spiel geladen werden.
 
 Die Vorlage wird beim ersten Start verwendet. Spätere Vorlagenänderungen überschreiben den Kinderplan nicht automatisch. Im Spiel kann die Vorlage bewusst über das Menü geladen werden; vor dem Ersetzen erscheint eine Bestätigung. Auch das Leeren einer Woche wird bestätigt und bleibt rückgängig machbar.
 
-Ausgeschaltete Magnete verschwinden aus der Schublade, bleiben aber auf bereits geplanten Tagen erhalten. Eigene Bilddateien werden beim Austauschen oder Ausblenden nicht automatisch gelöscht. Bei Speicherfehlern bleibt der Entwurf erhalten; konkurrierende Änderungen werden über eine Revision erkannt.
+Ausgeschaltete Magnete verschwinden aus der Schublade, bleiben aber auf bereits geplanten Tagen erhalten. Eigene Bilddateien werden beim Austauschen oder Ausblenden nicht automatisch gelöscht. Bei Speicherfehlern bleibt der Entwurf erhalten; konkurrierende Änderungen in der Web-Verwaltung werden über eine Revision erkannt.
 
 ## Speicher und eigene Bilder
 
@@ -57,8 +57,8 @@ Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Pa
 Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta12.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta12.mupiapp
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-1.0.0.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-1.0.0.mupiapp
 ```
 
 
@@ -74,7 +74,7 @@ Zum späteren Ändern der Uhrzeit im Bearbeitungsmodus einen gesetzten Magneten 
 
 In der normalen Anzeige prüft die App alle fünf Sekunden auf gespeicherte Änderungen des Plans und der Einstellungen. Wochen- oder Tagesansicht bleibt dabei erhalten, ohne automatische Sprachansage. Während Bearbeiten, offenen Dialogen, Speichern, Pause oder ausgeblendeter App erfolgt keine Übernahme. Bei vorübergehenden Verbindungsfehlern bleibt der sichtbare Plan erhalten; die nächste Prüfung versucht es erneut. Gleichzeitiges Bearbeiten auf mehreren Geräten wird nicht zusammengeführt; bitte jeweils nur an einem Gerät bearbeiten.
 
-## Neue Magnete in beta 11
+## Enthaltene zusätzliche Motive
 
 28 zusätzliche Motive im bisherigen Stil: Kochen, Einkaufen, Hände waschen, Pflanzen gießen, Müll entsorgen, Großeltern besuchen, Geschwisterzeit, Babysitter, Mama bei der Arbeit, Papa bei der Arbeit, Kinderarzt, Logopädie, Ergotherapie, Musikunterricht, Kinderturnen, Zoo, Bücherei, Kino, Wandern, Reiten, Übernachten, Ostern, Karneval, Halloween, Nikolaus, Ferien, Spazieren gehen, Restaurant. Die vorhandenen 35 Motive und ihre Kennungen bleiben unverändert. Der zusätzliche Bildbogen enthält sieben Spalten und vier Reihen bei 896 × 512 Pixeln.
 
