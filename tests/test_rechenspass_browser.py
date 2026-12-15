@@ -69,7 +69,7 @@ for(const op of ['+','−','×','÷']){
  el('next').click();await settle();assert(!document.querySelector('.garden-flying-apple'),'next left harvest animation');assert(el('next').hidden,'next remains visible');
 }
 const equation=el('equation').textContent,spoken=speech.length;listeners['lifecycle.pause']();assert([...el('answers').children].every(b=>b.disabled),'pause leaves answers enabled');listeners['lifecycle.resume']();await settle();assert(el('equation').textContent===equation,'resume replaced task');assert(speech.length===spoken,'resume auto-spoke');
-el('help').click();await settle();assert(el('feedback').textContent.includes('Korb'),'division help missing');
+el('help').click();await settle();assert(el('feedback').textContent.match(/Korb|Straße/),'division help missing');
 assert(document.documentElement.scrollWidth<=innerWidth,'horizontal game overflow');assert(document.body.scrollHeight<=innerHeight+1,'vertical viewport overflow '+document.body.scrollHeight+'/'+innerHeight);
 for(const b of el('answers').children){const r=b.getBoundingClientRect();assert(r.width>=48&&r.height>=48,'answer target too small '+r.width+'x'+r.height);assert(r.bottom<=innerHeight,'answers clipped');}
 el('area').click();await settle();
@@ -94,10 +94,14 @@ for(const mode of ['Farben','Formen','Größen','Mengen']){
    probe+=r"""
 el('area').click();await settle();
 const originalTask=MathFun.task;
-MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],theme:'fruit',options:[4,5,6]}:op==='subtract'?{operation:op,a:5,b:2,answer:3,groups:[5],theme:'fruit',options:[2,3,4]}:op==='multiply'?{operation:op,a:2,b:5,answer:10,groups:[5,5],theme:'toys',options:[9,10,11]}:originalTask(op,c);
-const symbol=SCENE==='minus'?'−':SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
-assert(el('game').dataset.theme===(SCENE==='minus'?'fruit':SCENE),'wrong scene theme');
-if(SCENE==='fruit'||SCENE==='minus'){
+MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],theme:'fruit',options:[4,5,6]}:op==='subtract'?{operation:op,a:5,b:2,answer:3,groups:[5],theme:'fruit',options:[2,3,4]}:op==='divide'?{operation:op,a:6,b:3,answer:2,groups:[2,2,2],theme:SCENE==='fruit-divide'?'fruit':'toys',options:[1,3,2]}:op==='multiply'?{operation:op,a:2,b:5,answer:10,groups:[5,5],theme:'toys',options:[9,10,11]}:originalTask(op,c);
+const symbol=SCENE.includes('divide')?'÷':SCENE==='minus'?'−':SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
+assert(el('game').dataset.theme===(SCENE==='minus'||SCENE==='fruit-divide'?'fruit':SCENE==='toy-divide'?'toys':SCENE),'wrong scene theme');
+if(SCENE.includes('divide')){
+ const stage=el('picture'),fruit=SCENE==='fruit-divide',boxes=[...stage.querySelectorAll('.distribution-basket')];assert(boxes.length===3,'division target count changed');for(const box of boxes){assert(box.classList.contains(fruit?'division-fruit':'division-road'),'wrong target theme');assert(box.querySelector('.basket-target').textContent===(fruit?'Korb ':'Straße ')+(Number(box.dataset.drop)+1),'wrong target label');if(fruit){const prop=box.querySelector('.division-prop'),a=prop.getBoundingClientRect(),b=box.getBoundingClientRect();assert(getComputedStyle(prop).backgroundImage.includes('data:image/png'),'basket artwork missing');assert(Math.abs(a.width-a.height)<1&&a.left>=b.left-.5&&a.right<=b.right+.5&&a.bottom<=b.bottom+.5,'basket artwork clipped');}else assert(getComputedStyle(box).backgroundImage.includes('gradient'),'road markings missing');}
+ for(let i=0;i<6;i++){stage.querySelector('[data-piece="'+i+'"]').click();stage.querySelector('.basket-target[data-drop="'+(i%3)+'"]').click();}
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));assert(stage.querySelectorAll('[data-piece]').length===6,'division lost or duplicated pieces');assert([...stage.querySelectorAll('.distribution-basket')].every(b=>b.querySelectorAll('[data-piece]').length===2),'division distribution wrong');assert([...el('answers').children].every(b=>!b.disabled),'equal division not accepted');assert(el('feedback').textContent.includes(fruit?'Korb':'Straße'),'division hint mismatches theme');
+}else if(SCENE==='fruit'||SCENE==='minus'){
  const checkScenery=()=>{for(const panel of document.querySelectorAll('.garden-scene')){const a=panel.querySelector('.garden-art').getBoundingClientRect(),b=panel.getBoundingClientRect();assert(Math.abs(a.width-a.height)<1,'scenery distorted');assert(a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5,'scenery clipped');}};checkScenery();
  assert(document.querySelectorAll('.garden-tree').length===(SCENE==='minus'?1:2)&&document.querySelectorAll('.garden-basket').length===1,'tree and basket missing');assert(document.querySelectorAll('.garden-scene .object').length===5,'garden changed quantity');
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -129,6 +133,9 @@ if(SCENE==='fruit'||SCENE==='minus'){
 
  def test_runtime_800_480(self):self.run_page()
  def test_runtime_480_320(self):self.run_page(width=480,height=320)
+ def test_divide_roads(self):self.run_page(scene='toy-divide')
+ def test_divide_baskets_small(self):self.run_page(width=480,height=320,scene='fruit-divide')
+ def test_divide_baskets_large(self):self.run_page(width=1920,height=920,scene='fruit-divide')
  def test_tree_800_480(self):self.run_page(scene='fruit')
  def test_minus_garden_800_480(self):self.run_page(scene='minus')
  def test_minus_garden_480_320(self):self.run_page(width=480,height=320,scene='minus')

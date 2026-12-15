@@ -46,7 +46,7 @@ test('division keeps every piece exactly once and only accepts a complete equal 
 test('introductory rows transpose without changing quantity or answer choices',()=>{
  const t=model.example('multiply',{theme:'toys'}),flipped=model.transpose(t);
  assert.equal(t.a,2);assert.equal(t.b,5);assert.equal(t.answer,10);assert.equal(flipped.a,5);assert.equal(flipped.b,2);assert.equal(flipped.answer,10);assert.deepEqual(flipped.options,t.options);assert.deepEqual(model.transpose(flipped),t);
- const divided=model.example('divide',{theme:'toys'});assert.equal(divided.a,6);assert.equal(divided.b,3);assert.equal(divided.answer,2);assert.match(model.text(divided),/leere Körbe/);assert.match(model.text(t),/Reihen/);
+ const divided=model.example('divide',{theme:'toys'});assert.equal(divided.a,6);assert.equal(divided.b,3);assert.equal(divided.answer,2);assert.match(model.text(divided),/leere Straßen/);assert.match(model.text(t),/Reihen/);
  for(const op of ['multiply','divide'])assert.ok(model.example(op,{range:'5'}).a<=5);
 });
 
@@ -70,7 +70,7 @@ test('TTS uses natural singular and accusative forms rather than bare digit one'
  assert.match(model.text({operation:'multiply',a:1,b:1,theme:'fruit'}),/Eine Reihe\. In dieser Reihe liegt ein Apfel/);
  assert.match(model.text({operation:'multiply',a:3,b:1,theme:'toys'}),/Drei Reihen\. In jeder Reihe liegt ein Auto/);
  assert.match(model.text({operation:'multiply',a:2,b:5,theme:'fruit'}),/In jeder Reihe liegen fünf Äpfel/);
- assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Körbe/);
+ assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Straßen/);
  for(const theme of ['fruit','toys'])for(const operation of Object.keys(model.operations))for(let seed=0;seed<100;seed++)assert.doesNotMatch(model.text(model.task(operation,{theme,range:'20'},rng(seed))),/\beins (Apfel|Äpfel|Auto|Autos|Reihe)/i);
 });
 
@@ -90,3 +90,5 @@ test('sorting isolates one feature and assigns every item to one matching target
 test('sorting-only configuration stays valid and old settings receive enabled learning defaults',()=>{
  const c=model.normalize({add:false,subtract:false,multiply:false,divide:false,colors:true});assert.equal(c.add,false);assert.equal(c.colors,true);assert.equal(model.normalize({range:'5'}).range,'5');assert.equal(model.normalize({}).sortLevel,'2');
 });
+
+test("division labels distinguish toy roads and fruit baskets",()=>{const toy=model.example("divide",{theme:"toys"}),fruit=model.example("divide",{theme:"fruit"});assert.match(model.text(toy),/Straßen/);assert.doesNotMatch(model.text(toy),/Korb|Körbe/);assert.match(model.hint(toy),/Straße/);assert.match(model.text(fruit),/Körbe/);assert.match(model.hint(fruit),/Korb|Körbe/);});

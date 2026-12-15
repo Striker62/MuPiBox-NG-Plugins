@@ -96,3 +96,20 @@ header{background:#fffaf0e8;border-radius:0 0 20px 20px;box-shadow:0 3px 14px #2
 .garden-mode .feedback.success #feedback{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:0;background:transparent}
 .garden-mode .object:disabled{opacity:1}
 .garden-mode .object.removed:disabled{opacity:.3}
+
+/* Division destinations match the objects, while sorting keeps its own targets. */
+.distribution-basket.division-road{position:relative;background:linear-gradient(#8dcf73 0 7%,#fff5cf 7% 9%,#75848f 9% 91%,#fff5cf 91% 93%,#8dcf73 93%);border:2px solid #fff4bc;border-bottom:3px solid #64975b;box-shadow:0 3px 0 #46765e50}
+.division-road::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:repeating-linear-gradient(90deg,#ffed9a 0 22px,transparent 22px 40px);pointer-events:none}
+.division-road .distribution-items{position:relative;align-content:center;z-index:1}
+.division-road .basket-target,.division-fruit .basket-target{position:relative;align-self:center;z-index:2;background:#fff9e9ec;color:#234957;border-radius:12px;padding:0 8px}
+.division-road .empty-basket{color:#fff3b3;text-shadow:0 1px 2px #314f61}
+.distribution-basket.division-fruit{position:relative;container-type:size;background:transparent;border:0;border-bottom:0;padding:3px 4px;isolation:isolate;align-items:center}
+.division-prop{position:absolute;pointer-events:none;width:min(100cqw,calc(100cqh - 22px));height:min(100cqw,calc(100cqh - 22px));top:22px;left:50%;transform:translateX(-50%);background-image:url('assets/garden-sprites.png');background-size:300% 100%;background-position:50% 0;background-repeat:no-repeat;z-index:-1}
+.division-fruit .distribution-items{position:relative;z-index:1;align-content:center;width:min(100%,max(90px,calc(100cqh - 22px)));max-height:calc(100% - 24px);padding:2px;flex:1}
+.division-fruit .empty-basket{color:#92662f;background:#fff5d5ba;border-radius:12px;padding:0 5px}
+#game[data-theme=fruit][data-operation=divide] .piece,.fruit-drag{background-image:url('assets/garden-sprites.png');background-size:300% 100%;background-position:100% 0;background-repeat:no-repeat;filter:drop-shadow(0 2px 1px #70432b30)}
+#game[data-theme=fruit][data-operation=divide] .piece svg,.fruit-drag svg{visibility:hidden}
+#game[data-theme=fruit][data-operation=divide] .piece.selected{border-color:#fff4ab;background-color:#f6e8ac55}
+
+#game[data-theme=fruit][data-operation=divide] #picture.distribution{grid-template-rows:minmax(40px,.65fr) minmax(64px,1.35fr)}
+.division-prop{top:0;width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
