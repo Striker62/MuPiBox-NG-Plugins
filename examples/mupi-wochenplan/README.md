@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.11 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.12 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -57,8 +57,8 @@ Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Pa
 Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta11.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta11.mupiapp
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta12.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta12.mupiapp
 ```
 
 
@@ -77,3 +77,7 @@ In der normalen Anzeige prüft die App alle fünf Sekunden auf gespeicherte Änd
 ## Neue Magnete in beta 11
 
 28 zusätzliche Motive im bisherigen Stil: Kochen, Einkaufen, Hände waschen, Pflanzen gießen, Müll entsorgen, Großeltern besuchen, Geschwisterzeit, Babysitter, Mama bei der Arbeit, Papa bei der Arbeit, Kinderarzt, Logopädie, Ergotherapie, Musikunterricht, Kinderturnen, Zoo, Bücherei, Kino, Wandern, Reiten, Übernachten, Ostern, Karneval, Halloween, Nikolaus, Ferien, Spazieren gehen, Restaurant. Die vorhandenen 35 Motive und ihre Kennungen bleiben unverändert. Der zusätzliche Bildbogen enthält sieben Spalten und vier Reihen bei 896 × 512 Pixeln.
+
+## Eigene Magnete löschen
+
+In der Web-Verwaltung einen eigenen Magneten auswählen und **Eigenen Magneten löschen** bestätigen, danach **Alles speichern**. Der Magnet entfällt aus der Auswahl und der Wochenvorlage; bei der nächsten Aktualisierung wird er auch auf eingeplanten Tagen nicht mehr angezeigt. Hochgeladene Bilddateien bleiben erhalten. Eingebaute Motive können über **In der Magnet-Schublade zeigen** ausgeblendet werden. Mindestens ein Magnet muss eingeschaltet bleiben.

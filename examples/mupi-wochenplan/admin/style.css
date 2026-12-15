@@ -3,3 +3,5 @@
 .illustrated-magnet{display:block;flex:0 0 auto;aspect-ratio:1;height:100%;width:auto;max-width:100%;border-radius:15%;background-image:url("magnet-art/magnets.png");background-repeat:no-repeat;pointer-events:none}
 
 .illustrated-magnet-extra{background-image:url("magnet-art/magnets-extra.png")}
+
+.danger{color:#a4493e;border-color:#c7887d;margin-left:8px}
