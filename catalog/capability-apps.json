@@ -99,6 +99,25 @@
       "icon": "examples/countdown/assets/cover.jpg",
       "publishedAt": "2026-12-01T23:27:01Z",
       "updatedAt": "2026-12-12T01:10:53Z"
+    },
+    {
+      "id": "community.mupi-weather",
+      "name": "MuPi Wetter",
+      "version": "0.1.2",
+      "permissions": [
+        "weather",
+        "storage",
+        "audio"
+      ],
+      "description": "Mit MuPi das Wetter für heute, morgen und übermorgen entdecken – mit Kleidungstipps, großen Bildern und Vorlesen.",
+      "category": "learning",
+      "author": "MuPiBox Community",
+      "releaseTag": "v0.1.0-preview.49626155418",
+      "asset": "mupi-weather.mupiapp",
+      "sha256": "1ebac55762397e191b896ebd7c02043e08afe13cc90ccf3dc1645a2000b05b29",
+      "icon": "examples/mupi-weather/assets/cover.webp",
+      "publishedAt": "2026-12-15T19:22:03Z",
+      "updatedAt": "2026-12-15T19:22:03Z"
     }
   ]
 }
