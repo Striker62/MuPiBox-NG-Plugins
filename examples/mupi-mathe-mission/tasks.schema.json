@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MuPi Mathe-Mission Aufgabenformat 1",
+  "title": "MuPi Mathe-Mission Aufgabenformat 2",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -8,7 +8,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "tasks": {
       "type": "array",
@@ -30,7 +30,10 @@
         "question",
         "kind",
         "range",
-        "hints"
+        "hints",
+        "answer",
+        "choices",
+        "correctIndex"
       ],
       "properties": {
         "id": {
@@ -63,8 +66,7 @@
         "kind": {
           "enum": [
             "integer",
-            "money",
-            "text"
+            "money"
           ]
         },
         "answer": {
@@ -119,26 +121,6 @@
         }
       },
       "allOf": [
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "text"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "choices",
-              "correctIndex"
-            ]
-          },
-          "else": {
-            "required": [
-              "answer"
-            ]
-          }
-        },
         {
           "if": {
             "properties": {

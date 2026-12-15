@@ -1,4 +1,4 @@
-# JSON-Schnittstelle für Aufgaben · Format 1
+# JSON-Schnittstelle für Aufgaben · Format 2
 
 Eine UTF-8-JSON-Datei kann beim App-Start geladen oder in der Web-Verwaltung importiert werden. Dieselbe Datei kann ein externer Aufgabengenerator erstellen. Die App ruft selbst keinen Webdienst auf.
 
@@ -30,7 +30,7 @@ Siehe [vollständige Beispieldatei](tasks-example.json) mit Zahl, Geld und Texta
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "tasks": [
     {
       "id": "own-bus-neu",
@@ -41,6 +41,8 @@ Siehe [vollständige Beispieldatei](tasks-example.json) mit Zahl, Geld und Texta
       "kind": "integer",
       "answer": "3",
       "unit": "Kleinbusse",
+      "choices": ["2 Kleinbusse", "3 Kleinbusse", "4 Kleinbusse"],
+      "correctIndex": 1,
       "range": "100",
       "enabled": true,
       "multiStep": false,
@@ -53,16 +55,16 @@ Siehe [vollständige Beispieldatei](tasks-example.json) mit Zahl, Geld und Texta
 
 | Feld | Bedeutung |
 | --- | --- |
-| `schemaVersion` | Genau die Zahl `1`. |
+| `schemaVersion` | Für neue Dateien die Zahl `2`. |
 | `tasks` | 1 bis 20 Aufgaben; IDs innerhalb der Datei eindeutig. |
 | `id` | Stabile Kennung mit `own-`, danach 1–70 Buchstaben, Ziffern oder Bindestriche. |
 | `world` | `trip` (Ausflug), `shop` (Einkaufen), `sport` oder `lab` (Forschen). |
 | `title`, `story`, `question` | Pflichttexte; höchstens 80, 800 und 220 Zeichen. |
-| `kind` | `integer`, `money` oder `text`. |
-| `answer` | Für Zahlen/Geld eine Zeichenkette, etwa `"3"` oder `"2,50"`. Keine Zahl als JSON-Zahl übergeben. |
-| `unit` | Bei ganzen Zahlen erforderlich, höchstens 32 Zeichen. Bei Geld automatisch €; bei Text leer. |
-| `choices` | Nur bei `text`: genau drei unterschiedliche Texte mit jeweils höchstens 120 Zeichen. |
-| `correctIndex` | Nur bei `text`: Index der richtigen Antwort, **0, 1 oder 2**. Die Anzeige im Spiel wird gemischt. |
+| `kind` | `integer` oder `money`; jede Aufgabe hat eine Zahlenlösung. |
+| `answer` | Immer erforderlich: eine Zeichenkette, etwa `"3"` oder `"2,50"`. Keine Zahl als JSON-Zahl übergeben. |
+| `unit` | Bei ganzen Zahlen erforderlich, höchstens 32 Zeichen. Bei Geld automatisch €. |
+| `choices` | Immer erforderlich: genau drei unterschiedliche Texte mit jeweils höchstens 120 Zeichen. |
+| `correctIndex` | Immer erforderlich: Index der richtigen Auswahlantwort, **0, 1 oder 2**. Die Anzeige im Spiel wird gemischt. |
 | `range` | Zeichenkette `"100"` oder `"1000"`; beschreibt die fachliche Einordnung und wird nicht aus den Texten berechnet. |
 | `enabled` | Optional, standardmäßig `true`. |
 | `multiStep` | Optional, standardmäßig `false`; bei mehreren Rechenschritten `true`. |
@@ -74,3 +76,12 @@ Höchstens **60.000 UTF-8-Byte für die gesamte Datei**, einschließlich Formati
 ## Externer Generator
 
 Ein Dienst auf einem PC, NAS oder Server kann eine neue Datei in diesem Format erzeugen und über die vorhandene SMB-Freigabe ablegen. Empfohlen: zuerst in eine andere Datei schreiben und erst nach vollständiger Prüfung als `tasks.json` ersetzen. Die App liest bei ihrem nächsten Start die neue Fassung. Keine Zugangsdaten oder ausführbaren Skripte in diesen Ordner legen. Ein laufender Generator, ein KI-API-Aufruf und die Übertragung zur Box sind nicht Teil dieser App.
+
+
+## Beide Antwortmodi und ältere Dateien
+
+Jede Aufgabe in Format 2 definiert eine Zahlenlösung (`answer` und `unit`) und drei Auswahltexte mit `correctIndex`. Beispiel Training: Zahlenlösung `"16"`, Einheit `"Uhr"`, Auswahltexte `"Um 14 Uhr"`, `"Um 16 Uhr"`, `"Um 17 Uhr"`, richtige Karte Index 1. Im Zahlenmodus wird 16 eingegeben; im Auswahlmodus wird „Um 16 Uhr“ angetippt. Der globale Antwortmodus gilt damit für jede Aufgabe. Es gibt keinen Typ `text` mehr für neue Aufgaben.
+
+Die Zahlenlösung und der markierte Auswahltext müssen dieselbe fachliche Antwort beschreiben. Das Programm kann die Bedeutung frei formulierter Texte nicht berechnen; `correctIndex` legt die richtige Karte fest. Nach einer richtigen Auswahl erscheint der vorhandene Lösungsweg und die Zahlenlösung mit Einheit.
+
+Ältere Dateien in Format 1 mit Zahlen-/Geldaufgaben bleiben lesbar. Fehlende Auswahltexte werden aus der Zahl und Einheit erzeugt; beim Export stehen beide Antwortarten ausdrücklich in Format 2. Alte reine Textaufgaben ohne Zahlenlösung werden beim Dateiladen oder Import mit einem klaren Hinweis abgelehnt. Bereits gespeicherte Textaufgaben bleiben in der Verwaltung zur Korrektur zugänglich: Zahlenlösung und passende Einheit ergänzen und speichern. Texte und Auswahlmöglichkeiten bleiben erhalten; die App errät keine Zahl aus einem Satz.

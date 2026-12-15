@@ -1,6 +1,6 @@
 # MuPi Mathe-Mission
 
-**Version 0.1.0-beta.7 · Testversion**
+**Version 0.1.0-beta.8 · Testversion**
 
 Lesen, überlegen und rechnen: MuPi Mathe-Mission bietet Sachaufgaben für Kinder der 3. Klasse. MuPi begleitet sie als älterer Entdecker mit Jacke, Rucksack und Notizbuch. Die App eignet sich zum gemeinsamen Üben zu Hause oder als ergänzendes Lernangebot in Schule und Betreuung.
 
@@ -24,7 +24,7 @@ Das Kind liest eine kurze Geschichte und überlegt, welche Rechnung zur Frage pa
 - **Zahl selbst eingeben:** Über die Bildschirmtastatur oder eine echte Tastatur antworten und „Antwort prüfen“ drücken. Die Einheit wird angezeigt. Geldbeträge können mit Komma eingegeben werden, zum Beispiel `3,50`.
 - **Drei Antworten zur Auswahl:** Eine der großen Antwortkarten antippen. Die Antwort wird sofort geprüft. Nach einer falschen Wahl darf erneut gewählt werden. Die Reihenfolge wird bei jeder neuen Aufgabe gemischt.
 
-Bei Zahlen- und Geldaufgaben erzeugt die App die beiden falschen Auswahlantworten automatisch. Eigene Aufgaben können auch drei frei formulierte Textantworten anbieten.
+Bei Zahlen- und Geldaufgaben erzeugt die App die beiden falschen Auswahlantworten automatisch. Jede eigene Aufgabe enthält eine Zahlenlösung und drei beschriftete Auswahlantworten. Die Einstellung gilt für alle Aufgaben.
 
 Die Prüfung kontrolliert das Ergebnis. Nach einer richtigen Antwort erscheint ein möglicher Lösungsweg. Die nächste Mission startet über eine eigene Taste. Die Anzeige „gelöst“ zählt richtige Antworten während des aktuellen App-Starts.
 
@@ -45,7 +45,7 @@ Hier lassen sich einstellen:
 - Mitgelieferte Aufgaben, eigene Aufgaben oder beides. Im gemischten Modus wechseln passende eigene und mitgelieferte Aufgaben.
 - Mindestzahl richtiger Antworten, bevor der app-eigene Zurück-Pfeil das Verlassen ermöglicht.
 
-Der Editor bietet Platz für **bis zu 20 eigene Aufgaben**. Zu einer Aufgabe gehören Thema, Titel, Geschichte, Frage und die richtige Antwort. Optional können Tipps und ein Lösungsweg ergänzt werden. Zahlen- und Geldantworten erhalten eine Einheit; für Textantworten werden drei Möglichkeiten eingetragen und die richtige markiert. Im Spiel werden diese neu gemischt.
+Der Editor bietet Platz für **bis zu 20 eigene Aufgaben**. Zu einer Aufgabe gehören Thema, Titel, Geschichte, Frage und die richtige Antwort. Optional können Tipps und ein Lösungsweg ergänzt werden. Zu jeder Zahlen- oder Geldantwort gehören eine Einheit sowie drei Auswahltexte mit markierter richtiger Karte. Ohne eigene Auswahltexte erzeugt der Editor Karten aus Zahl und Einheit. Im Spiel werden diese neu gemischt.
 
 Eigene Aufgaben verwenden feste Texte und Zahlen. Sie können bearbeitet, aktiviert, deaktiviert und nach Bestätigung gelöscht werden. Zahlenraum, Thema und Freigabe mehrerer Rechenschritte bestimmen, welche Aufgaben im Spiel verfügbar sind. Die Vorschau hilft beim Prüfen; die fachliche Richtigkeit der eigenen Aufgaben und Lösungswege bitte selbst kontrollieren.
 
@@ -53,7 +53,7 @@ Eigene Aufgaben verwenden feste Texte und Zahlen. Sie können bearbeitet, aktivi
 
 ## Neue Aufgaben per JSON
 
-Die App kann bei jedem Start `tasks/tasks.json` aus ihrem freigegebenen App-Ordner laden. Alternativ lassen sich JSON-Dateien in der Web-Verwaltung importieren und Editor-Aufgaben exportieren. Format, Beispieldatei, Freigaben und Fehlerverhalten stehen in [TASKS-JSON.md](TASKS-JSON.md). Das Nachladen ist standardmäßig ausgeschaltet und benötigt die neue Berechtigung `shared-assets`.
+Die App kann bei jedem Start `tasks/tasks.json` aus ihrem freigegebenen App-Ordner laden. Alternativ lassen sich JSON-Dateien in der Web-Verwaltung importieren und Editor-Aufgaben exportieren. Format 2, Beispieldatei, Freigaben, Hinweise zu älteren Textaufgaben und Fehlerverhalten stehen in [TASKS-JSON.md](TASKS-JSON.md). Das Nachladen ist standardmäßig ausgeschaltet und benötigt die neue Berechtigung `shared-assets`.
 
 ## Zurück-Pfeil und Mindestzahl
 
@@ -71,7 +71,7 @@ Die dortigen Erwartungen beziehen sich überwiegend auf das Ende der 4. Klasse. 
 
 ## Installation und Anzeige
 
-Das Testpaket `MuPi-Mathe-Mission-Test-beta7.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
+Das Testpaket `MuPi-Mathe-Mission-Test-beta8.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
 
 Die App ist für Touchscreens im Querformat ausgelegt, insbesondere **800 × 480 Pixel**; kleinere Ansichten ab 480 × 320 werden unterstützt. Längere Aufgabentexte lassen sich scrollen. Auch die eigenständige Webansicht auf einem Tablet ist nutzbar. Alle Bilder und Skripte sind im Paket enthalten; zusätzliche lokale Bildfreigaben sind nicht nötig. Die Rahmenbilder sind größenoptimiert.
 
@@ -86,8 +86,8 @@ Aufgabenprüfung, Editor und Bedienung werden mit automatisierten Tests geprüft
 Bildnachweise: [ARTWORK.md](ARTWORK.md) · Lizenz: [LICENSE.txt](LICENSE.txt).
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta7.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta7.mupiapp
+python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta8.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta8.mupiapp
 node --test tests/test_mathe_mission.cjs
 python tests/test_mathe_mission_browser.py
 ```

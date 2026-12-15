@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "tasks": [
     {
       "enabled": true,
@@ -16,7 +16,13 @@
       "question": "Wie viele Kleinbusse braucht die Gruppe?",
       "kind": "integer",
       "answer": "3",
-      "unit": "Kleinbusse"
+      "unit": "Kleinbusse",
+      "choices": [
+        "2 Kleinbusse",
+        "3 Kleinbusse",
+        "4 Kleinbusse"
+      ],
+      "correctIndex": 1
     },
     {
       "enabled": true,
@@ -31,7 +37,13 @@
       "question": "Wie viel Rückgeld erhältst du?",
       "kind": "money",
       "answer": "2,50",
-      "unit": "€"
+      "unit": "€",
+      "choices": [
+        "1,50 € Rückgeld",
+        "2,50 € Rückgeld",
+        "3,50 € Rückgeld"
+      ],
+      "correctIndex": 1
     },
     {
       "enabled": true,
@@ -43,14 +55,16 @@
       "world": "sport",
       "title": "Nach dem Training",
       "story": "Das Training beginnt um 15 Uhr und dauert eine Stunde.",
-      "question": "Wann endet das Training?",
-      "kind": "text",
+      "question": "Um wie viel Uhr endet das Training?",
+      "kind": "integer",
       "choices": [
         "Um 14 Uhr",
         "Um 16 Uhr",
         "Um 17 Uhr"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "answer": "16",
+      "unit": "Uhr"
     }
   ]
 }
