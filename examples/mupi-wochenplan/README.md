@@ -2,13 +2,13 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.4 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.5 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
 Die App startet mit der großen Wochenübersicht **ohne Magnet-Schubladen**. Tage lassen sich vergrößern und Magnete vorlesen; der Plan kann dabei nicht versehentlich verändert werden.
 
-Über die Taste **Bearbeiten** (Stift) werden die Schubladen und Änderungsfunktionen eingeblendet. **Fertig** (Haken) beendet das Bearbeiten und zeigt wieder die reine Übersicht. Änderungen werden bereits während des Bearbeitens gespeichert. Die Taste ist eine einfache Umschaltung, kein Passwortschutz. Bei jedem neuen App-Start ist zunächst wieder die Wochenansicht aktiv.
+Durch **Doppeltippen auf die Tafel** werden die Schubladen und Änderungsfunktionen eingeblendet. Die obere Titelleiste entfällt; sichtbar bleibt ein kleiner Zurück-Pfeil. Die eingeblendete Taste **Fertig** (Haken) beendet das Bearbeiten und zeigt wieder die reine Übersicht. Änderungen werden bereits während des Bearbeitens gespeichert. Doppeltippen ist eine einfache Umschaltung, kein Passwortschutz. Am PC funktioniert auch ein Doppelklick; die Taste F2 schaltet den Modus ebenfalls um. Bei jedem neuen App-Start ist zunächst wieder die Wochenansicht aktiv.
 
 ## Auf der Tafel
 
@@ -17,7 +17,7 @@ Die App startet mit der großen Wochenübersicht **ohne Magnet-Schubladen**. Tag
 - Magnete ziehen und ablegen oder einen Magneten antippen und danach auf einen Tag tippen. Ein Magnet kann mehrfach verwendet werden.
 - Bereits gesetzte Magnete auf andere Tage verschieben, mit den Pfeiltasten im Auswahlbereich umsortieren oder zurücklegen.
 - Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
-- Den Tagesnamen antippen, um den Tag groß anzusehen. Die Sonne öffnet den heutigen Tag, das Raster die gesamte Woche.
+- Den Tagesnamen antippen, um den Tag groß anzusehen. Im Bearbeitungsmenü öffnet die Sonne den heutigen Tag und das Raster die gesamte Woche. Der Zurück-Pfeil führt aus der Tagesansicht ebenfalls zur Woche.
 - Optionale Uhrzeit pro gesetztem Magneten; keine Erinnerungsalarme.
 - Automatisches Vorlesen ist standardmäßig ausgeschaltet. Es kann in der Web-Verwaltung oder über die Lautsprechertaste aktiviert werden. Eine zusätzliche Taste dient zum Vorlesen des ausgewählten Tages bzw. des heutigen Tages.
 - Änderungen werden auf der Box gespeichert und können über den gebogenen Pfeil rückgängig gemacht werden (bis zu 20 Schritte während der laufenden Sitzung).
