@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.mupi-wochenplan",
   "name": "MuPi-Wochenplan",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "Eine bunte Magnettafel für Kinder: die Woche selbst planen, Magnete verschieben und den Tag vorlesen lassen.",
   "author": "Striker62",
   "runtime": "web",

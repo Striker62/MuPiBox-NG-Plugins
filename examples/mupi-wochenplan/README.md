@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.2 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.3 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -19,7 +19,7 @@ Die App startet mit der großen Wochenübersicht **ohne Magnet-Schubladen**. Tag
 - Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
 - Den Tagesnamen antippen, um den Tag groß anzusehen. Die Sonne öffnet den heutigen Tag, das Raster die gesamte Woche.
 - Optionale Uhrzeit pro gesetztem Magneten; keine Erinnerungsalarme.
-- Vorlesen beim bewussten Antippen und eine Taste zum Vorlesen des ausgewählten Tages bzw. des heutigen Tages.
+- Automatisches Vorlesen ist standardmäßig ausgeschaltet. Es kann in der Web-Verwaltung oder über die Lautsprechertaste aktiviert werden. Eine zusätzliche Taste dient zum Vorlesen des ausgewählten Tages bzw. des heutigen Tages.
 - Änderungen werden auf der Box gespeichert und können über den gebogenen Pfeil rückgängig gemacht werden (bis zu 20 Schritte während der laufenden Sitzung).
 
 Die Woche wiederholt sich wie bei einer echten Magnettafel. Es gibt keinen automatischen Wochenwechsel, kein selbsttätiges Leeren und keine Punkte oder Belohnungen. Die App startet ohne Sprachansage.
@@ -58,3 +58,6 @@ Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die 
 python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta1.mupiapp --exclude README.md --exclude ARTWORK.md
 python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta1.mupiapp
 ```
+
+
+Sprachausgabe in der Webansicht wird über die Box ausgegeben. Deshalb ist die Voreinstellung aus. Die bewusste Vorlesetaste funktioniert weiterhin. Eine zuvor ausdrücklich gespeicherte Vorlese-Einstellung bleibt erhalten; gegebenenfalls in der Web-Verwaltung einmal ausschalten und speichern.
