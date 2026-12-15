@@ -30,3 +30,7 @@ New original image_gen sprite sheet assets/garden-sprites.png: empty green tree,
 ## New icon and cover (0.2.0-beta.7)
 
 Original image_gen artwork replacing the earlier procedural icon/cover: cheerful golden MuPi with pink external gills and turquoise backpack, holding one red apple and one blue toy car, with a green tree, curved road and colorful plus/minus/times symbols. Existing learning-garden.png used only as character/style reference. No letters, numbers, product logos or external artwork. Generated square image proportionally resized without cropping to assets/cover.png (512 × 512) and assets/icon.png (192 × 192), PNG without palette reduction. Original generated artwork retained separately.
+
+## Sorting badges (0.2.0-beta.8)
+
+Original local SVG sorting illustrations in sorting.js: radial gradients, shallow shape shadows, glossy colored circles, glossy apples and larger one/two/three-dot markers. No new raster images or external assets. Color/shape/size/quantity remains the sole varying task attribute. Runtime and admin sorting modules share the same source.

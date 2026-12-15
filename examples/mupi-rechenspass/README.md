@@ -1,9 +1,9 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.7.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.8.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
 
-## 0.2.0-beta.7: erste neue Gartenansicht
+## 0.2.0-beta.8: erste neue Gartenansicht
 
 Plus und Minus mit Äpfeln zeigen plastische rote Zählobjekte an einem grünen Baum. Bei Plus hängen die beiden Ausgangsmengen an zwei Bäumen. Ein zunächst leerer Korb sammelt nach der richtigen Antwort alle Äpfel in einer kurzen Animation. Bei Minus wandern nur die als weggenommen markierten Äpfel in den Korb; der Rest bleibt am Baum. Die drei Antworttasten sind gelb, blau und rosa. Die erste Plus-/Minus-Aufgabe nutzt im gemischten Modus das Fruchtmotiv, spätere Aufgaben bleiben gemischt. Rechenlogik und Antippen zum Zählen bleiben erhalten; diese Beispielansicht ergänzt kein neues Ziehen oder Ernten. Die anderen Lernbereiche bleiben zunächst unverändert.
 
@@ -136,3 +136,7 @@ Autos werden auf Straßen mit Fahrbahnmarkierungen verteilt, Äpfel in die geflo
 Bei Mal steht jede Autoreihe auf einer eigenen Straße mit grünen Rändern und gelber Markierung. Äpfel verwenden die plastischen Gartenmotive in klar getrennten grünen Reihen. Die Gegenstände passen sich proportional an die verfügbare Reihenhöhe und -breite an. Die Beschriftung nennt Reihenanzahl und Gegenstände je Reihe. Der Tauschpfeil wechselt weiterhin Reihen und Spalten, ohne Menge oder Ergebnis zu ändern. Keine zusätzlichen Rasterbilder.
 
 Neues passendes MuPi-Icon mit Apfel und Spielzeugauto: Icon 192 × 192 und Cover 512 × 512 Pixel, beide aus demselben Originalmotiv proportional verkleinert.
+
+## Große Sortierziele
+
+Farben, Formen, Größen und Mengen verwenden große plastische Erkennungszeichen auf hellen Zielplaketten. Die Größe passt sich dem Display an (bis 160 Pixel). Mengen zeigen exakt ein, zwei oder drei große blaue Punkte. Formen behalten dieselbe Farbe, Größen dieselbe Apfelfarbe und relative Skalierung; es wird weiterhin nur ein Merkmal verändert. Alle neuen Sortierzeichen sind lokale SVG-Grafiken ohne zusätzliche Rasterbilder.

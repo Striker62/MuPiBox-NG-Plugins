@@ -90,7 +90,13 @@ for(const mode of ['Farben','Formen','Größen','Mengen']){
 }
 
 """
-  if scene:
+  if scene and scene.startswith('sort-'):
+   probe+=r"""
+config.sortLevel='3';listeners['lifecycle.pause']();listeners['lifecycle.resume']();await settle();const mode=MODE;[...el('operations').children].find(b=>b.getAttribute('aria-label')===mode).click();await settle();const stage=el('picture'),boxes=[...stage.querySelectorAll('.distribution-basket')];assert(boxes.length===3,'advanced sort targets missing');for(const box of boxes){const target=box.querySelector('.sort-target'),r=target.getBoundingClientRect(),svg=target.querySelector('svg').getBoundingClientRect();assert(r.width>=50&&r.height>=50,'sorting badge too small');assert(svg.width>=40&&svg.height>=40,'sorting symbol too small');if(innerHeight>=700)assert(svg.width>=128,'large display symbol too small');if(mode==='Mengen'){const expected={one:1,two:2,three:3}[box.dataset.sortKey];assert(target.querySelectorAll('circle').length===expected,'wrong number of dots');}}
+ for(const id of [...stage.querySelectorAll('.distribution-pool [data-piece]')].map(v=>v.dataset.piece)){const piece=stage.querySelector('[data-piece="'+id+'"]'),key=piece.dataset.sortKey;piece.click();stage.querySelector('.distribution-basket[data-sort-key="'+key+'"] .basket-target').click();}
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));assert(!el('next').hidden,'sorting not completed');for(const box of stage.querySelectorAll('.distribution-basket'))for(const item of box.querySelectorAll('[data-piece]')){const a=item.getBoundingClientRect(),b=box.getBoundingClientRect();assert(a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5,'sorted card clipped');}assert(document.documentElement.scrollWidth<=innerWidth&&document.body.scrollHeight<=innerHeight+1,'sorting viewport overflow');
+""".replace('MODE',json.dumps({'sort-quantities':'Mengen','sort-colors':'Farben','sort-shapes':'Formen','sort-sizes':'Größen'}[scene]))
+  elif scene:
    probe+=r"""
 el('area').click();await settle();
 const originalTask=MathFun.task;
@@ -139,6 +145,11 @@ if(SCENE.includes('divide')){
  def test_divide_roads(self):self.run_page(scene='toy-divide')
  def test_divide_baskets_small(self):self.run_page(width=480,height=320,scene='fruit-divide')
  def test_divide_baskets_large(self):self.run_page(width=1920,height=920,scene='fruit-divide')
+ def test_sort_quantity_large(self):self.run_page(width=1920,height=920,scene='sort-quantities')
+ def test_sort_quantity_small(self):self.run_page(width=480,height=320,scene='sort-quantities')
+ def test_sort_colors(self):self.run_page(scene='sort-colors')
+ def test_sort_shapes(self):self.run_page(scene='sort-shapes')
+ def test_sort_sizes_small(self):self.run_page(width=480,height=320,scene='sort-sizes')
  def test_tree_800_480(self):self.run_page(scene='fruit')
  def test_minus_garden_800_480(self):self.run_page(scene='minus')
  def test_minus_garden_480_320(self):self.run_page(width=480,height=320,scene='minus')
