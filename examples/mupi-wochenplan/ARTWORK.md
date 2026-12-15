@@ -14,3 +14,7 @@ Generated with the built-in image_gen tool, using the app cover as style referen
 ## Size optimization (beta 7)
 
 Only proportional resizing, without cropping, redrawing or palette reduction: magnet atlas 1484 x 1060 to 896 x 640 (about 128 pixels per tile), cover 1254 x 1254 to 512 x 512. Files remain PNG; runtime and admin atlas copies are identical. The CSS viewport coordinates remain expressed in the original coordinate system as percentages.
+
+## Additional magnet atlas (beta 11)
+
+28 new original generated clay-style illustrations, created with image_gen using the existing atlas only as style reference. No commercial reference artwork copied. New atlas assets/magnets-extra.png and identical admin/magnet-art/magnets-extra.png: seven columns by four rows, proportionally resized from 1659 × 948 to 896 × 512, no cropping or palette reduction. Existing artwork unchanged. Row-major subjects: Kochen, Einkaufen, Hände waschen, Pflanzen gießen, Müll entsorgen, Großeltern besuchen, Geschwisterzeit, Babysitter, Mama bei der Arbeit, Papa bei der Arbeit, Kinderarzt, Logopädie, Ergotherapie, Musikunterricht, Kinderturnen, Zoo, Bücherei, Kino, Wandern, Reiten, Übernachten, Ostern, Karneval, Halloween, Nikolaus, Ferien, Spazieren gehen, Restaurant.

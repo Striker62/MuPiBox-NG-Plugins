@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.10 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.11 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -13,7 +13,7 @@ Durch **Doppeltippen auf die Tafel** werden die Schubladen und Änderungsfunktio
 ## Auf der Tafel
 
 - Sieben Spalten von Montag bis Sonntag. Der heutige Tag wird hervorgehoben.
-- 35 bunte, plastisch gestaltete Bildmagnete im Stil des MuPi-Covers, in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
+- 63 bunte, plastisch gestaltete Bildmagnete im Stil des MuPi-Covers, in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
 - Magnete ziehen und ablegen oder einen Magneten antippen und danach auf einen Tag tippen. Ein Magnet kann mehrfach verwendet werden.
 - Bereits gesetzte Magnete auf andere Tage verschieben, mit den Pfeiltasten im Auswahlbereich umsortieren oder zurücklegen.
 - Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
@@ -57,8 +57,8 @@ Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Pa
 Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta10.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta10.mupiapp
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta11.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta11.mupiapp
 ```
 
 
@@ -73,3 +73,7 @@ Zum späteren Ändern der Uhrzeit im Bearbeitungsmodus einen gesetzten Magneten 
 ## Automatische Aktualisierung
 
 In der normalen Anzeige prüft die App alle fünf Sekunden auf gespeicherte Änderungen des Plans und der Einstellungen. Wochen- oder Tagesansicht bleibt dabei erhalten, ohne automatische Sprachansage. Während Bearbeiten, offenen Dialogen, Speichern, Pause oder ausgeblendeter App erfolgt keine Übernahme. Bei vorübergehenden Verbindungsfehlern bleibt der sichtbare Plan erhalten; die nächste Prüfung versucht es erneut. Gleichzeitiges Bearbeiten auf mehreren Geräten wird nicht zusammengeführt; bitte jeweils nur an einem Gerät bearbeiten.
+
+## Neue Magnete in beta 11
+
+28 zusätzliche Motive im bisherigen Stil: Kochen, Einkaufen, Hände waschen, Pflanzen gießen, Müll entsorgen, Großeltern besuchen, Geschwisterzeit, Babysitter, Mama bei der Arbeit, Papa bei der Arbeit, Kinderarzt, Logopädie, Ergotherapie, Musikunterricht, Kinderturnen, Zoo, Bücherei, Kino, Wandern, Reiten, Übernachten, Ostern, Karneval, Halloween, Nikolaus, Ferien, Spazieren gehen, Restaurant. Die vorhandenen 35 Motive und ihre Kennungen bleiben unverändert. Der zusätzliche Bildbogen enthält sieben Spalten und vier Reihen bei 896 × 512 Pixeln.

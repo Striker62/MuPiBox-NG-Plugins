@@ -1,5 +1,5 @@
 """Exercise shipped weekly planner UI with mocked public runtime/admin SDKs."""
-import functools,json,os,re,subprocess,tempfile,threading
+import base64,functools,json,os,re,subprocess,tempfile,threading
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];APP=ROOT/'examples/mupi-wochenplan'
@@ -24,13 +24,18 @@ if(TEST_CASE==='auto-refresh'){
  await enterEdit();data.days[1].push({id:'remote-during-edit',magnet:'essen',time:''});await sleep(5400);assert(!el('board').querySelector('[data-item="remote-during-edit"]'),'refresh replaced active editor');el('edit-mode').click();await wait(()=>el('board').querySelector('[data-item="remote-during-edit"]'));
  parent.postMessage('PASS','*');return;
 }
+if(TEST_CASE==='new-magnets'){
+ const seen=new Set();for(const category of el('categories').children){category.click();do{for(const tile of el('magnets').children){seen.add(tile.dataset.magnet);const art=tile.querySelector('.illustrated-magnet');assert(art,'missing artwork');const bg=getComputedStyle(art).backgroundImage;assert(bg.startsWith('url("data:image/png;base64,'),'atlas not loaded');}if(el('bank-next').disabled)break;el('bank-next').click();}while(true);}
+ assert(seen.size===63,'not all magnets reachable');const extra=new Image();extra.src=getComputedStyle(document.querySelector('.illustrated-magnet-extra')).backgroundImage.slice(5,-2);try{await extra.decode();}catch(e){throw Error('decode '+extra.src+' '+e.message);}assert(extra.naturalWidth===896&&extra.naturalHeight===512,'wrong extra atlas size');
+ el('categories').querySelector('[data-category="alltag"]').click();while(!el('magnets').querySelector('[data-magnet="kochen"]')&&!el('bank-next').disabled)el('bank-next').click();const cook=el('magnets').querySelector('[data-magnet="kochen"]');assert(cook,'cooking tile missing');cook.click();el('board').querySelector('[data-day="1"] .empty').click();el('time-clear').click();await settle();assert(data.days[1][0].magnet==='kochen','new magnet not saved');parent.postMessage('PASS','*');return;
+}
 if(TEST_CASE==='quiet-default'){
  await sleep(50);assert(speech.length===0,'default readonly tap spoke');assert(el('voice').getAttribute('aria-label')==='Vorlesen einschalten','default icon not muted');const oldSpeech=speech.length;el('magnets').querySelector('[data-magnet="kita"]').click();el('board').querySelector('[data-day="1"] .empty').click();await wait(()=>data?.days[1].length===1);await sleep(60);assert(speech.length===oldSpeech,'default edit spoke on box');el('read-day').click();await wait(()=>speech.length>oldSpeech);parent.postMessage('PASS','*');return;
 }
 if(TEST_CASE==='timed-appointments'){
  const tile=el('board').querySelector('.slot-card');tile.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}));assert(el('time-dialog').open,'edit double click missing time dialog');assert(el('time-value').value==='09:00','existing time not loaded');el('time-cancel').click();await sleep(30);tile.setPointerCapture=()=>{};await enterEdit(tile);assert(el('time-dialog').open,'edit touch double tap missing time dialog');el('time-value').value='08:30';el('time-save').click();await settle();assert(data.days[0][0].time==='08:30','double tap time not saved');
 
- const put=(id)=>{for(let n=0;n<5&&!el('magnets').querySelector('[data-magnet="'+id+'"]');n++){if(!el('bank-next').disabled)el('bank-next').click();else el('bank-back').click();}el('magnets').querySelector('[data-magnet="'+id+'"]').click();el('board').querySelector('[data-day="1"] .empty').click();};
+ const put=(id)=>{while(!el('bank-back').disabled)el('bank-back').click();while(!el('magnets').querySelector('[data-magnet="'+id+'"]')&&!el('bank-next').disabled)el('bank-next').click();el('magnets').querySelector('[data-magnet="'+id+'"]').click();el('board').querySelector('[data-day="1"] .empty').click();};
  const beforeAdd=writes;put('kita');assert(el('time-dialog').open,'new item does not ask for time');assert(writes===beforeAdd,'saved before confirming');el('time-cancel').click();await settle();assert(writes===beforeAdd,'cancel created item');
  for(const [id,time]of [['kita','14:30'],['fruehstueck','08:15'],['schlafen','00:00'],['essen','']]){put(id);assert(el('time-dialog').open,'time dialog missing');el('time-value').value=time;el('time-save').click();await wait(()=>data?.days[1].some(v=>v.magnet===id));}
  assert([...el('board').querySelectorAll('[data-day="1"] .magnet-time')].every(n=>n.getBoundingClientRect().height===0),'overview shows time badges');el('edit-mode').click();el('board').querySelector('[data-day="1"] .day-heading').click();const actual=[...el('board').querySelectorAll('.slot-card')].map(n=>data.days[1].find(v=>v.id===n.dataset.item).magnet);assert(actual.join(',')==='schlafen,fruehstueck,kita,essen','day is not chronological');const times=[...el('board').querySelectorAll('.magnet-time')].map(n=>n.textContent);assert(times.join(',')==='00:00 Uhr,08:15 Uhr,14:30 Uhr','time display incorrect');assert([...el('board').querySelectorAll('.magnet-time')].every(n=>n.getBoundingClientRect().height>=20),'times too small');parent.postMessage('PASS','*');return;
@@ -60,7 +65,7 @@ parent.postMessage('PASS','*');
 """
 ADMIN=r"""
 (async()=>{try{
-await wait(()=>!el('add').disabled);assert(el('magnet-list').children.length===35,'builtins missing');el('add').click();const id=el('magnet-list').querySelector('.selected').dataset.id;el('name').value='Musikschule';el('name').dispatchEvent(new Event('input'));el('category').value='termine';el('category').dispatchEvent(new Event('change'));
+await wait(()=>!el('add').disabled);assert(el('magnet-list').children.length===63,'builtins missing');el('add').click();const id=el('magnet-list').querySelector('.selected').dataset.id;el('name').value='Musikschule';el('name').dispatchEvent(new Event('input'));el('category').value='termine';el('category').dispatchEvent(new Event('change'));
 const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;canvas.getContext('2d').fillRect(0,0,2,2);const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],'test.png',{type:'image/png'}));el('picture').files=transfer.files;el('picture').dispatchEvent(new Event('change'));await wait(()=>!el('save').disabled&&el('preview').querySelector('img'));
 assert(fileWrites===0,'upload before save');el('tab-template').click();el('template-day').value='3';el('template-magnet').value=id;el('template-time').value='14:00';el('template-add').click();assert(el('template-days').children[3].querySelectorAll('.template-row').length===1,'template row missing');el('save').click();await wait(()=>el('message').textContent.startsWith('Gespeichert.'));assert(fileWrites===1,'image upload missing');const own=adminValue.magnets.find(v=>v.id===id);assert(own.name==='Musikschule'&&own.category==='termine','own magnet lost');assert(own.image.startsWith('magnete/'),'image not linked');assert(adminValue.template[3][0].magnet===id&&adminValue.template[3][0].time==='14:00','template lost');assert(adminValue.ownerData==='keep','unrelated settings overwritten');assert(adminValue.templateStamp!=='start','template change stamp missing');
 el('tab-magnets').click();el('name').value='Mein Entwurf';el('name').dispatchEvent(new Event('input'));failAdmin=true;el('save').click();await wait(()=>el('message').textContent.includes('test admin save failed'));assert(el('name').value==='Mein Entwurf','failed save lost draft');failAdmin=false;revision='changed-elsewhere';const calls=saveCalls;el('save').click();await wait(()=>el('message').textContent.includes('woanders'));assert(saveCalls===calls,'conflict overwritten');assert(el('name').value==='Mein Entwurf','conflict lost draft');
@@ -79,17 +84,26 @@ def run(case,width,height):
  server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(app)));thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
  try:
   source=(app/'index.html').read_text(encoding='utf-8');source=source.replace('<head>','<head><base href="http://127.0.0.1:'+str(server.server_port)+'/">')
+  # Inline exact shipped CSS/image bytes to keep sandboxed srcdoc previews
+  # independent of browser loopback/private-network policies.
+  css=(app/'style.css').read_text(encoding='utf-8')
+  def inline_image(match):
+   image=app/match.group(1)
+   return 'url("data:image/png;base64,'+base64.b64encode(image.read_bytes()).decode('ascii')+'")' if image.is_file() and image.suffix=='.png' else match.group(0)
+  css=re.sub(r'url\("([^\"]+)"\)',inline_image,css)
+  source=source.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
   for file in re.findall(r'<script src="([^"]+)"></script>',source):
    code='' if file=='mupibox-sdk.js' else (app/file).read_text(encoding='utf-8');source=source.replace('<script src="'+file+'"></script>','<script>'+code+'</script>')
   source=re.sub(r'<body([^>]*)>',lambda match:match.group(0)+'<script>const TEST_CASE='+json.dumps(case)+';'+MOCK+'</script>',source,count=1);source=source.replace('</body>','<script>'+(ADMIN if case=='admin' else RUNTIME)+'</script></body>')
   outer='<!doctype html><body style="margin:0"><iframe id="frame" sandbox="allow-scripts" style="display:block;border:0;width:'+str(width)+'px;height:'+str(height)+'px"></iframe><script>window.addEventListener("message",e=>document.body.dataset.result=e.data);document.getElementById("frame").srcdoc='+json.dumps(source).replace('</',r'<\/')+'</script>'
   server.page=outer.encode('utf-8');out=ROOT/'dist';out.mkdir(exist_ok=True)
   with tempfile.TemporaryDirectory(ignore_cleanup_errors=True)as tmp:
-   args=['node','--experimental-websocket',str(ROOT/'tests/wochenplan_browser_driver.cjs'),str(EDGE),'http://127.0.0.1:'+str(server.server_port)+'/__week_probe__.html',str(Path(tmp)/'profile'),str(width),str(height),str(out/f'wochenplan-{case}-{width}x{height}.png')]
+   probe=Path(tmp)/'probe.html';probe.write_text(outer,encoding='utf-8')
+   args=['node','--experimental-websocket',str(ROOT/'tests/wochenplan_browser_driver.cjs'),str(EDGE),probe.as_uri(),str(Path(tmp)/'profile'),str(width),str(height),str(out/f'wochenplan-{case}-{width}x{height}.png')]
    r=subprocess.run(args,capture_output=True,encoding='utf-8',errors='replace',timeout=65);lines=[v for v in r.stdout.splitlines()if v.startswith('{')];data=json.loads(lines[-1])if lines else {};result=data.get('outcome','NO RESULT');print(case,width,height,result,flush=True)
    if result!='PASS':raise RuntimeError(result+' '+r.stderr[-4000:])
  finally:server.shutdown();server.server_close();thread.join()
 
 def main():
- for args in [('runtime',800,480),('runtime',480,320),('failed-load',800,480),('admin',1000,800),('timed-appointments',800,480),('timed-appointments',480,320),('auto-refresh',800,480)]:run(*args)
+ for args in [('runtime',800,480),('runtime',480,320),('failed-load',800,480),('admin',1000,800),('timed-appointments',800,480),('timed-appointments',480,320),('auto-refresh',800,480),('new-magnets',800,480),('new-magnets',480,320)]:run(*args)
 if __name__=='__main__':main()
