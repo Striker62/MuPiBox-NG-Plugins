@@ -1,4 +1,4 @@
-# MuPi Mathe-Mission · 0.1.0-beta.4
+# MuPi Mathe-Mission · 0.1.0-beta.5
 
 Erste eigenständige Testversion mit Sachaufgaben für ein Kind in Klasse 3. App-ID: `community.mupi-mathe-mission`. Noch kein offizieller Katalogeintrag und kein Pull Request. Die Kindergarten-App MuPi Rechenspaß bleibt separat.
 
@@ -33,13 +33,13 @@ Die App greift kurze Sachtexte, das Übersetzen in Rechnungen und die Rückbezie
 
 Alle Bilder und Skripte liegen im Paket. Cover 512 × 512 und Icon 192 × 192 Pixel verwenden dasselbe neue MuPi-Motiv. Hintergrund und Themenzeichen sind lokale CSS-/SVG-Grafiken. Herkunft: [ARTWORK.md](ARTWORK.md), Lizenz: [LICENSE.txt](LICENSE.txt).
 
-Das Paket `MuPi-Mathe-Mission-Test-beta4.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten. Hauptansicht: 800 × 480 im Querformat; kleinere Ansichten scrollen den Aufgabentext bei Bedarf. Auf Tablets funktioniert die eigenständige Webansicht ohne lokale Bildfreigaben.
+Das Paket `MuPi-Mathe-Mission-Test-beta5.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten. Hauptansicht: 800 × 480 im Querformat; kleinere Ansichten scrollen den Aufgabentext bei Bedarf. Auf Tablets funktioniert die eigenständige Webansicht ohne lokale Bildfreigaben.
 
 Verwendet werden nur die öffentliche SDK für Einstellungen, TTS, Lebenszyklus und App-Ende sowie die separate Admin-SDK für Einstellungen. Keine Kamera, kein Mikrofon, keine Musiksteuerung, keine privaten Core-APIs und keine externen Bildquellen. Browserprüfungen verwenden simulierte SDKs; reales Audio und Touch auf der Box zusätzlich testen.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta4.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta4.mupiapp
+python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta5.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta5.mupiapp
 node --test tests/test_mathe_mission.cjs
 ```
 
@@ -60,3 +60,10 @@ Eigene Aufgaben werden als strukturierte App-Einstellungen gespeichert, ohne zus
 ## Themenrahmen
 
 Vier lokale, größenoptimierte WebP-Rahmen im Abenteuer-Comicstil begleiten Schulausflug, Einkaufen, Sport und Forscherstation. Der Rahmen richtet sich nach der tatsächlichen Aufgabe, auch bei gemischten Missionen und eigenen Aufgaben. Die Startseite folgt der Themenwahl; „Gemischte Missionen“ verwendet den neutralen Hintergrund. Aufgabenfläche und Zahlenfeld bleiben ruhig und gut lesbar. Keine neuen Berechtigungen.
+
+
+## Antwortmodus
+
+In der Web-Verwaltung unter „Antworten im Spiel“ wählen: „Zahl selbst eingeben“ (bisheriger Standard) oder „Drei Antworten zur Auswahl“. Im Auswahlmodus ersetzt eine Gruppe großer Antworttasten die Zahlentastatur. Antippen prüft sofort; bei einer falschen Wahl kann erneut gewählt werden. Nur eine richtige Lösung zählt zur Mindestzahl. Die Reihenfolge wird bei jeder neuen Aufgabe gemischt. Bei Zahlen- und Geldaufgaben erzeugt die App zwei unterschiedliche falsche Zahlen neben der richtigen Antwort; alle drei zeigen die Einheit. Die Vorlesetaste liest auch die angebotenen Antworten vor. Auf der Tastatur wählen 1, 2 und 3 die Antwort A, B beziehungsweise C.
+
+Eigene Aufgaben können als „Drei Textantworten“ angelegt werden: Antworten A, B und C eingeben und die richtige Textantwort markieren. Auch hier wird die Reihenfolge im Spiel gemischt. Textaufgaben verwenden immer Antworttasten, unabhängig vom allgemeinen Zahlenmodus. Zum Beispiel: „Um 14 Uhr“, „Um 16 Uhr“, „Um 17 Uhr“. Es gibt keine freie Texteingabe auf dem kleinen Display. Aufgaben im Editor prüfen, alles speichern und die App neu öffnen. Bestehende Zahlenaufgaben und Einstellungen bleiben erhalten.
