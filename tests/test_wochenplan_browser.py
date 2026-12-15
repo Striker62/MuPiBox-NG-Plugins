@@ -21,6 +21,8 @@ if(TEST_CASE==='quiet-default'){
  await sleep(50);assert(speech.length===0,'default readonly tap spoke');assert(el('voice').getAttribute('aria-label')==='Vorlesen einschalten','default icon not muted');const oldSpeech=speech.length;el('magnets').querySelector('[data-magnet="kita"]').click();el('board').querySelector('[data-day="1"] .empty').click();await wait(()=>data?.days[1].length===1);await sleep(60);assert(speech.length===oldSpeech,'default edit spoke on box');el('read-day').click();await wait(()=>speech.length>oldSpeech);parent.postMessage('PASS','*');return;
 }
 if(TEST_CASE==='timed-appointments'){
+ const tile=el('board').querySelector('.slot-card');tile.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}));assert(el('time-dialog').open,'edit double click missing time dialog');assert(el('time-value').value==='09:00','existing time not loaded');el('time-cancel').click();await sleep(30);tile.setPointerCapture=()=>{};await enterEdit(tile);assert(el('time-dialog').open,'edit touch double tap missing time dialog');el('time-value').value='08:30';el('time-save').click();await settle();assert(data.days[0][0].time==='08:30','double tap time not saved');
+
  const put=(id)=>{for(let n=0;n<5&&!el('magnets').querySelector('[data-magnet="'+id+'"]');n++){if(!el('bank-next').disabled)el('bank-next').click();else el('bank-back').click();}el('magnets').querySelector('[data-magnet="'+id+'"]').click();el('board').querySelector('[data-day="1"] .empty').click();};
  const beforeAdd=writes;put('kita');assert(el('time-dialog').open,'new item does not ask for time');assert(writes===beforeAdd,'saved before confirming');el('time-cancel').click();await settle();assert(writes===beforeAdd,'cancel created item');
  for(const [id,time]of [['kita','14:30'],['fruehstueck','08:15'],['schlafen','00:00'],['essen','']]){put(id);assert(el('time-dialog').open,'time dialog missing');el('time-value').value=time;el('time-save').click();await wait(()=>data?.days[1].some(v=>v.magnet===id));}
@@ -82,5 +84,5 @@ def run(case,width,height):
  finally:server.shutdown();server.server_close();thread.join()
 
 def main():
- for args in [('runtime',800,480),('runtime',480,320),('failed-load',800,480),('admin',1000,800)]:run(*args)
+ for args in [('runtime',800,480),('runtime',480,320),('failed-load',800,480),('admin',1000,800),('timed-appointments',800,480),('timed-appointments',480,320)]:run(*args)
 if __name__=='__main__':main()

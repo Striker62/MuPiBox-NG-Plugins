@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.7 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.8 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -19,6 +19,7 @@ Durch **Doppeltippen auf die Tafel** werden die Schubladen und Änderungsfunktio
 - Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
 - Den Tagesnamen antippen, um den Tag groß anzusehen. Im Bearbeitungsmenü öffnet die Sonne den heutigen Tag und das Raster die gesamte Woche. Der Zurück-Pfeil führt aus der Tagesansicht ebenfalls zur Woche.
 - Beim Anlegen eines Magneten kann eine Uhrzeit eingegeben oder **Ohne Uhrzeit** gewählt werden. Abbrechen legt keinen Magneten an. Uhrzeiten erscheinen gut lesbar in der Tagesansicht; die Wochenübersicht bleibt ohne Zeitbeschriftungen.
+- Im Bearbeitungsmodus öffnet **Doppeltippen oder Doppelklick auf eine eingeplante Kachel** die Uhrzeiteingabe. Dort kann die Uhrzeit nachgetragen, geändert oder entfernt werden.
 - Magnete werden von früh nach spät angezeigt. Einträge ohne Uhrzeit folgen danach, gleiche Uhrzeiten behalten ihre relative Reihenfolge. Das gilt auch für vorhandene Pläne und die Vorlesereihenfolge. Keine Weckfunktion oder Erinnerungsalarme.
 - Automatisches Vorlesen ist standardmäßig ausgeschaltet. Es kann in der Web-Verwaltung oder über die Lautsprechertaste aktiviert werden. Eine zusätzliche Taste dient zum Vorlesen des ausgewählten Tages bzw. des heutigen Tages.
 - Änderungen werden auf der Box gespeichert und können über den gebogenen Pfeil rückgängig gemacht werden (bis zu 20 Schritte während der laufenden Sitzung).
@@ -56,8 +57,8 @@ Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Pa
 Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta7.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta7.mupiapp
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta8.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta8.mupiapp
 ```
 
 
