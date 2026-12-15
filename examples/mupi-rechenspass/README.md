@@ -1,9 +1,9 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.8.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.9.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
 
-## 0.2.0-beta.8: erste neue Gartenansicht
+## 0.2.0-beta.9: erste neue Gartenansicht
 
 Plus und Minus mit Äpfeln zeigen plastische rote Zählobjekte an einem grünen Baum. Bei Plus hängen die beiden Ausgangsmengen an zwei Bäumen. Ein zunächst leerer Korb sammelt nach der richtigen Antwort alle Äpfel in einer kurzen Animation. Bei Minus wandern nur die als weggenommen markierten Äpfel in den Korb; der Rest bleibt am Baum. Die drei Antworttasten sind gelb, blau und rosa. Die erste Plus-/Minus-Aufgabe nutzt im gemischten Modus das Fruchtmotiv, spätere Aufgaben bleiben gemischt. Rechenlogik und Antippen zum Zählen bleiben erhalten; diese Beispielansicht ergänzt kein neues Ziehen oder Ernten. Die anderen Lernbereiche bleiben zunächst unverändert.
 
@@ -140,3 +140,7 @@ Neues passendes MuPi-Icon mit Apfel und Spielzeugauto: Icon 192 × 192 und Cover
 ## Große Sortierziele
 
 Farben, Formen, Größen und Mengen verwenden große plastische Erkennungszeichen auf hellen Zielplaketten. Die Größe passt sich dem Display an (bis 160 Pixel). Mengen zeigen exakt ein, zwei oder drei große blaue Punkte. Formen behalten dieselbe Farbe, Größen dieselbe Apfelfarbe und relative Skalierung; es wird weiterhin nur ein Merkmal verändert. Alle neuen Sortierzeichen sind lokale SVG-Grafiken ohne zusätzliche Rasterbilder.
+
+## Abwechslung beim Sortieren
+
+Jede Aufgabe enthält pro Ziel ein bis drei Kärtchen. Im Modus mit zwei Zielfeldern wechseln die ausgewählten Farben, Formen und Punktmengen; Größen bleiben für den direkten Vergleich klein/groß. Im gemischten Mengenmodus wechseln Äpfel und Autos. Größenfelder bleiben aufsteigend geordnet. Reines Umordnen derselben Kärtchen zählt nicht als neue Aufgabe: eine inhaltlich identische direkte Wiederholung im selben Lernbereich wird vermieden, auch beim Zurückwechseln in den Bereich.
