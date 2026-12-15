@@ -1,0 +1,100 @@
+{
+  "apiVersion": "1",
+  "id": "community.mupi-mathe-mission",
+  "name": "MuPi Mathe-Mission",
+  "version": "0.1.0-beta.1",
+  "description": "Sachaufgaben für Klasse 3: lesen, überlegen und rechnen – mit MuPi als Entdecker.",
+  "author": "Striker62",
+  "runtime": "web",
+  "entry": "index.html",
+  "category": "learning",
+  "icon": "assets/icon.png",
+  "cover": "assets/cover.png",
+  "permissions": [
+    "storage",
+    "audio"
+  ],
+  "permissionReasons": {
+    "storage": "Liest die von Eltern eingerichteten Themen, Zahlenräume und Hilfseinstellungen.",
+    "audio": "Liest Sachaufgaben und Hilfen über die eingerichtete TTS-Stimme der Box vor.",
+    "admin.settings.read": "Lädt ausschließlich die Einstellungen von MuPi Mathe-Mission.",
+    "admin.settings.write": "Speichert Startthema, Zahlenraum und Vorleseeinstellungen revisionsgeprüft."
+  },
+  "adminSettings": {
+    "title": "MuPi Mathe-Mission · Einstellungen",
+    "fields": [
+      {
+        "key": "range",
+        "type": "select",
+        "label": "Zahlenraum für Anzahlen und Größen",
+        "default": "100",
+        "options": [
+          {
+            "value": "100",
+            "label": "Bis 100 – leichter Einstieg"
+          },
+          {
+            "value": "1000",
+            "label": "Bis 1000 – weiter üben"
+          }
+        ]
+      },
+      {
+        "key": "world",
+        "type": "select",
+        "label": "Startthema",
+        "default": "all",
+        "options": [
+          {
+            "value": "all",
+            "label": "Gemischte Missionen"
+          },
+          {
+            "value": "trip",
+            "label": "Schulausflug"
+          },
+          {
+            "value": "shop",
+            "label": "Einkaufen"
+          },
+          {
+            "value": "sport",
+            "label": "Sport & Freizeit"
+          },
+          {
+            "value": "lab",
+            "label": "Forscherstation"
+          }
+        ]
+      },
+      {
+        "key": "multiStep",
+        "type": "boolean",
+        "label": "Auch Aufgaben mit mehreren Rechenschritten",
+        "default": false
+      },
+      {
+        "key": "voice",
+        "type": "boolean",
+        "label": "Neue Aufgaben automatisch vorlesen",
+        "default": false
+      }
+    ]
+  },
+  "admin": {
+    "entry": "admin/index.html",
+    "capabilities": [
+      "settings.read",
+      "settings.write"
+    ]
+  },
+  "display": {
+    "orientation": "landscape",
+    "minWidth": 480,
+    "minHeight": 320,
+    "showBackButton": false,
+    "showSystemInfo": false,
+    "fullScreen": true,
+    "background": "app"
+  }
+}
