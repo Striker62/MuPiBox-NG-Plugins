@@ -1,9 +1,13 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.2.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.3.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
 
-## 0.2.0-beta.2: MuPi-Lerngarten
+## 0.2.0-beta.3: erste neue Gartenansicht
+
+Plus und Minus mit Äpfeln zeigen plastische rote Zählobjekte an einem grünen Baum. Bei Plus liegt die zweite Menge vor einem großen geflochtenen Korb. Die drei Antworttasten sind gelb, blau und rosa. Die erste Plus-/Minus-Aufgabe nutzt im gemischten Modus das Fruchtmotiv, spätere Aufgaben bleiben gemischt. Rechenlogik und Antippen zum Zählen bleiben erhalten; diese Beispielansicht ergänzt kein neues Ziehen oder Ernten. Die anderen Lernbereiche bleiben zunächst unverändert.
+
+## Bisheriger MuPi-Lerngarten
 
 Die Oberfläche verwendet einen gebündelten MuPi-Gartenhintergrund mit ruhiger Mitte.
 Bei Plus und Minus hängen die tatsächlich zählbaren Äpfel vor einer Baumkrone.

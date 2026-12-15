@@ -98,8 +98,10 @@ MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],them
 const symbol=SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
 assert(el('game').dataset.theme===SCENE,'wrong scene theme');
 if(SCENE==='fruit'){
- assert(document.querySelectorAll('.scene-tree').length===2,'trees missing');assert(document.querySelectorAll('.scene-tree .object').length===5,'tree changed quantity');
- for(const tree of document.querySelectorAll('.scene-tree')){assert(getComputedStyle(tree).backgroundImage.includes('counting-tree')||getComputedStyle(tree).backgroundImage.includes('data:image/svg+xml'),'tree decoration missing');for(const item of tree.querySelectorAll('.object')){const a=item.getBoundingClientRect(),b=tree.getBoundingClientRect();assert(a.width>=40&&a.height>=40,'apples too small');assert(a.left>=b.left&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'apple outside tree');}}
+ assert(document.querySelectorAll('.garden-tree').length===1&&document.querySelectorAll('.garden-basket').length===1,'tree and basket missing');assert(document.querySelectorAll('.garden-scene .object').length===5,'garden changed quantity');
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ for(const tree of document.querySelectorAll('.garden-scene')){assert(getComputedStyle(tree.querySelector('.garden-art')).backgroundImage.includes('data:image/png'),'garden decoration missing');for(const item of tree.querySelectorAll('.object')){const a=item.getBoundingClientRect(),b=tree.getBoundingClientRect();assert(a.width>=40&&a.height>=40,'apples too small');assert(a.left>=b.left&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'apple outside scene');}}
+
 }else{
  assert(document.querySelectorAll('.array-row').length===2,'road rows lost');assert(document.querySelectorAll('.array-row .object').length===10,'road changed car quantity');
  for(const row of document.querySelectorAll('.array-row')){assert(getComputedStyle(row).backgroundImage.includes('gradient'),'road markings missing');for(const car of row.children){const a=car.getBoundingClientRect(),b=row.getBoundingClientRect();assert(a.width>0&&a.height>0&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'car outside lane');}}
@@ -117,9 +119,10 @@ if(SCENE==='fruit'){
    fixture=Path(tmp)/'test.html';fixture.write_text(html,encoding='utf-8')
    shot=output/('rechenspass-'+('admin' if admin else str(width)+'x'+str(height)+('-'+scene if scene else ''))+'.png')
 
-   result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--run-all-compositor-stages-before-draw','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+160),'--hide-scrollbars','--virtual-time-budget=6000','--screenshot='+str(shot),'--dump-dom',fixture.as_uri()],capture_output=True,encoding='utf-8',errors='replace',timeout=40)
-  match=re.search(r'data-result="([^"]+)"',result.stdout)
-  self.assertIsNotNone(match,'browser returned no test result: '+result.stderr[-600:]);self.assertEqual(match.group(1),'PASS');self.assertTrue(shot.exists())
+   result=subprocess.run(['node','--experimental-websocket',str(ROOT/'tests/rechenspass_browser_driver.cjs'),BROWSER,fixture.as_uri(),str(Path(tmp)/'profile'),str(width),str(height),str(shot)],capture_output=True,encoding='utf-8',errors='replace',timeout=65)
+  lines=[line for line in result.stdout.splitlines() if line.startswith('{')]
+  outcome=json.loads(lines[-1]).get('outcome') if lines else None
+  self.assertIsNotNone(outcome,'browser returned no test result: '+result.stderr[-1000:]);self.assertEqual(outcome,'PASS');self.assertTrue(shot.exists())
 
  def test_runtime_800_480(self):self.run_page()
  def test_runtime_480_320(self):self.run_page(width=480,height=320)

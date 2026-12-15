@@ -22,3 +22,7 @@ learning game, matching the high quality glossy warm mascot reference. NO text,
 NO numbers, NO math symbols, NO cars, NO fruit, NO apples, NO countable scattered
 toys, NO UI elements. Game objects will be drawn separately and must not be
 confused with decoration. Full bleed landscape.
+
+## Garden scene prototype (0.2.0-beta.3)
+
+New original image_gen sprite sheet assets/garden-sprites.png: empty green tree, empty woven basket, one red apple, in three equal square cells. Existing learning-garden.png used only as style reference. Generated sprite sheet background removed with image_gen, then proportionally reduced to at most 1152 × 384 pixels. Display uses CSS viewports; no unrelated fruit appears in decorative props. Existing artwork retained.

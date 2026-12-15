@@ -48,3 +48,26 @@ header{background:#fffaf0e8;border-radius:0 0 20px 20px;box-shadow:0 3px 14px #2
 .sorting .distribution-pool{background:#fffaf0f2}
 .array-label{background:#fffaf0ed;border-radius:12px;margin-bottom:3px}
 @media(max-height:400px){header{margin-bottom:3px}.task-head{padding:1px 5px}#welcome{padding:12px}.group.scene-tree{padding:3px 5px 8px}.group-label{padding:1px 7px}.array-label{margin-bottom:1px}}
+
+/* First redesigned scene: only the arithmetic fruit groups use the garden props. */
+.group.garden-scene{position:relative;container-type:size;background:transparent;border:0;box-shadow:none;padding:0;justify-content:flex-start;gap:0;isolation:isolate}
+.garden-art{position:absolute;height:calc(100% - 24px);aspect-ratio:1;top:24px;left:50%;transform:translateX(-50%);background-image:url('assets/garden-sprites.png');background-size:300% 100%;background-position:0 0;background-repeat:no-repeat;z-index:-1;pointer-events:none}
+.garden-basket .garden-art{background-position:50% 0}
+.garden-scene .group-label{background:#fff7d9;border:2px solid #edc46f;border-radius:20px;box-shadow:0 2px 0 #cb9a4560;font-size:15px;font-weight:750;padding:2px 14px}
+.garden-scene .objects{position:relative;width:min(100%,calc(100cqh - 24px));max-height:69%;flex:1;display:grid;grid-template-columns:repeat(var(--fruit-cols,3),var(--fruit-size,44px));justify-content:center;align-content:center;align-items:center;gap:4px;padding:4px 0;z-index:1}
+.garden-scene .object{width:var(--fruit-size,44px);height:var(--fruit-size,44px);min-width:40px;min-height:40px;padding:0;background-image:url('assets/garden-sprites.png');background-size:300% 100%;background-position:100% 0;background-repeat:no-repeat;border-radius:20%;filter:drop-shadow(0 3px 2px #4f392e30)}
+.garden-scene .object svg{visibility:hidden}
+.garden-scene .object.counted{border-color:#fff7a8;background-color:#fff7a870;box-shadow:0 0 0 2px #318257}
+.garden-mode .task-head{background:#fff9e9f2;border:2px solid #edc46f;box-shadow:0 3px 0 #bd8f4938}
+.garden-mode .operator{color:#fff7d4;text-shadow:0 3px 0 #2c8964;font-size:48px}
+.garden-mode #answers button{border:3px solid #fff9d8;border-radius:22px;background:linear-gradient(#fff390,#ffd45b);box-shadow:0 5px 0 #c8983e,0 8px 12px #3e70562b;color:#28566a}
+.garden-mode #answers button:nth-child(2){background:linear-gradient(#a6edff,#5bcbea);box-shadow:0 5px 0 #388fa9,0 8px 12px #3e70562b}
+.garden-mode #answers button:nth-child(3){background:linear-gradient(#ffcbeb,#f295c6);box-shadow:0 5px 0 #b55f93,0 8px 12px #3e70562b}
+.garden-mode #answers button.correct{background:linear-gradient(#c0f6a4,#82d567);box-shadow:0 5px 0 #4e9851}
+@media(max-height:400px){.garden-scene .group-label{font-size:12px;padding:1px 9px}.garden-art{top:20px;height:calc(100% - 20px)}.garden-mode .operator{font-size:32px}.garden-mode #answers button{border-radius:16px}}
+
+.garden-mode .feedback:has(#feedback:empty){height:0;min-height:0;position:relative}
+.garden-mode .feedback:has(#feedback:empty) #help{position:absolute;left:0;bottom:0;z-index:2}
+.garden-scene .objects{width:min(100%,calc(100cqh + 12px));max-height:calc(100% - 30px)}
+
+.garden-basket .objects{max-height:58%}
