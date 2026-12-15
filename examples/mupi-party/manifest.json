@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.mupi-party",
   "name": "MuPi Party",
-  "version": "0.1.0-beta.3",
+  "version": "1.0.0",
   "description": "Kinderparty mit Stopptanz, Bilderraten und Was fehlt – per Touch, Tastatur oder weitergeleitetem Buzzer.",
   "author": "Striker62",
   "runtime": "web",
