@@ -1,11 +1,11 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.4.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.5.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
 
-## 0.2.0-beta.4: erste neue Gartenansicht
+## 0.2.0-beta.5: erste neue Gartenansicht
 
-Plus und Minus mit Äpfeln zeigen plastische rote Zählobjekte an einem grünen Baum. Bei Plus liegt die zweite Menge vor einem großen geflochtenen Korb. Die drei Antworttasten sind gelb, blau und rosa. Die erste Plus-/Minus-Aufgabe nutzt im gemischten Modus das Fruchtmotiv, spätere Aufgaben bleiben gemischt. Rechenlogik und Antippen zum Zählen bleiben erhalten; diese Beispielansicht ergänzt kein neues Ziehen oder Ernten. Die anderen Lernbereiche bleiben zunächst unverändert.
+Plus und Minus mit Äpfeln zeigen plastische rote Zählobjekte an einem grünen Baum. Bei Plus hängen die beiden Ausgangsmengen an zwei Bäumen. Ein zunächst leerer Korb sammelt nach der richtigen Antwort alle Äpfel in einer kurzen Animation. Bei Minus wandern nur die als weggenommen markierten Äpfel in den Korb; der Rest bleibt am Baum. Die drei Antworttasten sind gelb, blau und rosa. Die erste Plus-/Minus-Aufgabe nutzt im gemischten Modus das Fruchtmotiv, spätere Aufgaben bleiben gemischt. Rechenlogik und Antippen zum Zählen bleiben erhalten; diese Beispielansicht ergänzt kein neues Ziehen oder Ernten. Die anderen Lernbereiche bleiben zunächst unverändert.
 
 ## Bisheriger MuPi-Lerngarten
 
@@ -124,3 +124,5 @@ die Verwaltung sowie Baum-/Straßenszenen und unveränderte Objektzahlen. Die Me
 Cover und Icon werden mit Pillow aus eigenen geometrischen Zeichnungen erzeugt.
 
 Die Gartenmotive werden vollständig und proportional in die verfügbare Breite und Höhe eingepasst, auch bei großen Browserfenstern und nach Anzeige der Rückmeldung.
+
+Die Ernteanimation lässt sich durch die nächste Aufgabe oder einen Bereichswechsel abbrechen; Pause zeigt sofort den fertigen Zustand. Bei reduzierten Bewegungen werden die Äpfel ohne Flug an ihr Ziel gesetzt.
