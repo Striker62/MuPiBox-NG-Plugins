@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Stand:** 0.1.0-beta.9 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
+**Stand:** 0.1.0-beta.10 · lokale Testversion, noch kein Release oder offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -57,8 +57,8 @@ Das `.mupiapp`-Paket über **Community-Apps → eigenes Plugin testen → App-Pa
 Die Oberfläche ist für Querformat ab 480 × 320 ausgelegt; 800 × 480 ist die Hauptansicht. Tests unter `tests/test_wochenplan*` prüfen die Datenlogik und den tatsächlichen UI-Code mit einer simulierten öffentlichen SDK. Reale TTS, Touch-Runner und Bildfreigaben müssen auf der Box geprüft werden.
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta9.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta9.mupiapp
+python tools/mupiapp.py pack examples/mupi-wochenplan dist/MuPi-Wochenplan-Test-beta10.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Wochenplan-Test-beta10.mupiapp
 ```
 
 
