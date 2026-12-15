@@ -34,3 +34,7 @@ Original image_gen artwork replacing the earlier procedural icon/cover: cheerful
 ## Sorting badges (0.2.0-beta.8)
 
 Original local SVG sorting illustrations in sorting.js: radial gradients, shallow shape shadows, glossy colored circles, glossy apples and larger one/two/three-dot markers. No new raster images or external assets. Color/shape/size/quantity remains the sole varying task attribute. Runtime and admin sorting modules share the same source.
+
+## Image sizing for 1.0.0
+
+The original garden background was proportionally reduced from 1672 × 941 to 1279 × 720 using Lanczos resampling and lossless PNG encoding, without cropping or palette reduction. Other packaged raster assets already use display-sized derivatives: cover 512 × 512, icon 192 × 192, garden sprite sheet 1152 × 384. Original motifs and framing retained; no released history rewritten.
