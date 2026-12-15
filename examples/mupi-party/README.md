@@ -88,3 +88,5 @@ mit simuliertem SDK. Echte Audio-/Touch-/Bibliotheks-Abnahme auf der Box bleibt 
 `python tools/build_mupi_party_audio.py` erzeugt die Originalmelodien neu.
 
 Paket: `python tools/mupiapp.py pack examples/mupi-party dist/MuPi-Party-1.0.0.mupiapp --exclude README.md --exclude ARTWORK.md`.
+
+Die enthaltenen Rasterbilder sind platzsparend verkleinert: Cover 512 × 512 Pixel, Hintergrund maximal 1280 × 720 Pixel. Motive und Bildausschnitte bleiben erhalten. Die Spielmotive sind weiterhin skalierbare SVG-Bilder.
