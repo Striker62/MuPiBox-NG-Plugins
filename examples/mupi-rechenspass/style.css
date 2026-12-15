@@ -71,3 +71,10 @@ header{background:#fffaf0e8;border-radius:0 0 20px 20px;box-shadow:0 3px 14px #2
 .garden-scene .objects{width:min(100%,calc(100cqh + 12px));max-height:calc(100% - 30px)}
 
 .garden-basket .objects{max-height:58%}
+
+/* Keep each complete square sprite inside both the width and height of its field. */
+.garden-scene{--garden-caption:24px;--garden-size:min(100cqw,calc(100cqh - var(--garden-caption)))}
+.garden-art{top:var(--garden-caption);width:var(--garden-size);height:var(--garden-size)}
+.garden-scene .objects{flex:none;width:min(100cqw,max(136px,var(--garden-size)));height:min(calc(100cqh - var(--garden-caption)),max(96px,calc(var(--garden-size)*.72)));max-height:none}
+.garden-basket .objects{height:min(calc(100cqh - var(--garden-caption)),max(48px,calc(var(--garden-size)*.58)))}
+@media(max-height:400px){.garden-scene{--garden-caption:20px}}

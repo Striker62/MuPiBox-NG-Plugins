@@ -1,9 +1,9 @@
 # MuPi Rechenspaß – erster Teststand
 
-Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.3.
+Originale Community-App unter MIT, ID `community.rechenspass`, Version 0.2.0-beta.4.
 Noch kein offizieller Katalogeintrag und kein Pull Request: zunächst auf der Box testen.
 
-## 0.2.0-beta.3: erste neue Gartenansicht
+## 0.2.0-beta.4: erste neue Gartenansicht
 
 Plus und Minus mit Äpfeln zeigen plastische rote Zählobjekte an einem grünen Baum. Bei Plus liegt die zweite Menge vor einem großen geflochtenen Korb. Die drei Antworttasten sind gelb, blau und rosa. Die erste Plus-/Minus-Aufgabe nutzt im gemischten Modus das Fruchtmotiv, spätere Aufgaben bleiben gemischt. Rechenlogik und Antippen zum Zählen bleiben erhalten; diese Beispielansicht ergänzt kein neues Ziehen oder Ernten. Die anderen Lernbereiche bleiben zunächst unverändert.
 
@@ -122,3 +122,5 @@ Die Browserprüfung benötigt Chromium sowie `MUPIBOX_RUN_BROWSER_SMOKE=1`;
 die tatsächlichen Skripte in isolierten 800×480- und 480×320-Rahmen sowie
 die Verwaltung sowie Baum-/Straßenszenen und unveränderte Objektzahlen. Die Mengenprüfung umfasst 6.000 generierte Aufgaben.
 Cover und Icon werden mit Pillow aus eigenen geometrischen Zeichnungen erzeugt.
+
+Die Gartenmotive werden vollständig und proportional in die verfügbare Breite und Höhe eingepasst, auch bei großen Browserfenstern und nach Anzeige der Rückmeldung.

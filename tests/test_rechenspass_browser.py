@@ -98,10 +98,12 @@ MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],them
 const symbol=SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
 assert(el('game').dataset.theme===SCENE,'wrong scene theme');
 if(SCENE==='fruit'){
+ const checkScenery=()=>{for(const panel of document.querySelectorAll('.garden-scene')){const a=panel.querySelector('.garden-art').getBoundingClientRect(),b=panel.getBoundingClientRect();assert(Math.abs(a.width-a.height)<1,'scenery distorted');assert(a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5,'scenery clipped');}};checkScenery();
  assert(document.querySelectorAll('.garden-tree').length===1&&document.querySelectorAll('.garden-basket').length===1,'tree and basket missing');assert(document.querySelectorAll('.garden-scene .object').length===5,'garden changed quantity');
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  for(const tree of document.querySelectorAll('.garden-scene')){assert(getComputedStyle(tree.querySelector('.garden-art')).backgroundImage.includes('data:image/png'),'garden decoration missing');for(const item of tree.querySelectorAll('.object')){const a=item.getBoundingClientRect(),b=tree.getBoundingClientRect();assert(a.width>=40&&a.height>=40,'apples too small');assert(a.left>=b.left&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'apple outside scene');}}
 
+ [...el('answers').children].find(b=>b.textContent==='5').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));checkScenery();
 }else{
  assert(document.querySelectorAll('.array-row').length===2,'road rows lost');assert(document.querySelectorAll('.array-row .object').length===10,'road changed car quantity');
  for(const row of document.querySelectorAll('.array-row')){assert(getComputedStyle(row).backgroundImage.includes('gradient'),'road markings missing');for(const car of row.children){const a=car.getBoundingClientRect(),b=row.getBoundingClientRect();assert(a.width>0&&a.height>0&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'car outside lane');}}
@@ -127,6 +129,7 @@ if(SCENE==='fruit'){
  def test_runtime_800_480(self):self.run_page()
  def test_runtime_480_320(self):self.run_page(width=480,height=320)
  def test_tree_800_480(self):self.run_page(scene='fruit')
+ def test_tree_large_browser(self):self.run_page(width=1920,height=920,scene='fruit')
  def test_tree_480_320(self):self.run_page(width=480,height=320,scene='fruit')
  def test_road_800_480(self):self.run_page(scene='toys')
  def test_road_480_320(self):self.run_page(width=480,height=320,scene='toys')
