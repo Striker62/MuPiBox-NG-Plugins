@@ -1,69 +1,89 @@
-# MuPi Mathe-Mission · 0.1.0-beta.5
+# MuPi Mathe-Mission
 
-Erste eigenständige Testversion mit Sachaufgaben für ein Kind in Klasse 3. App-ID: `community.mupi-mathe-mission`. Noch kein offizieller Katalogeintrag und kein Pull Request. Die Kindergarten-App MuPi Rechenspaß bleibt separat.
+**Version 0.1.0-beta.5 · Testversion**
 
-## Spielen
+Lesen, überlegen und rechnen: MuPi Mathe-Mission bietet Sachaufgaben für Kinder der 3. Klasse. MuPi begleitet sie als älterer Entdecker mit Jacke, Rucksack und Notizbuch. Die App eignet sich zum gemeinsamen Üben zu Hause oder als ergänzendes Lernangebot in Schule und Betreuung.
 
-MuPi tritt als älterer Entdecker mit Jacke, Rucksack und Notizbuch auf. Auf der Startseite wählt das Kind Schulausflug, Einkaufen, Sport & Freizeit, Forscherstation oder gemischte Missionen.
+## Die Missionen
 
-Die erste Fassung enthält **16 selbst geschriebene Aufgabenmuster mit wechselnden Zahlen**. Themen sind Anzahlen und Grundrechenarten, Geld und Rückgeld, Zeitspannen, Längen, Gewichte, Flüssigkeitsmengen und eine kleine Beobachtungstabelle. Der Einstieg verwendet den Zahlenraum bis 100. Bis 1000 und Aufgaben mit mehreren Rechenschritten bzw. einer Meter-/Zentimeterumrechnung sind in der Verwaltung wählbar. Geldaufgaben verwenden Beträge bis 50 Euro.
+Vier Themenwelten bringen Mathematik in Alltagssituationen:
 
-Die Aufgabe gibt keine Rechenart vor. Das Kind liest die Geschichte, findet einen Rechenweg und gibt die Zahl über die Bildschirmtastatur oder eine echte Tastatur ein. Die Einheit wird angezeigt. Bei Geld ist ein Komma möglich, zum Beispiel `3,50`; bei ganzen Zahlen wird kein Tausenderpunkt eingegeben. Die Prüfung kontrolliert das Ergebnis, nicht den individuellen Rechenweg. Nach einer richtigen Antwort zeigt die App einen möglichen Lösungsweg mit Rechnung und Einheit. Die nächste Aufgabe startet ausdrücklich über die Taste. Es gibt keinen Zeitdruck und keine Strafe für Fehlversuche.
+| Thema | Beispiele |
+| --- | --- |
+| Schulausflug | Kleinbusse aufteilen, Picknick planen, Eintritt bezahlen |
+| Einkaufen | Preise berechnen, Sticker zählen, Rückgeld bestimmen |
+| Sport & Freizeit | Punkte zusammenzählen, Strecken und Trainingszeiten berechnen |
+| Forscherstation | Längen, Gewichte und Flüssigkeitsmengen untersuchen, eine Tabelle auswerten |
 
-Drei Tipps helfen schrittweise: Was ist gesucht? Welche Angaben bzw. Zusammenhänge helfen? Welche Rechnung passt? Die Vorlesetaste liest auf Wunsch. Automatisches Vorlesen ist standardmäßig aus; Sprache wird von der TTS-Konfiguration der Box übernommen und auch bei Bedienung auf einem Tablet über die Box ausgegeben.
+Die App enthält **16 selbst geschriebene Aufgabenmuster mit wechselnden Zahlen**. Mit „Gemischte Missionen“ wechseln die Themen. Vier illustrierte Rahmen im Abenteuer-Comicstil passen sich der jeweiligen Aufgabe an; Text und Antworten bleiben auf gut lesbaren Flächen.
 
-## Verwaltung
+## So wird gespielt
 
-**Community-Apps → MuPi Mathe-Mission → App-Verwaltung öffnen.**
+Das Kind liest eine kurze Geschichte und überlegt, welche Rechnung zur Frage passt. Es gibt keinen Zeitdruck und keine Strafe für Fehlversuche. Je nach Einstellung stehen zwei Antwortarten zur Verfügung:
 
-- Zahlenraum bis 100 oder 1000.
-- Startthema; das Kind kann auf der Startseite ein anderes Thema wählen.
-- Mehrere Rechenschritte und Einheitenumrechnung zuschalten.
-- Automatisches Vorlesen zuschalten.
+- **Zahl selbst eingeben:** Über die Bildschirmtastatur oder eine echte Tastatur antworten und „Antwort prüfen“ drücken. Die Einheit wird angezeigt. Geldbeträge können mit Komma eingegeben werden, zum Beispiel `3,50`.
+- **Drei Antworten zur Auswahl:** Eine der großen Antwortkarten antippen. Die Antwort wird sofort geprüft. Nach einer falschen Wahl darf erneut gewählt werden. Die Reihenfolge wird bei jeder neuen Aufgabe gemischt.
 
-Die Verwaltung zeigt eine Beispielaufgabe und speichert mit Revisionsprüfung. Bei einem Fehler bleibt der Entwurf erhalten. Nach Änderungen die App neu öffnen. Aufgaben, Eingaben und die Anzeige „gelöst“ gelten nur für die aktuelle Sitzung. Es werden keine Namen oder dauerhaften Schülerprofile angelegt.
+Bei Zahlen- und Geldaufgaben erzeugt die App die beiden falschen Auswahlantworten automatisch. Eigene Aufgaben können auch drei frei formulierte Textantworten anbieten.
 
-## Anlehnung an die hessischen Vorgaben
+Die Prüfung kontrolliert das Ergebnis. Nach einer richtigen Antwort erscheint ein möglicher Lösungsweg. Die nächste Mission startet über eine eigene Taste. Die Anzeige „gelöst“ zählt richtige Antworten während des aktuellen App-Starts.
 
-Orientierung: [Hessisches Kerncurriculum Mathematik, Primarstufe](https://sts-ghrf-ruesselsheim.bildung.hessen.de/modul/mathe_hr_modul_a/Rechtliche_Grundlagen/KC_Mathematik_PrSt.pdf), insbesondere die Bereiche Modellieren, Zahl und Operation sowie Größen und Messen. Die dort beschriebenen Erwartungen beziehen sich überwiegend auf das Ende von Klasse 4; der konkrete Lernweg in Klasse 3 wird schulisch ausgestaltet.
+Die mitgelieferten Aufgaben bieten drei aufeinander aufbauende Tipps. Eigene Aufgaben können bis zu drei Tipps enthalten. Die Vorlesetaste liest Aufgabe und gegebenenfalls Antwortmöglichkeiten vor; Tipps lassen sich ebenfalls vorlesen. Automatisches Vorlesen ist standardmäßig ausgeschaltet.
 
-Die App greift kurze Sachtexte, das Übersetzen in Rechnungen und die Rückbeziehung der Ergebnisse auf die Situation auf. Zahlenräume und Themen dieser Testversion sind eine eigene Auswahl für Klasse 3 und keine vollständige oder amtlich geprüfte Lehrplanumsetzung. Die Geschichten sind Originaltexte, keine kopierten Schulbuchaufgaben. Geometrie, offene Modellierungsaufgaben und die Erklärung eigener Lösungswege sind noch nicht Bestandteil der ersten Version.
+**Hinweis zum Ton:** Die Sprache wird über die TTS-Funktion und das Ausgabegerät der MuPiBox ausgegeben – auch bei Bedienung in der Webansicht auf einem Tablet.
 
-## Gestaltung und Installation
+## Verwaltung und eigene Aufgaben
 
-Alle Bilder und Skripte liegen im Paket. Cover 512 × 512 und Icon 192 × 192 Pixel verwenden dasselbe neue MuPi-Motiv. Hintergrund und Themenzeichen sind lokale CSS-/SVG-Grafiken. Herkunft: [ARTWORK.md](ARTWORK.md), Lizenz: [LICENSE.txt](LICENSE.txt).
+Öffnen über **Community-Apps → MuPi Mathe-Mission → App-Verwaltung öffnen**.
 
-Das Paket `MuPi-Mathe-Mission-Test-beta5.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten. Hauptansicht: 800 × 480 im Querformat; kleinere Ansichten scrollen den Aufgabentext bei Bedarf. Auf Tablets funktioniert die eigenständige Webansicht ohne lokale Bildfreigaben.
+Hier lassen sich einstellen:
 
-Verwendet werden nur die öffentliche SDK für Einstellungen, TTS, Lebenszyklus und App-Ende sowie die separate Admin-SDK für Einstellungen. Keine Kamera, kein Mikrofon, keine Musiksteuerung, keine privaten Core-APIs und keine externen Bildquellen. Browserprüfungen verwenden simulierte SDKs; reales Audio und Touch auf der Box zusätzlich testen.
+- Zahlenraum bis 100 oder 1000; die mitgelieferten Geldaufgaben verwenden Beträge bis 50 Euro.
+- Startthema und Freigabe von Aufgaben mit mehreren Rechenschritten oder Einheitenumrechnung.
+- Zahleneingabe oder drei Antwortmöglichkeiten.
+- Automatisches Vorlesen.
+- Mitgelieferte Aufgaben, eigene Aufgaben oder beides. Im gemischten Modus wechseln passende eigene und mitgelieferte Aufgaben.
+- Mindestzahl richtiger Antworten, bevor der app-eigene Zurück-Pfeil das Verlassen ermöglicht.
+
+Der Editor bietet Platz für **bis zu 20 eigene Aufgaben**. Zu einer Aufgabe gehören Thema, Titel, Geschichte, Frage und die richtige Antwort. Optional können Tipps und ein Lösungsweg ergänzt werden. Zahlen- und Geldantworten erhalten eine Einheit; für Textantworten werden drei Möglichkeiten eingetragen und die richtige markiert. Im Spiel werden diese neu gemischt.
+
+Eigene Aufgaben verwenden feste Texte und Zahlen. Sie können bearbeitet, aktiviert, deaktiviert und nach Bestätigung gelöscht werden. Zahlenraum, Thema und Freigabe mehrerer Rechenschritte bestimmen, welche Aufgaben im Spiel verfügbar sind. Die Vorschau hilft beim Prüfen; die fachliche Richtigkeit der eigenen Aufgaben und Lösungswege bitte selbst kontrollieren.
+
+**„Alles speichern“ übernimmt die Änderungen. Danach die App neu öffnen.** Bei einem Speicherfehler bleibt der Entwurf erhalten. Wurde der Stand zwischenzeitlich anderswo geändert, verhindert eine Revisionsprüfung das unbemerkte Überschreiben.
+
+## Zurück-Pfeil und Mindestzahl
+
+Innerhalb einer Aufgabe führt der linke Pfeil immer zur Startseite. Dort erscheint er zum Verlassen der App erst nach der eingestellten Zahl richtiger Antworten. Die Vorgabe ist **5**, einstellbar sind **0 bis 100**. Bei 0 ist das Verlassen sofort möglich. Escape folgt derselben Regel.
+
+Diese Regel gilt für die **Bedienung innerhalb der App**. Der äußere „Schließen“-Button der MuPiBox-Webansicht, Browser-Zurück und andere Bedienelemente der Box werden dadurch nicht gesperrt. Die Mindestzahl ist deshalb eine Spielregel und kein Zugriffsschutz.
+
+Der Zähler beginnt bei jedem App-Start neu. Es werden keine Namen, dauerhaften Schülerprofile oder Lernverläufe gespeichert.
+
+## Lernziele
+
+Die Aufgaben üben das Verstehen kurzer Sachtexte, das Finden einer passenden Rechnung und das Einordnen des Ergebnisses mit Einheit. Die Auswahl orientiert sich an den Bereichen Modellieren, Zahl und Operation sowie Größen und Messen des [hessischen Kerncurriculums Mathematik für die Primarstufe](https://sts-ghrf-ruesselsheim.bildung.hessen.de/modul/mathe_hr_modul_a/Rechtliche_Grundlagen/KC_Mathematik_PrSt.pdf).
+
+Die dortigen Erwartungen beziehen sich überwiegend auf das Ende der 4. Klasse. Diese App bietet eine eigene Auswahl für Klasse 3; sie ist keine vollständige oder amtlich geprüfte Lehrplanumsetzung. Der Lernstand des Kindes und die Unterrichtsfolge können abweichen. Geometrie und die Eingabe eigener Rechenwege gehören bisher nicht zum Funktionsumfang. Alle mitgelieferten Geschichten sind Originaltexte.
+
+## Installation und Anzeige
+
+Das Testpaket `MuPi-Mathe-Mission-Test-beta5.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
+
+Die App ist für Touchscreens im Querformat ausgelegt, insbesondere **800 × 480 Pixel**; kleinere Ansichten ab 480 × 320 werden unterstützt. Längere Aufgabentexte lassen sich scrollen. Auch die eigenständige Webansicht auf einem Tablet ist nutzbar. Alle Bilder und Skripte sind im Paket enthalten; zusätzliche lokale Bildfreigaben sind nicht nötig. Die Rahmenbilder sind größenoptimiert.
+
+Die Version ist noch nicht im offiziellen Katalog veröffentlicht. MuPi Rechenspaß für Kindergartenkinder bleibt eine separate App.
+
+## Technik, Berechtigungen und Nachweise
+
+App-ID: `community.mupi-mathe-mission`. Die App verwendet die öffentliche MuPiBox-SDK für Einstellungen, Vorlesen, Pausieren und Verlassen sowie die Admin-SDK zum Laden und Speichern ihrer Einstellungen. Benötigt werden `storage`, `audio` und die app-eigenen Admin-Einstellungsrechte. Keine Kamera, kein Mikrofon, keine Musiksteuerung und keine externen Bildquellen.
+
+Aufgabenprüfung, Editor und Bedienung werden mit automatisierten Tests geprüft. Browserprüfungen verwenden simulierte SDKs; reales Audio und Touch auf der Box bitte zusätzlich testen.
+
+Bildnachweise: [ARTWORK.md](ARTWORK.md) · Lizenz: [LICENSE.txt](LICENSE.txt).
 
 ```sh
 python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta5.mupiapp --exclude README.md --exclude ARTWORK.md
 python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta5.mupiapp
 node --test tests/test_mathe_mission.cjs
+python tests/test_mathe_mission_browser.py
 ```
-
-Die Zurück-Taste links führt aus einer Aufgabe zunächst zur Startseite und erst von dort aus der App. Die Escape-Taste verhält sich genauso. Es gibt keine zusätzliche Home-Taste im Kopfbereich.
-
-
-## Eigene Aufgaben und Verlassen
-
-Die Web-Verwaltung enthält einen Editor für bis zu 20 eigene Aufgaben: Thema, Titel, Geschichte, Frage, Zahlen- oder Geldantwort, Einheit, bis zu drei optionale Tipps und einen freien Lösungsweg. Eigene Aufgaben haben feste Zahlen. Antwort und Erklärung bitte selbst fachlich prüfen. Aufgaben können aktiviert, bearbeitet und nach Bestätigung gelöscht werden. „Alles speichern“ übernimmt den Entwurf; danach die App neu öffnen.
-
-Die Aufgabenquelle lässt sich auf Beispiele, eigene Aufgaben oder beides einstellen. Im gemischten Modus wechseln passende eigene Aufgaben und Beispiele. Zahlenraum, Thema und Freigabe mehrerer Rechenschritte filtern die Auswahl.
-
-Die Mindestzahl vor dem Verlassen ist in der Verwaltung von 0 bis 100 einstellbar (Standard: 5). Gezählt werden richtige Antworten pro App-Start. Innerhalb einer Mission führt der linke Pfeil immer zur Startseite. Dort erscheint er erst nach Erreichen der Mindestzahl zum Verlassen der App. Escape hält dieselbe Regel ein. Dies ist kein Zugriffsschutz: Die äußere Box-Bedienung bleibt verfügbar. Fortschritt wird nicht dauerhaft gespeichert.
-
-Eigene Aufgaben werden als strukturierte App-Einstellungen gespeichert, ohne zusätzliche Datei- oder Netzwerkberechtigungen. Bei Ladefehlern kann erneut geladen werden; ungültige Einstellungen werden nicht still durch Beispiele ersetzt.
-
-
-## Themenrahmen
-
-Vier lokale, größenoptimierte WebP-Rahmen im Abenteuer-Comicstil begleiten Schulausflug, Einkaufen, Sport und Forscherstation. Der Rahmen richtet sich nach der tatsächlichen Aufgabe, auch bei gemischten Missionen und eigenen Aufgaben. Die Startseite folgt der Themenwahl; „Gemischte Missionen“ verwendet den neutralen Hintergrund. Aufgabenfläche und Zahlenfeld bleiben ruhig und gut lesbar. Keine neuen Berechtigungen.
-
-
-## Antwortmodus
-
-In der Web-Verwaltung unter „Antworten im Spiel“ wählen: „Zahl selbst eingeben“ (bisheriger Standard) oder „Drei Antworten zur Auswahl“. Im Auswahlmodus ersetzt eine Gruppe großer Antworttasten die Zahlentastatur. Antippen prüft sofort; bei einer falschen Wahl kann erneut gewählt werden. Nur eine richtige Lösung zählt zur Mindestzahl. Die Reihenfolge wird bei jeder neuen Aufgabe gemischt. Bei Zahlen- und Geldaufgaben erzeugt die App zwei unterschiedliche falsche Zahlen neben der richtigen Antwort; alle drei zeigen die Einheit. Die Vorlesetaste liest auch die angebotenen Antworten vor. Auf der Tastatur wählen 1, 2 und 3 die Antwort A, B beziehungsweise C.
-
-Eigene Aufgaben können als „Drei Textantworten“ angelegt werden: Antworten A, B und C eingeben und die richtige Textantwort markieren. Auch hier wird die Reihenfolge im Spiel gemischt. Textaufgaben verwenden immer Antworttasten, unabhängig vom allgemeinen Zahlenmodus. Zum Beispiel: „Um 14 Uhr“, „Um 16 Uhr“, „Um 17 Uhr“. Es gibt keine freie Texteingabe auf dem kleinen Display. Aufgaben im Editor prüfen, alles speichern und die App neu öffnen. Bestehende Zahlenaufgaben und Einstellungen bleiben erhalten.
