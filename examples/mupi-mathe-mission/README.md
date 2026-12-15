@@ -1,6 +1,6 @@
 # MuPi Mathe-Mission
 
-**Version 0.1.0-beta.5 · Testversion**
+**Version 0.1.0-beta.6 · Testversion**
 
 Lesen, überlegen und rechnen: MuPi Mathe-Mission bietet Sachaufgaben für Kinder der 3. Klasse. MuPi begleitet sie als älterer Entdecker mit Jacke, Rucksack und Notizbuch. Die App eignet sich zum gemeinsamen Üben zu Hause oder als ergänzendes Lernangebot in Schule und Betreuung.
 
@@ -15,7 +15,7 @@ Vier Themenwelten bringen Mathematik in Alltagssituationen:
 | Sport & Freizeit | Punkte zusammenzählen, Strecken und Trainingszeiten berechnen |
 | Forscherstation | Längen, Gewichte und Flüssigkeitsmengen untersuchen, eine Tabelle auswerten |
 
-Die App enthält **16 selbst geschriebene Aufgabenmuster mit wechselnden Zahlen**. Mit „Gemischte Missionen“ wechseln die Themen. Vier illustrierte Rahmen im Abenteuer-Comicstil passen sich der jeweiligen Aufgabe an; Text und Antworten bleiben auf gut lesbaren Flächen.
+Die App enthält **16 selbst geschriebene Aufgabenmuster mit wechselnden Zahlen**. Mit „Gemischte Missionen“ wechseln die Themen. Die gemischte Themenwahl zeigt eine gemeinsame Landschaft mit allen vier Themen aus dem MuPi-Cover. Vier illustrierte Rahmen im Abenteuer-Comicstil passen sich im Spiel der jeweiligen Aufgabe an; Text und Antworten bleiben auf gut lesbaren Flächen.
 
 ## So wird gespielt
 
@@ -53,7 +53,7 @@ Eigene Aufgaben verwenden feste Texte und Zahlen. Sie können bearbeitet, aktivi
 
 ## Zurück-Pfeil und Mindestzahl
 
-Innerhalb einer Aufgabe führt der linke Pfeil immer zur Startseite. Dort erscheint er zum Verlassen der App erst nach der eingestellten Zahl richtiger Antworten. Die Vorgabe ist **5**, einstellbar sind **0 bis 100**. Bei 0 ist das Verlassen sofort möglich. Escape folgt derselben Regel.
+Innerhalb einer Aufgabe führt der linke Pfeil immer zur Startseite. Dort erscheint er zum Verlassen der App erst nach der eingestellten Zahl richtiger Antworten. Die Vorgabe ist **5**, einstellbar sind **0 bis 100**. Bei 0 ist das Verlassen sofort möglich. Escape folgt derselben Regel. Auf der Startseite steht, wie viele Aufgaben noch richtig zu lösen sind. Sobald das Ziel erreicht ist, bestätigt die Anzeige die Freigabe. Die Vorlesetaste liest den Hinweis auf der Startseite mit vor.
 
 Diese Regel gilt für die **Bedienung innerhalb der App**. Der äußere „Schließen“-Button der MuPiBox-Webansicht, Browser-Zurück und andere Bedienelemente der Box werden dadurch nicht gesperrt. Die Mindestzahl ist deshalb eine Spielregel und kein Zugriffsschutz.
 
@@ -67,7 +67,7 @@ Die dortigen Erwartungen beziehen sich überwiegend auf das Ende der 4. Klasse. 
 
 ## Installation und Anzeige
 
-Das Testpaket `MuPi-Mathe-Mission-Test-beta5.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
+Das Testpaket `MuPi-Mathe-Mission-Test-beta6.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
 
 Die App ist für Touchscreens im Querformat ausgelegt, insbesondere **800 × 480 Pixel**; kleinere Ansichten ab 480 × 320 werden unterstützt. Längere Aufgabentexte lassen sich scrollen. Auch die eigenständige Webansicht auf einem Tablet ist nutzbar. Alle Bilder und Skripte sind im Paket enthalten; zusätzliche lokale Bildfreigaben sind nicht nötig. Die Rahmenbilder sind größenoptimiert.
 
@@ -82,8 +82,8 @@ Aufgabenprüfung, Editor und Bedienung werden mit automatisierten Tests geprüft
 Bildnachweise: [ARTWORK.md](ARTWORK.md) · Lizenz: [LICENSE.txt](LICENSE.txt).
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta5.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta5.mupiapp
+python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta6.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta6.mupiapp
 node --test tests/test_mathe_mission.cjs
 python tests/test_mathe_mission_browser.py
 ```

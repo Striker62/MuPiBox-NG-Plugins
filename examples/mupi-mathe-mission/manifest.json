@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.mupi-mathe-mission",
   "name": "MuPi Mathe-Mission",
-  "version": "0.1.0-beta.5",
+  "version": "0.1.0-beta.6",
   "description": "Sachaufgaben für Klasse 3: lesen, überlegen und rechnen – mit MuPi als Entdecker.",
   "author": "Striker62",
   "runtime": "web",
