@@ -1,6 +1,6 @@
 # MuPi Mathe-Mission
 
-**Version 0.1.0-beta.9 · Testversion**
+**Version 0.1.0-beta.10 · Testversion**
 
 Lesen, überlegen und rechnen: MuPi Mathe-Mission bietet Sachaufgaben für Kinder der 3. Klasse. MuPi begleitet sie als älterer Entdecker mit Jacke, Rucksack und Notizbuch. Die App eignet sich zum gemeinsamen Üben zu Hause oder als ergänzendes Lernangebot in Schule und Betreuung.
 
@@ -71,7 +71,7 @@ Die dortigen Erwartungen beziehen sich überwiegend auf das Ende der 4. Klasse. 
 
 ## Installation und Anzeige
 
-Das Testpaket `MuPi-Mathe-Mission-Test-beta9.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
+Das Testpaket `MuPi-Mathe-Mission-Test-beta10.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
 
 Die App ist für Touchscreens im Querformat ausgelegt, insbesondere **800 × 480 Pixel**; kleinere Ansichten ab 480 × 320 werden unterstützt. Längere Aufgabentexte lassen sich scrollen. Auch die eigenständige Webansicht auf einem Tablet ist nutzbar. Alle Bilder und Skripte sind im Paket enthalten; zusätzliche lokale Bildfreigaben sind nicht nötig. Die Rahmenbilder sind größenoptimiert. Für größere oder hochauflösende Displays verwendet die App zusätzlich die vorhandenen Originalbilder mit 1536 × 1024 Pixeln; das MuPi-Porträt ist bis 1254 × 1254 Pixel verfügbar. Motive bleiben unverändert. Die Browseransicht rendert Schrift und Tasten selbst; eine vergrößerte Fernansicht des Box-Displays bleibt an dessen Auflösung gebunden.
 
@@ -86,8 +86,8 @@ Aufgabenprüfung, Editor und Bedienung werden mit automatisierten Tests geprüft
 Bildnachweise: [ARTWORK.md](ARTWORK.md) · Lizenz: [LICENSE.txt](LICENSE.txt).
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta9.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta9.mupiapp
+python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta10.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta10.mupiapp
 node --test tests/test_mathe_mission.cjs
 python tests/test_mathe_mission_browser.py
 ```
@@ -104,3 +104,10 @@ Mitgelieferte Aufgaben werden nach Plus, Minus, Mal, Geteilt, Geld, Zeit, Länge
 Gespeichert werden bis zu 100 Einträge innerhalb von 60.000 UTF-8-Byte. Bei Erreichen der Grenze werden die ältesten Einträge entfernt; die Auswertung nennt die Anzahl. Es gibt keine Namen, Identitätszuordnung oder Cloud-Übertragung. Auf gemeinsam genutzten App-Speichern können Bearbeitungen verschiedener Personen zusammen erscheinen. Gleichzeitige App-Fenster können Speicheränderungen gegenseitig überholen. Bei einem abrupten Schließen kann ein begonnener Eintrag offen bleiben. Speicherfehler werden angezeigt; vorhandene unbekannte Daten werden nicht still überschrieben.
 
 **Statistik löschen** verlangt eine Bestätigung und setzt nur die gespeicherten Lerndaten zurück. Der Freigabezähler der aktuellen Sitzung bleibt erhalten. Der Zurück-Pfeil aus der Auswertung führt zur Startseite und umgeht die Mindestzahl nicht.
+
+
+## Keine identischen Aufgaben innerhalb eines App-Starts
+
+Bereits gezeigte Aufgaben werden während eines App-Starts nicht erneut gezeigt, auch nach Themenwechsel, Rückkehr zur Startseite, Verlassen einer unbeantworteten Aufgabe oder drei Fehlversuchen. Ein neues Zahlenbeispiel desselben Musters bleibt erlaubt. Verglichen werden Geschichte, Frage, Antwortformat, Einheit und Tabellendaten; andere Kennungen, Titel, Tipps oder eine andere Reihenfolge der Antwortkarten machen keine neue Aufgabe daraus. Die Merkliste ist unabhängig von der Lernstatistik und wird beim vollständigen Neustart der App zurückgesetzt.
+
+Bei endlichen JSON-Aufgabensätzen kann ein Thema aufgebraucht sein. Dann zeigt die App einen Hinweis und bietet keine alten Aufgaben automatisch erneut an. Andere Themen oder neue Aufgaben müssen verwendet werden. Die geforderte Mindestzahl wird dadurch nicht automatisch freigegeben. Ein zu kleiner Aufgabensatz oder viele nicht angerechnete Versuche können das Ziel unerreichbar machen; für „Nur eigene Aufgaben“ entsprechend genügend Aufgaben bereitstellen.
