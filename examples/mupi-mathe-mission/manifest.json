@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.mupi-mathe-mission",
   "name": "MuPi Mathe-Mission",
-  "version": "0.1.0-beta.8",
+  "version": "0.1.0-beta.9",
   "description": "Sachaufgaben für Klasse 3: lesen, überlegen und rechnen – mit MuPi als Entdecker.",
   "author": "Striker62",
   "runtime": "web",
@@ -16,7 +16,7 @@
     "shared-assets"
   ],
   "permissionReasons": {
-    "storage": "Liest die von Eltern eingerichteten Einstellungen und eigenen Textaufgaben.",
+    "storage": "Liest Aufgaben-Einstellungen und speichert eine begrenzte lokale Lernstatistik ohne Namen.",
     "audio": "Liest Sachaufgaben und Hilfen über die eingerichtete TTS-Stimme der Box vor.",
     "admin.settings.read": "Lädt ausschließlich die Einstellungen von MuPi Mathe-Mission.",
     "admin.settings.write": "Speichert Einstellungen und eigene Textaufgaben revisionsgeprüft innerhalb der App-Konfiguration.",

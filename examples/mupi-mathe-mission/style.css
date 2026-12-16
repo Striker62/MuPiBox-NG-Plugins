@@ -23,3 +23,14 @@ body[data-theme=all]{--frame:url('assets/frame-mixed.webp')}
 @media(max-height:400px){.welcome>.exit-progress{font-size:11px;padding:5px 7px}.welcome{gap:5px}}
 
 @media(max-height:400px){.welcome>.eyebrow,.welcome>p:not(.exit-progress){display:none}.welcome h1{font-size:24px}.home{align-items:center}}
+
+/* Use the original-resolution artwork on larger or dense displays. */
+@media (min-width:1201px),(min-resolution:1.5dppx){
+body[data-theme=trip]{--frame:url('assets/frame-trip-hd.webp')}
+body[data-theme=shop]{--frame:url('assets/frame-shop-hd.webp')}
+body[data-theme=sport]{--frame:url('assets/frame-sport-hd.webp')}
+body[data-theme=lab]{--frame:url('assets/frame-lab-hd.webp')}
+body[data-theme=all]{--frame:url('assets/frame-mixed-hd.webp')}
+}
+
+.statistics{background:#fffaf0;color:#193e51;border-radius:16px;padding:20px;overflow:auto;min-height:0;flex:1}.statistics h1{margin-top:0}.statistics h2{font-size:20px}.statistics>p{font-size:14px;line-height:1.5}.statistics button,.statistics select{padding:9px 12px;border:1px solid #aac4bc;background:#e4efed;color:#193e51;margin:4px}.stats-table{overflow:auto}.statistics table{max-width:none;min-width:650px;font-size:13px}.statistics td{font-weight:400!important;vertical-align:top;white-space:pre-line}.statistics th{white-space:nowrap}#stats-open{font-size:25px;padding:4px}#stats-delete{background:#fffaf0;color:#193e51;border:2px solid #93b7b3;border-radius:16px;max-width:380px}#stats-delete::backdrop{background:#102e42bb}#stats-delete button{padding:10px;background:#dcebe1;margin:6px}.choices button.wrong:disabled{opacity:.7}

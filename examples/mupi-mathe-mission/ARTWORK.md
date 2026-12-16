@@ -17,3 +17,8 @@ Project assets: assets/frame-trip.webp, assets/frame-shop.webp, assets/frame-spo
 ## Mixed-mission frame (beta.6)
 
 Built-in image_gen edit of this app's original cover. Prompt: remove only the MuPi character and carried equipment/map, reconstruct the landscape, expand to a landscape 3:2 frame, retain the orange-striped market stall, coach bus, sports track/goal, observatory and laboratory flask around the edges, preserve adventure-comic shading and teal/navy/amber/green palette, quiet central space, no characters or lettering. Original cover and icon remain unchanged. Output proportionally exported to assets/frame-mixed.webp at up to 1200 × 800, WebP quality 84, without cropping. Original output retained separately.
+
+
+## Higher-density display assets (beta.9)
+
+Original generated images re-exported without resizing, cropping, generative edits or changed motifs. The five frame-*-hd.webp files preserve the original 1536 × 1024 pixels at WebP quality 91. portrait-hd.webp preserves the original 1254 × 1254 portrait at quality 92. Small-display assets remain available. CSS selects full-resolution frames for viewport widths above 1200 CSS pixels or pixel density >= 1.5 dppx; the portrait uses responsive srcset. No artificial upscaling was used.

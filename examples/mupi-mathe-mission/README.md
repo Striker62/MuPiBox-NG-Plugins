@@ -1,6 +1,6 @@
 # MuPi Mathe-Mission
 
-**Version 0.1.0-beta.8 · Testversion**
+**Version 0.1.0-beta.9 · Testversion**
 
 Lesen, überlegen und rechnen: MuPi Mathe-Mission bietet Sachaufgaben für Kinder der 3. Klasse. MuPi begleitet sie als älterer Entdecker mit Jacke, Rucksack und Notizbuch. Die App eignet sich zum gemeinsamen Üben zu Hause oder als ergänzendes Lernangebot in Schule und Betreuung.
 
@@ -19,14 +19,14 @@ Die App enthält **16 selbst geschriebene Aufgabenmuster mit wechselnden Zahlen*
 
 ## So wird gespielt
 
-Das Kind liest eine kurze Geschichte und überlegt, welche Rechnung zur Frage passt. Es gibt keinen Zeitdruck und keine Strafe für Fehlversuche. Je nach Einstellung stehen zwei Antwortarten zur Verfügung:
+Das Kind liest eine kurze Geschichte und überlegt, welche Rechnung zur Frage passt. Es gibt keinen Zeitdruck. Pro Aufgabe sind höchstens drei unterschiedliche Antwortversuche möglich. Nur eine richtige Antwort im ersten oder zweiten Versuch zählt für die Freigabe. Nach dem dritten Versuch erscheint die Lösung; die Aufgabe zählt dann als Übung, auch wenn die dritte Antwort richtig war. Je nach Einstellung stehen zwei Antwortarten zur Verfügung:
 
 - **Zahl selbst eingeben:** Über die Bildschirmtastatur oder eine echte Tastatur antworten und „Antwort prüfen“ drücken. Die Einheit wird angezeigt. Geldbeträge können mit Komma eingegeben werden, zum Beispiel `3,50`.
-- **Drei Antworten zur Auswahl:** Eine der großen Antwortkarten antippen. Die Antwort wird sofort geprüft. Nach einer falschen Wahl darf erneut gewählt werden. Die Reihenfolge wird bei jeder neuen Aufgabe gemischt.
+- **Drei Antworten zur Auswahl:** Eine der großen Antwortkarten antippen. Die Antwort wird sofort geprüft. Nach einer falschen Wahl darf eine andere Karte gewählt werden; dieselbe falsche Karte ist gesperrt. Die Reihenfolge wird bei jeder neuen Aufgabe gemischt.
 
 Bei Zahlen- und Geldaufgaben erzeugt die App die beiden falschen Auswahlantworten automatisch. Jede eigene Aufgabe enthält eine Zahlenlösung und drei beschriftete Auswahlantworten. Die Einstellung gilt für alle Aufgaben.
 
-Die Prüfung kontrolliert das Ergebnis. Nach einer richtigen Antwort erscheint ein möglicher Lösungsweg. Die nächste Mission startet über eine eigene Taste. Die Anzeige „gelöst“ zählt richtige Antworten während des aktuellen App-Starts.
+Die Prüfung kontrolliert das Ergebnis. Nach einer richtigen Antwort erscheint ein möglicher Lösungsweg. Die nächste Mission startet über eine eigene Taste. Die Anzeige „gelöst“ zählt die im ersten oder zweiten Versuch richtig beantworteten Aufgaben während des aktuellen App-Starts.
 
 Die mitgelieferten Aufgaben bieten drei aufeinander aufbauende Tipps. Eigene Aufgaben können bis zu drei Tipps enthalten. Die Vorlesetaste liest Aufgabe und gegebenenfalls Antwortmöglichkeiten vor; Tipps lassen sich ebenfalls vorlesen. Automatisches Vorlesen ist standardmäßig ausgeschaltet.
 
@@ -61,7 +61,7 @@ Innerhalb einer Aufgabe führt der linke Pfeil immer zur Startseite. Dort ersche
 
 Diese Regel gilt für die **Bedienung innerhalb der App**. Der äußere „Schließen“-Button der MuPiBox-Webansicht, Browser-Zurück und andere Bedienelemente der Box werden dadurch nicht gesperrt. Die Mindestzahl ist deshalb eine Spielregel und kein Zugriffsschutz.
 
-Der Zähler beginnt bei jedem App-Start neu. Es werden keine Namen, dauerhaften Schülerprofile oder Lernverläufe gespeichert.
+Der Freigabezähler beginnt bei jedem App-Start neu. Zusätzlich speichert die App eine begrenzte lokale Lernstatistik ohne Namen; sie verändert den Freigabezähler nicht.
 
 ## Lernziele
 
@@ -71,9 +71,9 @@ Die dortigen Erwartungen beziehen sich überwiegend auf das Ende der 4. Klasse. 
 
 ## Installation und Anzeige
 
-Das Testpaket `MuPi-Mathe-Mission-Test-beta8.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
+Das Testpaket `MuPi-Mathe-Mission-Test-beta9.mupiapp` über den Entwickler-Datei-Upload für Community-Apps installieren und die angezeigten Berechtigungen bestätigen. Nach Updates geöffnete App-Fenster schließen und neu starten.
 
-Die App ist für Touchscreens im Querformat ausgelegt, insbesondere **800 × 480 Pixel**; kleinere Ansichten ab 480 × 320 werden unterstützt. Längere Aufgabentexte lassen sich scrollen. Auch die eigenständige Webansicht auf einem Tablet ist nutzbar. Alle Bilder und Skripte sind im Paket enthalten; zusätzliche lokale Bildfreigaben sind nicht nötig. Die Rahmenbilder sind größenoptimiert.
+Die App ist für Touchscreens im Querformat ausgelegt, insbesondere **800 × 480 Pixel**; kleinere Ansichten ab 480 × 320 werden unterstützt. Längere Aufgabentexte lassen sich scrollen. Auch die eigenständige Webansicht auf einem Tablet ist nutzbar. Alle Bilder und Skripte sind im Paket enthalten; zusätzliche lokale Bildfreigaben sind nicht nötig. Die Rahmenbilder sind größenoptimiert. Für größere oder hochauflösende Displays verwendet die App zusätzlich die vorhandenen Originalbilder mit 1536 × 1024 Pixeln; das MuPi-Porträt ist bis 1254 × 1254 Pixel verfügbar. Motive bleiben unverändert. Die Browseransicht rendert Schrift und Tasten selbst; eine vergrößerte Fernansicht des Box-Displays bleibt an dessen Auflösung gebunden.
 
 Die Version ist noch nicht im offiziellen Katalog veröffentlicht. MuPi Rechenspaß für Kindergartenkinder bleibt eine separate App.
 
@@ -86,8 +86,21 @@ Aufgabenprüfung, Editor und Bedienung werden mit automatisierten Tests geprüft
 Bildnachweise: [ARTWORK.md](ARTWORK.md) · Lizenz: [LICENSE.txt](LICENSE.txt).
 
 ```sh
-python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta8.mupiapp --exclude README.md --exclude ARTWORK.md
-python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta8.mupiapp
+python tools/mupiapp.py pack examples/mupi-mathe-mission dist/MuPi-Mathe-Mission-Test-beta9.mupiapp --exclude README.md --exclude ARTWORK.md
+python tools/mupiapp.py validate dist/MuPi-Mathe-Mission-Test-beta9.mupiapp
 node --test tests/test_mathe_mission.cjs
 python tests/test_mathe_mission_browser.py
 ```
+
+
+## Lernstatistik
+
+Über **▥ im Kopfbereich der Startseite** öffnet sich die Auswertung, auch in der eigenständigen App-Webansicht. Die Web-Verwaltung verweist auf diesen Weg, da die aktuelle Admin-SDK den Spielspeicher nicht lesen kann.
+
+Die Auswertung bietet Filter für 7 Tage, 30 Tage oder alle gespeicherten Einträge sowie Aufgabenart und Antwortmodus, eine Übersicht nach Aufgabenart, eine Tages-Zeitreihe und eine chronologische Aufgabenliste. Angezeigt werden richtige Antworten im ersten und zweiten Versuch, richtig erst im dritten Versuch, drei Fehlversuche, verlassene/offene Aufgaben, die Antwortfolge, Tippanzahl und aktive Ansichtszeit. Pausen werden aus der Zeit herausgerechnet. Eine lange offene Seite, Tipps oder Trefferquoten beweisen weder Aufmerksamkeit noch Verständnis; die Daten dienen der Begleitung beim Üben.
+
+Mitgelieferte Aufgaben werden nach Plus, Minus, Mal, Geteilt, Geld, Zeit, Längen, Gewichten, Flüssigkeitsmengen, Tabellen und mehrstufigen Aufgaben eingeordnet. Eigene Aufgaben erhalten im Editor eine explizite Aufgabenart; JSON kann `skill` angeben. Ohne Angabe gilt „Eigene Aufgabe“.
+
+Gespeichert werden bis zu 100 Einträge innerhalb von 60.000 UTF-8-Byte. Bei Erreichen der Grenze werden die ältesten Einträge entfernt; die Auswertung nennt die Anzahl. Es gibt keine Namen, Identitätszuordnung oder Cloud-Übertragung. Auf gemeinsam genutzten App-Speichern können Bearbeitungen verschiedener Personen zusammen erscheinen. Gleichzeitige App-Fenster können Speicheränderungen gegenseitig überholen. Bei einem abrupten Schließen kann ein begonnener Eintrag offen bleiben. Speicherfehler werden angezeigt; vorhandene unbekannte Daten werden nicht still überschrieben.
+
+**Statistik löschen** verlangt eine Bestätigung und setzt nur die gespeicherten Lerndaten zurück. Der Freigabezähler der aktuellen Sitzung bleibt erhalten. Der Zurück-Pfeil aus der Auswertung führt zur Startseite und umgeht die Mindestzahl nicht.

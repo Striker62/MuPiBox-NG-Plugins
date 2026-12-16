@@ -85,3 +85,6 @@ Jede Aufgabe in Format 2 definiert eine Zahlenlösung (`answer` und `unit`) und 
 Die Zahlenlösung und der markierte Auswahltext müssen dieselbe fachliche Antwort beschreiben. Das Programm kann die Bedeutung frei formulierter Texte nicht berechnen; `correctIndex` legt die richtige Karte fest. Nach einer richtigen Auswahl erscheint der vorhandene Lösungsweg und die Zahlenlösung mit Einheit.
 
 Ältere Dateien in Format 1 mit Zahlen-/Geldaufgaben bleiben lesbar. Fehlende Auswahltexte werden aus der Zahl und Einheit erzeugt; beim Export stehen beide Antwortarten ausdrücklich in Format 2. Alte reine Textaufgaben ohne Zahlenlösung werden beim Dateiladen oder Import mit einem klaren Hinweis abgelehnt. Bereits gespeicherte Textaufgaben bleiben in der Verwaltung zur Korrektur zugänglich: Zahlenlösung und passende Einheit ergänzen und speichern. Texte und Auswahlmöglichkeiten bleiben erhalten; die App errät keine Zahl aus einem Satz.
+
+
+Optionales Feld `skill` für die Lernstatistik: `addition`, `subtraction`, `multiplication`, `division`, `money`, `time`, `length`, `weight`, `volume`, `table`, `mixed` oder `custom`. Ohne Angabe erscheint eine eigene Aufgabe unter „Eigene Aufgabe“. Dies ist unabhängig von der Themenwelt; ein Ausflug kann beispielsweise eine Geteilt-Aufgabe enthalten.

@@ -22,7 +22,8 @@
         "3 Kleinbusse",
         "4 Kleinbusse"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "skill": "division"
     },
     {
       "enabled": true,
@@ -43,7 +44,8 @@
         "2,50 € Rückgeld",
         "3,50 € Rückgeld"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "skill": "money"
     },
     {
       "enabled": true,
@@ -64,7 +66,8 @@
       ],
       "correctIndex": 1,
       "answer": "16",
-      "unit": "Uhr"
+      "unit": "Uhr",
+      "skill": "time"
     }
   ]
 }

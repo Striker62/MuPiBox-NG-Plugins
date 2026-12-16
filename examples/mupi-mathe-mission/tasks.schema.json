@@ -118,6 +118,23 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 2
+        },
+        "skill": {
+          "enum": [
+            "addition",
+            "subtraction",
+            "multiplication",
+            "division",
+            "money",
+            "time",
+            "length",
+            "weight",
+            "volume",
+            "table",
+            "mixed",
+            "custom"
+          ],
+          "default": "custom"
         }
       },
       "allOf": [
