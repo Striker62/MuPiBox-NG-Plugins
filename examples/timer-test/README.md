@@ -1,10 +1,10 @@
-# MuPi Timer-Test · 0.1.0-beta.1
+# MuPi Timer-Test · 0.1.0-beta.2
 
 Getrennte Entwicklertest-App für die dokumentierten Core-Timer. Noch keine Integration in den Wochenplan und kein offizieller Katalogeintrag.
 
 ## Installation
 
-`MuPi-Timer-Test-beta1.mupiapp` über den Entwickler-Datei-Upload installieren. `timers`, `storage` und optional den benötigten Audiotest über `audio` genehmigen. Benötigt einen kompatiblen NG-Testhost mit Timer-Core; dauerhafte Speicherung ist ab 1.1.2-test.5 dokumentiert. Die Anzeige allein bestätigt keine erfolgreiche Geräteabnahme.
+`MuPi-Timer-Test-beta2.mupiapp` über den Entwickler-Datei-Upload installieren. `timers`, `storage` und optional den benötigten Audiotest über `audio` genehmigen. Benötigt einen kompatiblen NG-Testhost mit Timer-Core; dauerhafte Speicherung ist ab 1.1.2-test.5 dokumentiert. Die Anzeige allein bestätigt keine erfolgreiche Geräteabnahme.
 
 ## Praxistest am lokalen Touchscreen
 
@@ -25,8 +25,8 @@ Das Testprotokoll bleibt nur während der App-Ansicht sichtbar. Tonwahl und bis 
 
 ```sh
 node --test tests/test_sdk_timers.cjs
-python tools/mupiapp.py pack examples/timer-test dist/MuPi-Timer-Test-beta1.mupiapp --exclude README.md
-python tools/mupiapp.py validate dist/MuPi-Timer-Test-beta1.mupiapp
+python tools/mupiapp.py pack examples/timer-test dist/MuPi-Timer-Test-beta2.mupiapp --exclude README.md
+python tools/mupiapp.py validate dist/MuPi-Timer-Test-beta2.mupiapp
 ```
 
 Schnittstellenumfang und Grenzen: [Timer-SDK-Testdokumentation](../../docs/community-timer-preview.md).
@@ -38,3 +38,10 @@ Schnittstellenumfang und Grenzen: [Timer-SDK-Testdokumentation](../../docs/commu
 - Im ersten offenen Test wurde Slot 1 um 09:49:41 mit 30 Sekunden gesetzt und erst um 09:51:11 zugestellt (etwa 60 Sekunden verspätet). Slot 2 wurde um 09:49:42 mit 90 Sekunden gesetzt und um 09:51:12 zugestellt. Die Ursache der ersten Verzögerung ist offen.
 - Anschließend wurden die Timer erneut gesetzt und die App verlassen. Der Anwender bestätigt zwei automatische App-Öffnungen; die Fälligkeiten erschienen zeitlich passend. Keine sekundengenaue Messung und keine separate Tonbestätigung für diesen zweiten Durchlauf.
 - Weiter offen: Erhalt und einmalige Zustellung über einen Core-/Box-Neustart, gezielter Test beider gleichzeitig fälliger Slots sowie Wiederholung des offenen Tests zur Verzögerung.
+
+
+## Bedienung ohne freie Zahlenfelder (beta.2)
+
+Nach Anwenderbericht startete die Touch-Oberfläche bei langem Drücken auf ein Zahlenfeld neu. Die Ursache ist noch nicht bestätigt. Für den weiteren Timer-Test wurden die frei editierbaren Zahlenfelder durch feste Zeit-Tasten ersetzt: 5, 30 und 90 Sekunden sowie 5, 10 und 30 Minuten. Eine Zeit-Taste ändert nur die Auswahl; erst „Timer setzen“ plant den Timer. Kontextmenüs sind in dieser Test-App unterdrückt. Normales Scrollen bleibt möglich. Dies ist eine Umgehung des beobachteten Auslösers, kein nachgewiesener Fix für einen möglichen Qt-/WebEngine-Absturz. Die SDK unterstützt weiterhin 5 Sekunden bis 30 Tage.
+
+Ein Update kann bestehende Core-Timer löschen. Vor dem neuen Test gegebenenfalls neu setzen.

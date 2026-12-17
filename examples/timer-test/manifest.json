@@ -2,7 +2,7 @@
   "apiVersion": "1",
   "id": "community.timer-test",
   "name": "MuPi Timer-Test",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Entwicklertest für zwei dokumentierte Core-Timer, Wiederöffnen und optionalen Signalton.",
   "author": "Striker62",
   "runtime": "web",
