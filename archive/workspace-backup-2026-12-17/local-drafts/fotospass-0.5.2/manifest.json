@@ -1,0 +1,19 @@
+{
+  "apiVersion": "1",
+  "id": "community.fotospass",
+  "name": "FotoSpass",
+  "description": "FotoSpaß mit bildbasierten Accessoire-Kategorien, manueller Platzierung, Kamera, Malen und Galerie.",
+  "author": "MuPiBox Community",
+  "version": "0.5.2",
+  "runtime": "web",
+  "entry": "index.html",
+  "permissions": [
+    "camera",
+    "photo-save"
+  ],
+  "display": {
+    "orientation": "landscape",
+    "minWidth": 800,
+    "minHeight": 480
+  }
+}

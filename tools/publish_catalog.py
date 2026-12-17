@@ -46,7 +46,11 @@ BUILDS = {
 EXCLUDED = {
     "mupi-escape", "mupi-wochenplan",
     "admin-audio-recording-demo", "admin-settings-demo", "photo-library-demo",
+<<<<<<< HEAD
     "qtquick-scene-demo", "mupi-run", "mupi-links", "mupi-homeassistant", "mupi-party",
+=======
+    "qtquick-scene-demo", "mupi-run", "mupi-links", "mupi-homeassistant", "mupi-rechenspass",
+>>>>>>> feature/mupi-rechenspass
 }
 BASE_PERMISSIONS = {"storage", "controller", "audio", "camera", "photo-save", "shared-assets"}
 CAPABILITIES = {

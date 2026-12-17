@@ -1,6 +1,6 @@
-# MuPi Party · 0.1.0-beta.3
+# MuPi Party · 1.0.0
 
-Lokaler Teststand, kein Pull Request und kein Katalogeintrag.
+Version 1.0.0 · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 ID `community.mupi-party`. Offline-Spiele, eigene Motive und zwei Originalmelodien.
 
 ## Drei Spiele
@@ -87,4 +87,6 @@ und Bibliothekssitzungen. `python -X utf8 tools/test_mupi_party_browser.py` prü
 mit simuliertem SDK. Echte Audio-/Touch-/Bibliotheks-Abnahme auf der Box bleibt nötig.
 `python tools/build_mupi_party_audio.py` erzeugt die Originalmelodien neu.
 
-Paket: `python tools/mupiapp.py pack examples/mupi-party dist/mupi-party.mupiapp --exclude README.md --exclude ARTWORK.md`.
+Paket: `python tools/mupiapp.py pack examples/mupi-party dist/MuPi-Party-1.0.0.mupiapp --exclude README.md --exclude ARTWORK.md`.
+
+Die enthaltenen Rasterbilder sind platzsparend verkleinert: Cover 512 × 512 Pixel, Hintergrund maximal 1280 × 720 Pixel. Motive und Bildausschnitte bleiben erhalten. Die Spielmotive sind weiterhin skalierbare SVG-Bilder.

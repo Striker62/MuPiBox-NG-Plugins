@@ -21,12 +21,13 @@
   let sentence;
   if(t.operation==='add')sentence=`${things(t.a)} und ${things(t.b)} kommen zusammen. Wie viele sind es insgesamt?`;
   else if(t.operation==='subtract')sentence=`Da ${t.a===1?'ist':'sind'} ${things(t.a)}. Nimm ${things(t.b,true)} weg. Wie viele bleiben übrig?`;
-  else if(t.operation==='multiply')sentence=`${number(t.a,'eine')} ${t.a===1?'Reihe':'Reihen'}. In ${t.a===1?'dieser':'jeder'} Reihe ${t.b===1?'liegt':'liegen'} ${things(t.b)}. Wie viele sind es insgesamt?`;
+  else if(t.operation==='multiply')sentence=`${number(t.a,'eine')} ${t.a===1?'Reihe':'Reihen'}. In ${t.a===1?'dieser':'jeder'} Reihe ${t.theme==='toys'?(t.b===1?'steht':'stehen'):(t.b===1?'liegt':'liegen')} ${things(t.b)}. Wie viele sind es insgesamt?`;
+  else if(t.theme==='toys')sentence=`Verteile ${things(t.a,true)} auf ${number(t.b)} leere Straßen. Auf jeder Straße sollen gleich viele Autos stehen. Wie viele sind auf jeder Straße?`;
   else sentence=`Verteile ${things(t.a,true)} auf ${number(t.b)} leere Körbe. In jeden Korb soll gleich viel kommen. Wie viele sind dann in jedem Korb?`;
   return sentence.charAt(0).toUpperCase()+sentence.slice(1);
  }
 
- function hint(t){return t.operation==='divide'?'Schiebe die Dinge in die Körbe. In jeden Korb gehört gleich viel. Du kannst auch ein Ding und danach einen Korb antippen.':t.operation==='multiply'?'Zähle die Reihen und die Dinge in einer Reihe. Mit dem Tauschpfeil kannst du Reihen und Spalten tauschen.':t.operation==='subtract'?'Zähle nur die Dinge, die nicht durchgestrichen sind.':'Tippe jedes Ding einmal an und zähle mit.';}
+ function hint(t){return t.operation==='divide'&&t.theme==='toys'?'Schiebe die Autos auf die Straßen. Auf jede Straße gehören gleich viele Autos. Du kannst auch ein Auto und danach eine Straße antippen.':t.operation==='divide'?'Schiebe die Dinge in die Körbe. In jeden Korb gehört gleich viel. Du kannst auch ein Ding und danach einen Korb antippen.':t.operation==='multiply'?'Zähle die Reihen und die Dinge in einer Reihe. Mit dem Tauschpfeil kannst du Reihen und Spalten tauschen.':t.operation==='subtract'?'Zähle nur die Dinge, die nicht durchgestrichen sind.':'Tippe jedes Ding einmal an und zähle mit.';}
 
  function example(operation,settings={}){const t=task(operation,settings);const config=normalize(settings);if(operation==='divide'&&Number(config.range)>=6)return {...t,a:6,b:3,answer:2,groups:[2,2,2],theme:config.theme==='fruit'?'fruit':'toys',options:[1,3,2]};if(operation==='multiply'&&Number(config.range)>=10)return {...t,a:2,b:5,answer:10,groups:[5,5],theme:config.theme==='fruit'?'fruit':'toys',options:[8,10,9]};return t;}
  function transpose(t){if(t.operation!=='multiply')throw Error('Nur Mal-Aufgaben lassen sich als Reihen tauschen.');return {...t,a:t.b,b:t.a,groups:Array(t.b).fill(t.a)};}

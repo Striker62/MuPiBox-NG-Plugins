@@ -13,3 +13,5 @@ body{position:relative}#floating-tools{position:absolute;top:3px;left:2px;right:
 @media(max-width:600px){body:not(.view-mode) #instruction{padding-left:39px;padding-right:156px;font-size:11px}#instruction #mupi-guide{width:24px}#edit-tools{gap:3px}#edit-tools .mode-button{padding:3px 6px}}
 
 #board:not(.detail) .magnet-time{display:none}#board.detail .magnet-time{position:static;order:-1;align-self:stretch;font-size:15px;font-weight:750;line-height:22px;text-align:center;padding:0 4px;margin-bottom:2px;background:#fff2cc}#time-description{font-weight:650}#time-dialog input{min-height:44px;font-size:22px}
+
+.illustrated-magnet-extra{background-image:url("assets/magnets-extra.png")}

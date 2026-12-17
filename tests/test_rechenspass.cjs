@@ -46,7 +46,7 @@ test('division keeps every piece exactly once and only accepts a complete equal 
 test('introductory rows transpose without changing quantity or answer choices',()=>{
  const t=model.example('multiply',{theme:'toys'}),flipped=model.transpose(t);
  assert.equal(t.a,2);assert.equal(t.b,5);assert.equal(t.answer,10);assert.equal(flipped.a,5);assert.equal(flipped.b,2);assert.equal(flipped.answer,10);assert.deepEqual(flipped.options,t.options);assert.deepEqual(model.transpose(flipped),t);
- const divided=model.example('divide',{theme:'toys'});assert.equal(divided.a,6);assert.equal(divided.b,3);assert.equal(divided.answer,2);assert.match(model.text(divided),/leere Körbe/);assert.match(model.text(t),/Reihen/);
+ const divided=model.example('divide',{theme:'toys'});assert.equal(divided.a,6);assert.equal(divided.b,3);assert.equal(divided.answer,2);assert.match(model.text(divided),/leere Straßen/);assert.match(model.text(t),/Reihen/);
  for(const op of ['multiply','divide'])assert.ok(model.example(op,{range:'5'}).a<=5);
 });
 
@@ -68,9 +68,9 @@ test('TTS uses natural singular and accusative forms rather than bare digit one'
  assert.match(model.text({operation:'subtract',a:3,b:1,theme:'fruit'}),/Da sind drei Äpfel\. Nimm einen Apfel weg/);
  assert.match(model.text({operation:'subtract',a:2,b:1,theme:'toys'}),/Nimm ein Auto weg/);
  assert.match(model.text({operation:'multiply',a:1,b:1,theme:'fruit'}),/Eine Reihe\. In dieser Reihe liegt ein Apfel/);
- assert.match(model.text({operation:'multiply',a:3,b:1,theme:'toys'}),/Drei Reihen\. In jeder Reihe liegt ein Auto/);
+ assert.match(model.text({operation:'multiply',a:3,b:1,theme:'toys'}),/Drei Reihen\. In jeder Reihe steht ein Auto/);
  assert.match(model.text({operation:'multiply',a:2,b:5,theme:'fruit'}),/In jeder Reihe liegen fünf Äpfel/);
- assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Körbe/);
+ assert.match(model.text({operation:'divide',a:6,b:3,theme:'toys'}),/^Verteile sechs Autos auf drei leere Straßen/);
  for(const theme of ['fruit','toys'])for(const operation of Object.keys(model.operations))for(let seed=0;seed<100;seed++)assert.doesNotMatch(model.text(model.task(operation,{theme,range:'20'},rng(seed))),/\beins (Apfel|Äpfel|Auto|Autos|Reihe)/i);
 });
 
@@ -78,10 +78,10 @@ test('TTS uses natural singular and accusative forms rather than bare digit one'
 test('sorting isolates one feature and assigns every item to one matching target',()=>{
  const sort=require('../examples/mupi-rechenspass/sorting.js'),art=require('../examples/mupi-rechenspass/art.js');
  for(const operation of ['colors','shapes','sizes','quantities'])for(const sortLevel of ['2','3'])for(let seed=0;seed<100;seed++){
-  const t=sort.task(operation,{sortLevel},rng(seed));assert.equal(t.targets.length,Number(sortLevel));assert.equal(t.items.length,Number(sortLevel)*2);
+  const t=sort.task(operation,{sortLevel},rng(seed));assert.equal(t.targets.length,Number(sortLevel));assert.ok(t.items.length>=Number(sortLevel)&&t.items.length<=Number(sortLevel)*3);
   const d=sort.assignment(t);assert.equal(d.snapshot().ready,false);assert.equal(d.snapshot().remaining,t.items.length);
   t.items.forEach((item,i)=>{const correct=t.targets.findIndex(target=>target.key===item.key);assert.ok(correct>=0);assert.equal(d.move(i,(correct+1)%t.b),false);assert.equal(d.snapshot().places[i],-1);assert.equal(d.move(i,correct),true);assert.ok(sort.label(t,i).length>0);const picture=sort.visual(t,item.key,art);assert.ok(picture.startsWith('<svg'));assert.equal((picture.match(/<svg\b/g)||[]).length,1);assert.equal((picture.match(/<\/svg>/g)||[]).length,1);});
-  assert.equal(d.snapshot().ready,true);assert.ok(d.snapshot().counts.every(n=>n===2));d.move(0,-1);assert.equal(d.snapshot().remaining,1);assert.equal(d.snapshot().ready,false);
+  assert.equal(d.snapshot().ready,true);assert.deepEqual(d.snapshot().counts,t.targets.map(v=>t.items.filter(item=>item.key===v.key).length));d.move(0,-1);assert.equal(d.snapshot().remaining,1);assert.equal(d.snapshot().ready,false);
   const copy=d.snapshot();copy.places[0]=99;assert.equal(d.snapshot().places[0],-1);assert.equal(d.move(-1,0),false);assert.equal(d.move(0,99),false);
   if(operation==='sizes'&&sortLevel==='2')assert.deepEqual(t.targets.map(x=>x.key),['small','large']);
  }
@@ -89,4 +89,14 @@ test('sorting isolates one feature and assigns every item to one matching target
 });
 test('sorting-only configuration stays valid and old settings receive enabled learning defaults',()=>{
  const c=model.normalize({add:false,subtract:false,multiply:false,divide:false,colors:true});assert.equal(c.add,false);assert.equal(c.colors,true);assert.equal(model.normalize({range:'5'}).range,'5');assert.equal(model.normalize({}).sortLevel,'2');
+});
+
+test("division labels distinguish toy roads and fruit baskets",()=>{const toy=model.example("divide",{theme:"toys"}),fruit=model.example("divide",{theme:"fruit"});assert.match(model.text(toy),/Straßen/);assert.doesNotMatch(model.text(toy),/Korb|Körbe/);assert.match(model.hint(toy),/Straße/);assert.match(model.text(fruit),/Körbe/);assert.match(model.hint(fruit),/Korb|Körbe/);});
+
+test('sorting varies meaningful task contents and never repeats directly, even with constant RNG',()=>{
+ const sort=require('../examples/mupi-rechenspass/sorting.js');const signature=t=>JSON.stringify([t.theme,t.targets.map(v=>[v.key,t.items.filter(i=>i.key===v.key).length]).sort()]);
+ for(const operation of ['colors','shapes','sizes','quantities'])for(const sortLevel of ['2','3'])for(const random of [()=>0,()=>.5,()=>1,rng(17)]){let previous=null;for(let i=0;i<40;i++){const task=sort.task(operation,{sortLevel},random,previous);if(previous)assert.notEqual(signature(task),signature(previous));for(const target of task.targets){const count=task.items.filter(v=>v.key===target.key).length;assert.ok(count>=1&&count<=3);}previous=task;}}
+ for(const operation of ['colors','shapes','quantities']){const sets=new Set(),random=rng(12345);for(let i=0;i<100;i++)sets.add(sort.task(operation,{sortLevel:'2'},random).targets.map(v=>v.key).sort().join(','));assert.equal(sets.size,3);}
+ for(const theme of ['fruit','toys'])for(let i=0;i<20;i++)assert.equal(sort.task('quantities',{theme},rng(i)).theme,theme);
+ const random=rng(42),themes=new Set(Array.from({length:50},()=>sort.task('quantities',{theme:'mixed'},random).theme));assert.equal(themes.size,2);
 });

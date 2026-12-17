@@ -1,0 +1,82 @@
+[
+  {
+    "source": "fotospass-0.5.2/app.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-0.5.2/app.js",
+    "sha256": "357cf68708d9005fdd03171cedfe2b23b583b607ef6112426565ffd5c2970b78"
+  },
+  {
+    "source": "fotospass-0.5.2/index.html",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-0.5.2/index.html",
+    "sha256": "c1f47ce85c17b20ce5838cf48bd08dbd756c396d4a118c32127f2b124bd01cce"
+  },
+  {
+    "source": "fotospass-0.5.2/manifest.json",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-0.5.2/manifest.json",
+    "sha256": "69e41742a001db0e7039f593224a4adf9c86873e5c38259f8471f49f4d250107"
+  },
+  {
+    "source": "fotospass-0.5.2/mupibox-sdk.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-0.5.2/mupibox-sdk.js",
+    "sha256": "b863172dbc8011a311ee6bcb4a0103c54c19c40453a2e31d3582dec89e3ab013"
+  },
+  {
+    "source": "fotospass-0.5.2/style.css",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-0.5.2/style.css",
+    "sha256": "39ed960f2526570140860bf0b94a31d4d2414c9efb69bf1258b081e065ecf0fe"
+  },
+  {
+    "source": "fotospass-preview/app.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-preview/app.js",
+    "sha256": "bb85862860a7cb48f87f176c8af0e747c462b952b9172f816b481b4c810f904e"
+  },
+  {
+    "source": "fotospass-preview/frame.html",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-preview/frame.html",
+    "sha256": "cf1f52a8e0ebe7ab5060a16185570b6e716388d61dbc88e93409790d51368391"
+  },
+  {
+    "source": "fotospass-preview/index.html",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-preview/index.html",
+    "sha256": "d4a5b357b0737b57a50a55d5187a034c8c1ad9b498848bd589de04177036be4c"
+  },
+  {
+    "source": "fotospass-preview/mupibox-sdk.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-preview/mupibox-sdk.js",
+    "sha256": "c8a52b790921a2e33dcd6006d6af7195dc19aaf8883b83fd3fb64f08ea56104c"
+  },
+  {
+    "source": "fotospass-preview/preview-host.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-preview/preview-host.js",
+    "sha256": "2200ddc7b5dae11407cace919f3bcb0b9b78f4135fa08b140d216d85311e7172"
+  },
+  {
+    "source": "fotospass-preview/style.css",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/fotospass-preview/style.css",
+    "sha256": "34d8a5c2d1f39a6201642301d05736255e8587cae28f1b035dba72e2e2eb053b"
+  },
+  {
+    "source": "Adventskalender-PC/app.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/Adventskalender-PC/app.js",
+    "sha256": "f2864a83085f96082896643020cee4d2572d451c05af569ef646bf3b0cce0281"
+  },
+  {
+    "source": "Adventskalender-PC/index.html",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/Adventskalender-PC/index.html",
+    "sha256": "d41ca457302e8fcfcb80ecf032404bd42fc0c01f53e19b6697f7c4e5be6cdb4e"
+  },
+  {
+    "source": "Adventskalender-PC/Launcher.cs",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/Adventskalender-PC/Launcher.cs",
+    "sha256": "120d0b1dac137ce20d5051c24d7cbbbb06418e6f588df1dc54c2e13f3a023e05"
+  },
+  {
+    "source": "Adventskalender-PC/model.js",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/Adventskalender-PC/model.js",
+    "sha256": "1d039cf6443ac69b367fd5b70e343a437ed29b742cbfd4e4f82f001a3cda9bd1"
+  },
+  {
+    "source": "Adventskalender-PC/style.css",
+    "target": "archive/workspace-backup-2026-12-17/local-drafts/Adventskalender-PC/style.css",
+    "sha256": "07c945470b7598cde9ff0bb05fb9a964b74a58a3a36c5250e9c92f964f894906"
+  }
+]

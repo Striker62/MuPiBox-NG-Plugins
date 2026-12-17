@@ -30,3 +30,7 @@ turquoise central area 70% of canvas for game content, subdued detail there.
 Decorations stay near edges. Cheerful high quality softly rendered 3D storybook
 aesthetic matching icon. No words, no letters, no logos, no buttons, no UI.
 Full bleed landscape background.
+
+## Image dimensions for 1.0.0
+
+Existing artwork proportionally reduced using Lanczos resampling only: cover from 1254 × 1254 to 512 × 512; party background fitted inside 1280 × 720, without cropping or redrawing. PNG output without palette reduction. SVG game pictures remain unchanged.
