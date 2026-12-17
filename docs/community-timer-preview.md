@@ -31,3 +31,8 @@ Automatisierte SDK- und App-Tests verwenden ausschließlich simulierte öffentli
 
 
 Automatisierter Stand dieses Testpakets: SDK-Timer-/Plattformtests und Browser-UI-Prüfungen erfolgreich. Die vorhandene Paketprüfer-Suite bestand 24 Prüfungen; eine weitere konnte unter Windows wegen fehlendem Recht zum Anlegen eines Dateisystem-Symlinks (WinError 1314) nicht ausgeführt werden. Der ZIP-Symlink-Ablehnungstest bestand. Diese Einschränkung wurde nicht durch Abschalten einer Schutzprüfung umgangen.
+
+
+## Erste Geräte-Rückmeldung · 17. Dezember 2026
+
+Der Anwender hat beide Slots bei geöffneter App inklusive `timer.fired`, je einem hörbaren Ton und anschließendem Abräumen bestätigt. In diesem ersten Protokoll war Slot 1 etwa 60 Sekunden verspätet; Slot 2 erschien pünktlich. Ein zweiter Durchlauf mit verlassener App führte laut Anwender zu zwei automatischen App-Öffnungen bei ungefähr passenden Zeiten. Diese Rückmeldung ersetzt weder eine exakte Zeitmessung noch den noch offenen Neustarttest. Details im [Test-App-Protokoll](../examples/timer-test/README.md#rückmeldung-vom-gerät--17-dezember-2026).

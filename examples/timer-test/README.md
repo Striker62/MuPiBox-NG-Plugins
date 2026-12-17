@@ -30,3 +30,11 @@ python tools/mupiapp.py validate dist/MuPi-Timer-Test-beta1.mupiapp
 ```
 
 Schnittstellenumfang und Grenzen: [Timer-SDK-Testdokumentation](../../docs/community-timer-preview.md).
+
+
+## Rückmeldung vom Gerät · 17. Dezember 2026
+
+- Bei geöffneter App kamen `timer.fired` für beide Slots an; zwei kurze Töne wurden gehört, je einer pro Slot. Das Protokoll zeigte das Abräumen beider Timer.
+- Im ersten offenen Test wurde Slot 1 um 09:49:41 mit 30 Sekunden gesetzt und erst um 09:51:11 zugestellt (etwa 60 Sekunden verspätet). Slot 2 wurde um 09:49:42 mit 90 Sekunden gesetzt und um 09:51:12 zugestellt. Die Ursache der ersten Verzögerung ist offen.
+- Anschließend wurden die Timer erneut gesetzt und die App verlassen. Der Anwender bestätigt zwei automatische App-Öffnungen; die Fälligkeiten erschienen zeitlich passend. Keine sekundengenaue Messung und keine separate Tonbestätigung für diesen zweiten Durchlauf.
+- Weiter offen: Erhalt und einmalige Zustellung über einen Core-/Box-Neustart, gezielter Test beider gleichzeitig fälliger Slots sowie Wiederholung des offenen Tests zur Verzögerung.
