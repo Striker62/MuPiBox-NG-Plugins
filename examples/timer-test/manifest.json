@@ -1,0 +1,28 @@
+{
+  "apiVersion": "1",
+  "id": "community.timer-test",
+  "name": "MuPi Timer-Test",
+  "version": "0.1.0-beta.1",
+  "description": "Entwicklertest für zwei dokumentierte Core-Timer, Wiederöffnen und optionalen Signalton.",
+  "author": "Striker62",
+  "runtime": "web",
+  "entry": "index.html",
+  "category": "tools",
+  "permissions": [
+    "timers",
+    "storage",
+    "audio"
+  ],
+  "permissionReasons": {
+    "timers": "Setzt, zeigt und löscht ausdrücklich gestartete Timer in den zwei eigenen Slots.",
+    "storage": "Merkt die Tonwahl und bereits behandelte Timer, um doppelte Signale zu vermeiden.",
+    "audio": "Spielt auf Wunsch einen kurzen Testton bei einem vom Core zugestellten Timer."
+  },
+  "display": {
+    "orientation": "landscape",
+    "minWidth": 480,
+    "minHeight": 320,
+    "showBackButton": false,
+    "background": "app"
+  }
+}

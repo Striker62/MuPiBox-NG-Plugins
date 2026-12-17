@@ -69,11 +69,19 @@
     "shared.read",
     "storage.get",
     "storage.set",
+    "timer.cancel",
+    "timer.list",
+    "timer.set",
     "tts.prepare",
     "tts.speak",
     "tts.status",
     "tts.stop",
     "tts.wait",
     "weather.forecast"
+  ],
+  "experimentalMethods": [
+    "timer.cancel",
+    "timer.list",
+    "timer.set"
   ]
 }

@@ -551,6 +551,20 @@
     }
   });
 
+  // Experimental timer facade matching the published NG core timer contract.
+  function timerSlot(slot) {if (!Number.isInteger(slot) || slot < 1 || slot > 2) throw new TypeError('timer slot must be 1 or 2');}
+  function timerResponse(result) {
+    if (!result || (result.timers !== null && !Array.isArray(result.timers))) throw new Error('invalid timer response');
+    const rows = result.timers || [];
+    if (rows.length > 2 || new Set(rows.map(row => row?.slot)).size !== rows.length || rows.some(row => !row || ![1,2].includes(row.slot) || typeof row.dueAt !== 'string' || !Number.isFinite(Date.parse(row.dueAt)) || typeof row.delivered !== 'boolean')) throw new Error('invalid timer response');
+    return {...result, timers: rows};
+  }
+  const timers = Object.freeze({
+    async set(slot, delaySeconds) {timerSlot(slot); if (!Number.isInteger(delaySeconds) || delaySeconds < 5 || delaySeconds > 2592000) throw new TypeError('timer delay must be 5..2592000 whole seconds'); return timerResponse(await invoke('timer.set', {slot, delaySeconds}));},
+    async list() {return timerResponse(await invoke('timer.list', {}));},
+    async cancel(slot) {timerSlot(slot); return timerResponse(await invoke('timer.cancel', {slot}));}
+  });
+
   const sdk = Object.freeze({
     apiVersion: '1',
     sdkRevision: '1.2',
@@ -570,6 +584,7 @@
     playback,
     library,
     optical,
+    timers,
     coloring: Object.freeze({
       async list() {
         if (!bridge) return [];
@@ -618,7 +633,8 @@
   if (bridge && typeof bridge.subscribe === 'function') {
     bridge.subscribe((message) => {
       if (!message || typeof message.event !== 'string') return;
-      if (['input', 'controller.connection', 'lifecycle.pause', 'lifecycle.resume', 'camera.stopped'].includes(message.event)) {
+      if (message.event === 'timer.fired' && ![1,2].includes(message.payload?.slot)) return;
+      if (['timer.fired', 'input', 'controller.connection', 'lifecycle.pause', 'lifecycle.resume', 'camera.stopped'].includes(message.event)) {
         emit(message.event, message.payload || {});
       }
     });

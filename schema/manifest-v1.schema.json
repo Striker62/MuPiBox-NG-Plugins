@@ -81,10 +81,11 @@
           "coloring-pages",
           "media-library",
           "media-library-control",
-          "photo-import"
+          "photo-import",
+          "timers"
         ]
       },
-      "maxItems": 19
+      "maxItems": 20
     },
     "networkHosts": {
       "type": "array",
