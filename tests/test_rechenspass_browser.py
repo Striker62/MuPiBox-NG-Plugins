@@ -1,0 +1,131 @@
+"""Real Chromium smoke tests using shipped scripts in their actual HTML order."""
+import base64,json,os,re,shutil,subprocess,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+APP=ROOT/'examples/mupi-rechenspass'
+BROWSER=os.environ.get('MUPIBOX_TEST_BROWSER') or shutil.which('google-chrome') or shutil.which('chromium')
+@unittest.skipUnless(BROWSER and os.environ.get('MUPIBOX_RUN_BROWSER_SMOKE')=='1','requires enabled Chromium')
+class MathBrowserTests(unittest.TestCase):
+ def run_page(self,admin=False,width=800,height=480,scene=None):
+  folder=APP/'admin' if admin else APP
+  html=(folder/'index.html').read_text(encoding='utf-8')
+  css=(folder/'style.css').read_text(encoding='utf-8')
+  css=re.sub(r"url\('([^']+)'\)",lambda m:"url('data:"+('image/svg+xml' if m[1].endswith('.svg') else 'image/png')+';base64,'+base64.b64encode((folder/m[1]).read_bytes()).decode()+"')",css)
+  html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
+  common="const assert=(v,m)=>{if(!v)throw Error(m)},el=id=>document.getElementById(id),settle=async()=>{for(let i=0;i<30;i++)await Promise.resolve()};"
+  if admin:
+   mock=r"""
+let saved={},revision=1,sets=0,reject=false;
+const fields=['add','subtract','multiply','divide','range','theme','voice','equation','colors','shapes','sizes','quantities','sortLevel'];
+window.MuPiBoxAdminSDK={settings:{get:async()=>({value:structuredClone(saved),revision:String(revision)}),set:async(value,opts)=>{if(reject)throw Error('permission denied');assert(opts.expectedRevision===String(revision),'wrong revision');assert(Object.keys(value).every(key=>fields.includes(key)),'undeclared setting');saved=structuredClone(value);revision++;sets++;}}};
+"""
+   probe=r"""
+await settle();assert(!el('reload').disabled,'admin load failed');assert(el('preview').children.length===6,'preview missing');
+el('range').value='20';el('range').dispatchEvent(new Event('change'));el('theme').value='toys';el('theme').dispatchEvent(new Event('change'));
+for(const key of ['add','subtract','multiply','divide','colors','shapes','sizes','quantities']){el(key).checked=false;el(key).dispatchEvent(new Event('change'));}
+assert(el('save').disabled,'all-disabled operations accepted');el('divide').checked=true;el('divide').dispatchEvent(new Event('change'));assert(!el('save').disabled,'valid draft blocked');
+el('save').click();await settle();assert(sets===1&&saved.range==='20'&&saved.theme==='toys'&&saved.divide&&!saved.add,'settings not persisted');assert(el('save').disabled,'saved draft dirty');
+el('range').value='5';el('range').dispatchEvent(new Event('change'));revision++;el('save').click();await settle();assert(sets===1&&el('range').value==='5'&&el('message').textContent.includes('woanders'),'conflict lost draft');
+el('reload').click();assert(el('discard').open,'dirty reload lacks confirmation');el('keep').click();assert(el('range').value==='5','cancel lost draft');
+el('reload').click();el('confirm').click();await settle();assert(el('range').value==='20','reload lost stored settings');
+reject=true;el('voice').checked=false;el('voice').dispatchEvent(new Event('change'));el('save').click();await settle();assert(!el('voice').checked&&el('message').textContent.includes('permission denied')&&sets===1,'permission failure lost draft');
+reject=false;
+for(const key of ['add','subtract','multiply','divide','colors','shapes','sizes','quantities']){el(key).checked=key==='colors';el(key).dispatchEvent(new Event('change'));}
+el('sortLevel').value='3';el('sortLevel').dispatchEvent(new Event('change'));assert(el('preview').querySelectorAll('svg').length===3,'sorting preview missing');el('save').click();await settle();assert(saved.colors&&!saved.add&&!saved.divide&&saved.sortLevel==='3','sorting-only settings not saved');
+assert(document.documentElement.scrollWidth<=innerWidth,'horizontal admin overflow');
+"""
+  else:
+   mock=r"""
+let speech=[],listeners={};const config={add:true,subtract:true,multiply:true,divide:true,range:'20',theme:'mixed',voice:true,equation:true};
+window.MuPiBoxSDK={isHosted:true,config:{get:async()=>structuredClone(config)},tts:{status:async()=>({available:true}),speak:async text=>{speech.push(text)},stop:async()=>{}},exit:async()=>{},on:(name,fn)=>listeners[name]=fn};
+"""
+   probe=r"""
+await settle();assert(speech.length===0,'autoplay before start');el('start').click();await settle();
+const result=()=>{const parts=el('equation').textContent.split(' '),a=Number(parts[0]),b=Number(parts[2]);return ({'+':()=>a+b,'−':()=>a-b,'×':()=>a*b,'÷':()=>a/b})[parts[1]]()};
+assert(speech.length===1,'task not spoken after start');
+const object=document.querySelector('.object:not(.removed)');object.click();assert(el('count').textContent==='1','count marking failed');object.click();assert(el('count').textContent==='0','count undo failed');
+for(const op of ['+','−','×','÷']){
+ [...el('operations').children].find(b=>b.textContent===op).click();await settle();
+
+ if(op==='×'){
+  assert(document.querySelectorAll('.array-row').length===2,'first example must have two rows');assert(document.querySelectorAll('.array-row')[0].children.length===5,'first row must contain five');
+  el('swap-rows').click();await settle();assert(document.querySelectorAll('.array-row').length===5,'transpose must have five rows');assert(document.querySelectorAll('.array-row')[0].children.length===2,'transposed row must contain two');assert(result()===10,'transpose changed total');
+ }
+ if(op==='÷'){
+  const stage=el('picture');assert(stage.querySelectorAll('.distribution-basket').length===3,'division needs three empty baskets');assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===6,'division must begin with six unplaced cars');assert([...el('answers').children].every(b=>b.disabled),'answers active before distributing');
+  if(innerHeight>=400)assert(stage.querySelector('[data-piece="0"]').getBoundingClientRect().width>=60,'six objects should grow beyond the former 44px');
+  const drag=(piece,target,cancel=false)=>{const a=piece.getBoundingClientRect(),b=target.getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2;window.lastDrop={x,y,tx,ty,hit:document.elementFromPoint(tx,ty)?.outerHTML?.slice(0,150)};piece.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:7,isPrimary:true,button:0,clientX:x,clientY:y}));stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:7,isPrimary:true,clientX:tx,clientY:ty}));if(cancel){listeners['lifecycle.pause']();assert(!document.querySelector('.drag-ghost'),'pause left drag ghost');listeners['lifecycle.resume']();}else stage.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,isPrimary:true,clientX:tx,clientY:ty}));};
+  drag(stage.querySelector('[data-piece="0"]'),stage.querySelector('.distribution-basket[data-drop="0"]'));await settle();assert(stage.querySelector('.distribution-basket[data-drop="0"] [data-piece="0"]'),'pointer drag failed '+JSON.stringify(window.lastDrop));
+  drag(stage.querySelector('[data-piece="1"]'),stage.querySelector('.distribution-basket[data-drop="1"]'),true);await settle();assert(stage.querySelector('.distribution-pool [data-piece="1"]'),'cancelled drag moved a piece');
+  const put=(piece,to)=>{stage.querySelector('[data-piece="'+piece+'"]').click();stage.querySelector('.basket-target[data-drop="'+to+'"]').click();};
+  const tapped=stage.querySelector('[data-piece="1"]'),tapRect=tapped.getBoundingClientRect(),tapEvent=name=>new PointerEvent(name,{bubbles:true,pointerId:8,isPrimary:true,button:0,clientX:tapRect.left+tapRect.width/2,clientY:tapRect.top+tapRect.height/2});
+  tapped.dispatchEvent(tapEvent('pointerdown'));stage.dispatchEvent(tapEvent('pointerup'));stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));assert(stage.querySelector('[data-piece="1"]').classList.contains('selected'),'pointer tap lost selection');stage.querySelector('.basket-target[data-drop="1"]').click();
+  for(let i=2;i<6;i++)put(i,i%3);
+  assert(![...el('answers').children].some(b=>b.disabled),'equal distribution did not unlock answers');assert([...stage.querySelectorAll('.distribution-basket')].every(b=>b.querySelectorAll('[data-piece]').length===2),'unequal final amounts');
+  put(0,1);assert([...el('answers').children].every(b=>b.disabled),'unequal redistribution accepted');put(0,0);assert(![...el('answers').children].some(b=>b.disabled),'redistribution failed');
+ }
+ const answer=result(),equation=el('equation').textContent;const buttons=[...el('answers').children];buttons.find(b=>Number(b.textContent)!==answer).click();await settle();assert(el('equation').textContent===equation&&el('next').hidden,'wrong answer advanced');
+ buttons.find(b=>Number(b.textContent)===answer).click();await settle();assert(!el('next').hidden&&buttons.every(b=>b.disabled),'correct answer missing');
+ el('next').click();await settle();assert(el('next').hidden,'next remains visible');
+}
+const equation=el('equation').textContent,spoken=speech.length;listeners['lifecycle.pause']();assert([...el('answers').children].every(b=>b.disabled),'pause leaves answers enabled');listeners['lifecycle.resume']();await settle();assert(el('equation').textContent===equation,'resume replaced task');assert(speech.length===spoken,'resume auto-spoke');
+el('help').click();await settle();assert(el('feedback').textContent.includes('Korb'),'division help missing');
+assert(document.documentElement.scrollWidth<=innerWidth,'horizontal game overflow');assert(document.body.scrollHeight<=innerHeight+1,'vertical viewport overflow '+document.body.scrollHeight+'/'+innerHeight);
+for(const b of el('answers').children){const r=b.getBoundingClientRect();assert(r.width>=48&&r.height>=48,'answer target too small '+r.width+'x'+r.height);assert(r.bottom<=innerHeight,'answers clipped');}
+el('area').click();await settle();
+for(const mode of ['Farben','Formen','Größen','Mengen']){
+ [...el('operations').children].find(b=>b.getAttribute('aria-label')===mode).click();await settle();
+ const stage=el('picture');assert(el('answers').hidden,'sorting must not need numeric answers');assert(stage.querySelectorAll('.distribution-basket').length===2,'beginner needs two fields');assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===4,'sorting pool incomplete');
+ if(mode==='Größen'){assert(stage.querySelector('[data-piece][data-sort-key="small"] svg g').getAttribute('transform').includes('0.45'),'small and large look the same');}
+ if(mode==='Mengen'){for(const [key,n] of [['one',1],['two',2]])assert(stage.querySelector('.distribution-basket[data-sort-key="'+key+'"] .sort-target svg').querySelectorAll('circle').length===n,'quantity target has wrong dot count');}
+ const first=stage.querySelector('[data-piece]'),id=first.dataset.piece,key=first.dataset.sortKey;
+ first.click();stage.querySelector('.distribution-basket:not([data-sort-key="'+key+'"]) .basket-target').click();await settle();assert(stage.querySelector('.distribution-pool [data-piece="'+id+'"]'),'wrong category accepted');assert(el('feedback').textContent.includes('Schau'),'wrong category gives no help');assert(el('next').hidden,'wrong category completed task');
+ stage.querySelector('.distribution-basket[data-sort-key="'+key+'"] .basket-target').click();
+ const rest=[...stage.querySelectorAll('.distribution-pool [data-piece]')].map(node=>node.dataset.piece);
+ for(const value of rest){const piece=stage.querySelector('[data-piece="'+value+'"]'),targetKey=piece.dataset.sortKey;piece.click();stage.querySelector('.distribution-basket[data-sort-key="'+targetKey+'"] .basket-target').click();}
+ await settle();assert(!el('next').hidden,'sorting completion missing');assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===0,'not all cards assigned');assert([...stage.querySelectorAll('.distribution-basket')].every(b=>b.querySelectorAll('[data-piece]').length===2),'sorting lost or duplicated items');
+ el('next').click();await settle();const piece=stage.querySelector('[data-piece]'),targetKey=piece.dataset.sortKey;piece.click();stage.querySelector('.distribution-basket[data-sort-key="'+targetKey+'"] .basket-target').click();
+ listeners['lifecycle.pause']();listeners['lifecycle.resume']();await settle();assert(stage.querySelectorAll('.distribution-pool [data-piece]').length===3,'pause lost sorting progress');
+ assert(document.documentElement.scrollWidth<=innerWidth,'sorting horizontal overflow');assert(document.body.scrollHeight<=innerHeight+1,'sorting vertical overflow');
+}
+
+"""
+  if scene:
+   probe+=r"""
+el('area').click();await settle();
+const originalTask=MathFun.task;
+MathFun.task=(op,c)=>op==='add'?{operation:op,a:3,b:2,answer:5,groups:[3,2],theme:'fruit',options:[4,5,6]}:op==='multiply'?{operation:op,a:2,b:5,answer:10,groups:[5,5],theme:'toys',options:[9,10,11]}:originalTask(op,c);
+const symbol=SCENE==='fruit'?'+':'×';[...el('operations').children].find(b=>b.textContent===symbol).click();await settle();
+assert(el('game').dataset.theme===SCENE,'wrong scene theme');
+if(SCENE==='fruit'){
+ assert(document.querySelectorAll('.scene-tree').length===2,'trees missing');assert(document.querySelectorAll('.scene-tree .object').length===5,'tree changed quantity');
+ for(const tree of document.querySelectorAll('.scene-tree')){assert(getComputedStyle(tree).backgroundImage.includes('counting-tree')||getComputedStyle(tree).backgroundImage.includes('data:image/svg+xml'),'tree decoration missing');for(const item of tree.querySelectorAll('.object')){const a=item.getBoundingClientRect(),b=tree.getBoundingClientRect();assert(a.width>=40&&a.height>=40,'apples too small');assert(a.left>=b.left&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'apple outside tree');}}
+}else{
+ assert(document.querySelectorAll('.array-row').length===2,'road rows lost');assert(document.querySelectorAll('.array-row .object').length===10,'road changed car quantity');
+ for(const row of document.querySelectorAll('.array-row')){assert(getComputedStyle(row).backgroundImage.includes('gradient'),'road markings missing');for(const car of row.children){const a=car.getBoundingClientRect(),b=row.getBoundingClientRect();assert(a.width>0&&a.height>0&&a.right<=b.right+1&&a.bottom<=b.bottom+1,'car outside lane');}}
+}
+""".replace('SCENE',json.dumps(scene))
+  scriptpaths=re.findall(r'<script src="([^"]+)"></script>',html)
+  for name in scriptpaths:
+   content='' if name=='mupibox-sdk.js' else (folder/name).read_text(encoding='utf-8')
+   html=html.replace('<script src="'+name+'"></script>','<script>'+content+'</script>')
+  html=html.replace('<body>','<body><script>'+common+mock+'</script>',1)
+  html=html.replace('</body>','<script>(async()=>{try{'+probe+"parent.postMessage('PASS','*')}catch(e){parent.postMessage('FAIL '+e.message,'*');console.error(e)}})();</script></body>")
+  html="<!doctype html><body style='margin:0'><iframe id='frame' sandbox='allow-scripts' style='border:0;width:"+str(width)+"px;height:"+str(height)+"px'></iframe><script>window.addEventListener('message',e=>{if(e.source===document.getElementById('frame').contentWindow)document.body.dataset.result=e.data});document.getElementById('frame').getBoundingClientRect();document.getElementById('frame').srcdoc="+json.dumps(html).replace('</','<\\/')+';</script></body>'
+  output=ROOT/'dist';output.mkdir(exist_ok=True)
+  with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+   fixture=Path(tmp)/'test.html';fixture.write_text(html,encoding='utf-8')
+   shot=output/('rechenspass-'+('admin' if admin else str(width)+'x'+str(height)+('-'+scene if scene else ''))+'.png')
+
+   result=subprocess.run([BROWSER,'--headless','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--run-all-compositor-stages-before-draw','--user-data-dir='+str(Path(tmp)/'profile'),'--window-size='+str(width+30)+','+str(height+160),'--hide-scrollbars','--virtual-time-budget=6000','--screenshot='+str(shot),'--dump-dom',fixture.as_uri()],capture_output=True,encoding='utf-8',errors='replace',timeout=40)
+  match=re.search(r'data-result="([^"]+)"',result.stdout)
+  self.assertIsNotNone(match,'browser returned no test result: '+result.stderr[-600:]);self.assertEqual(match.group(1),'PASS');self.assertTrue(shot.exists())
+
+ def test_runtime_800_480(self):self.run_page()
+ def test_runtime_480_320(self):self.run_page(width=480,height=320)
+ def test_tree_800_480(self):self.run_page(scene='fruit')
+ def test_tree_480_320(self):self.run_page(width=480,height=320,scene='fruit')
+ def test_road_800_480(self):self.run_page(scene='toys')
+ def test_road_480_320(self):self.run_page(width=480,height=320,scene='toys')
+ def test_admin_save_conflict_and_preview(self):self.run_page(admin=True,width=1000,height=800)
+if __name__=='__main__':unittest.main()
