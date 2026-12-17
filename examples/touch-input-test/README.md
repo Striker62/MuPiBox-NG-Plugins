@@ -12,3 +12,6 @@ Minimaler Gerätevergleich für den gemeldeten Neustart bei langem Drücken auf 
 6. Unmittelbar danach Diagnose-ZIP sichern und zusammen mit dem betroffenen Feld und Menü-Schalterzustand für die Core-/Qt-Prüfung verwenden. Ein erhöhter App-Startzähler allein unterscheidet keinen WebEngine- von einem vollständigen UI-Neustart.
 
 Der Vergleich grenzt den Auslöser ein; er ist keine nachgewiesene Reparatur des Core. Die Zeit-Tasten in Timer-Test beta.2 bleiben ein Workaround.
+
+
+Weitere Geräte-Rückmeldung: Auch langes Drücken auf andere Flächen zeigte das Startlogo; nur am Uhrzeitfeld blieb der Neustart aus. Zur weiteren Trennung wurde ein [statischer Minimaltest ohne App-JavaScript und SDK](../static-touch-test/README.md) ergänzt.

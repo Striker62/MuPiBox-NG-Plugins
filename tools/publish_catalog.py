@@ -45,6 +45,7 @@ BUILDS = {
 }
 # These examples are intentionally not official installable catalog entries.
 EXCLUDED = {
+    "static-touch-test",
     "touch-input-test",
     "timer-test",
     "admin-audio-recording-demo", "admin-settings-demo", "photo-library-demo",

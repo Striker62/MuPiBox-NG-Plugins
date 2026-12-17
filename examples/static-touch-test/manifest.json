@@ -1,0 +1,19 @@
+{
+  "apiVersion": "1",
+  "id": "community.static-touch-test",
+  "name": "MuPi Langdruck-Minimaltest",
+  "version": "0.1.0-beta.1",
+  "description": "Statischer Langdruck-Vergleich ohne App-JavaScript, SDK und Berechtigungen.",
+  "author": "Striker62",
+  "runtime": "web",
+  "entry": "index.html",
+  "category": "tools",
+  "permissions": [],
+  "display": {
+    "orientation": "landscape",
+    "minWidth": 480,
+    "minHeight": 320,
+    "showBackButton": true,
+    "background": "app"
+  }
+}
