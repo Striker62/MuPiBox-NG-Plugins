@@ -1,0 +1,24 @@
+{
+  "apiVersion": "1",
+  "id": "community.touch-input-test",
+  "name": "MuPi Eingabetest",
+  "version": "0.1.0-beta.1",
+  "description": "Vergleicht lange Berührung auf Text-, Zahlen-, Uhrzeit- und schreibgeschützten Feldern.",
+  "author": "Striker62",
+  "runtime": "web",
+  "entry": "index.html",
+  "category": "tools",
+  "permissions": [
+    "storage"
+  ],
+  "permissionReasons": {
+    "storage": "Merkt nur Ereignisnamen, Feldkennung und Zeitpunkt zur Diagnose eines gemeldeten Neustarts; keine Eingabeinhalte."
+  },
+  "display": {
+    "orientation": "landscape",
+    "minWidth": 480,
+    "minHeight": 320,
+    "showBackButton": false,
+    "background": "app"
+  }
+}
