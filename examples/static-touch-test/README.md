@@ -1,16 +1,17 @@
-# MuPi Langdruck-Minimaltest · 0.1.0-beta.1
+# MuPi Langdruck-Flächentest · 0.1.0-beta.2
 
-Statische HTML-Seite als nächster Schritt zur Ursachenanalyse. Keine Skripte oder SDK im App-Paket, keine Berechtigungen, keine Ereignisbehandlung, kein Neuladen und keine automatischen Aktionen. Die native MuPiBox-Kopfzeile bleibt als Rückweg sichtbar. Der Host bettet die Seite weiterhin in seinen normalen Runner ein; dessen Code ist nicht Teil dieser Test-App.
+Statischer Vergleich ohne App-JavaScript, SDK oder Berechtigungen. Der normale Host-Runner bleibt beteiligt. Keine Unterdrückung von Kontextmenüs durch Ereigniscode.
 
-## Gerätebefund vor diesem Minimaltest
+## Testflächen
 
-Der Anwender berichtet, dass langes Berühren auch außerhalb eines Eingabefelds das Startlogo der Touch-Oberfläche erscheinen lässt. Nur am Uhrzeitfeld trat der Neustart nicht auf. Dies ist ein Hinweis auf eine unterschiedliche native Behandlung der Berührung, aber noch kein Nachweis für einen bestimmten Prozessabsturz oder eine konkrete Fehlerstelle.
+1. Leere Farbfläche.
+2. Normaler auswählbarer Text und freie Fläche.
+3. Echtes PNG-Bild als img-Element.
+4. Dasselbe PNG als CSS-Hintergrund.
+5. Auswählbarer Text über demselben CSS-Hintergrundbild.
+6. Text ohne Bild, Textauswahl per CSS deaktiviert.
+7. Natives Uhrzeitfeld als Gegenvergleich.
 
-## Vergleich am lokalen Touchscreen
+Direkt am Touchscreen testen. Jeweils Flächennummer, Uhrzeit, ungefähre Haltezeit und Ergebnis notieren. Bei Neustart Diagnoseprotokoll sichern. Ein Browsercheck ersetzt den Gerätetest nicht.
 
-1. Installieren und direkt am Box-Touchscreen öffnen. Es werden keine App-Berechtigungen benötigt.
-2. Lange auf die markierte freie Fläche drücken. Falls das Startlogo erscheint, Zeitpunkt notieren und sofort ein Diagnose-ZIP sichern.
-3. Nach erneutem Öffnen Text-, Zahlen- und schreibgeschütztes Feld mit dem Uhrzeitfeld vergleichen, soweit dies ohne wiederholtes unnötiges Auslösen möglich ist.
-4. Wichtig sind: Betroffene Fläche/Feld, ungefähre Haltezeit, Verhalten nach Loslassen und ob das Startlogo erneut erscheint.
-
-Wenn der Fehler hier auftritt, sind Timer-Code, unsere SDK-Erweiterung und die JavaScript-Ereignisprotokollierung als notwendige Auslöser ausgeschlossen. Die konkrete Ursache im Host/Qt/WebEngine bleibt anhand der Prozess- und Systemprotokolle zu klären. Wenn er hier nicht auftritt, muss der Vergleich zum instrumentierten Eingabetest weitergeführt werden. Keine Hardware-Abnahme wird aus einer Browser- oder Paketprüfung abgeleitet.
+Im vorherigen Minimaltest ist laut Geräteprotokoll auch ohne App-Skripte der native Prozess mupibox-ui mit status=11/SEGV abgestürzt. Welche native Funktion betroffen ist, bleibt ohne Stacktrace offen.
