@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.1.0-beta.1** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.1.0-beta.2** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -104,3 +104,12 @@ Der Plan ist eine wiederkehrende Woche: Montag 08:00 bedeutet die nächste lokal
 ### Prüfung
 
 `node --test tests/test_wochenplan.cjs tests/test_wochenplan_alarms.cjs` prüft das Modell sowie zwei Slots, Reihenfolge, Wiederanlauf, doppelte Zustellung, Speicherfehler, Änderungen, Ausschalten, Nachholfrist und lokale Zeitwechsel anhand einer simulierten dokumentierten SDK-Schnittstelle. `python tests/test_wochenplan_browser.py` prüft die Bedienung und Alarmanzeige unter anderem in 800×480 und 480×320. Diese Prüfungen ersetzen nicht den Praxistest von Qt, Alarmton, Profilwechsel und Einschalten der Box.
+
+
+## Uhrzeitformat und Vorlauf · 1.1.0-beta.2
+
+In der Web-Verwaltung ist **Uhrzeitformat** zwischen **24 Stunden** (Standard, z. B. 14:30 Uhr) und **12 Stunden mit AM/PM** (z. B. 2:30 PM) wählbar. Das gilt für die Eingabe in App und Wochenvorlage, die Tagesansicht und die Alarmanzeige. Die eigene Auswahl mit getrennten Stunden-/Minutenfeldern verhindert, dass die Browser-/Betriebssystemsprache ungefragt AM/PM vorgibt. 12:00 AM entspricht Mitternacht, 12:00 PM entspricht Mittag. Intern bleiben Zeiten im bisherigen Format HH:mm gespeichert; eine reine Formatänderung verschiebt keinen Termin oder bereits vorgemerkten Timer.
+
+Pro Termin und Vorlageneintrag ist **0 bis 120 Minuten Vorlauf** möglich. Beispiel: Termin 10:00 Uhr, 10 Minuten vorher → Erinnerung 09:50 Uhr. Die Tagesansicht behält 10:00 Uhr. Ein voreingestellter **Standard-Vorlauf für neue Erinnerungen** lässt sich in der Verwaltung wählen; vorhandene Termine werden dadurch nicht nachträglich verändert. Der individuelle Vorlauf ist im Uhrzeitdialog des Magneten sowie in der Wochenvorlage änderbar. Die Reihenfolge der beiden Core-Slots richtet sich nach dem tatsächlichen Erinnerungszeitpunkt. Ein Vorlauf kann die Erinnerung auf den vorherigen Tag verschieben. Wurde der Erinnerungszeitpunkt bereits verpasst, wird beim erstmaligen Vormerken die nächste wöchentliche Wiederholung gewählt; es erfolgt kein nachträgliches Sofortsignal.
+
+Beim Update können Core-Timer gelöscht werden. Nach Installation den Plan auf der Box öffnen, gespeicherte Alarmfreigabe prüfen und **Erinnerungen auf der Box abgleichen** ausführen. Für einen Vorlauf-Test einen Termin mit mindestens Vorlauf plus zwei Minuten Abstand wählen. Die zwei Core-Slots und die Einschränkung für Tablet-Sitzungen bleiben bestehen. Das Abschalten des Vorlesens schaltet den separat aktivierten Erinnerungston nicht ab.

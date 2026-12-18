@@ -51,3 +51,26 @@ test('preview and denied permission never fake scheduling; unknown slots cancel 
  f.sdk.isHosted=true;f.denied=true;await f.make().refresh();a.equal(f.rows.length,0);a.match(f.status,/permission denied/);
  const g=fixture();await g.sdk.timers.set(1,60);g.advance(70000);g.deliver(1);await g.make().refresh();a.equal(g.notes,0);a.equal(g.rows.length,2);
 });
+
+test('12/24 hour display preserves canonical stored times and existing deadlines',async()=>{
+ a.equal(m.config().timeFormat,'24');a.equal(m.config({timeFormat:'bad'}).timeFormat,'24');a.equal(m.config().alarmLeadMinutes,0);
+ for(const [time,expected]of [['00:00','12:00 AM'],['12:00','12:00 PM'],['13:05','1:05 PM'],['23:59','11:59 PM']]){a.equal(m.formatTime(time,'12'),expected);a.equal(m.formatTime(time,'24'),time+' Uhr');}
+ const f=fixture(),c=f.make();await c.refresh();const rows=clone(f.rows),sets=f.calls.filter(r=>r[0]==='set').length;f.advance(58000);f.cfg.timeFormat='12';await c.refresh();a.deepEqual(f.rows,rows);a.equal(f.calls.filter(r=>r[0]==='set').length,sets);
+});
+test('lead time survives save and moves; invalid offsets cannot change a task',()=>{
+ const p=m.create(),id=p.add(0,'kita','10:00',undefined,true,10);a.equal(p.find(id).item.reminderMinutes,10);p.move(id,1);p.restore(p.snapshot());a.equal(p.find(id).item.reminderMinutes,10);
+ const before=p.snapshot();a.equal(p.setTime(id,'12:00',true,121),false);a.deepEqual(p.snapshot(),before);a.equal(p.add(0,'arzt','12:00',undefined,true,-1),false);
+ p.setTime(id,'10:00',true,0);a.equal(p.find(id).item.reminderMinutes,undefined);a.equal(m.config({alarmLeadMinutes:120}).alarmLeadMinutes,120);a.equal(m.config({alarmLeadMinutes:-1}).alarmLeadMinutes,0);
+});
+test('earlier trigger determines slot order but retains original appointment time',async()=>{
+ const f=fixture();f.model.clear();f.model.add(3,'arzt','11:00',undefined,true,10);f.model.add(3,'lesen','10:56',undefined,true,0);f.model.add(3,'kita','11:05',undefined,true,20);
+ const c=f.make();await c.refresh();a.deepEqual(f.store.entries.map(e=>e.title),['Kindergarten','Arzttermin']);a.deepEqual(f.store.entries.map(e=>new Date(e.due).getMinutes()),[45,50]);a.equal(f.model.snapshot().days[3][0].time,'11:00');
+ f.advance(45*60000+1000);f.deliver(1);await c.refresh();a.equal(f.notes,1);a.equal(f.shown[0].time,'11:05');a.equal(f.shown[0].reminderMinutes,20);
+});
+test('lead crossing midnight fires the previous day and rolls by local week',()=>{
+ const f=fixture(),p=m.create();p.add(6,'arzt','00:05',undefined,true,15);const now=new Date(2026,11,19,23,0).getTime(),e=alarms.upcoming(p.snapshot(),f.cfg,now)[0];a.equal(new Date(e.due).getDay(),6);a.equal(new Date(e.due).getHours(),23);a.equal(new Date(e.due).getMinutes(),50);a.equal(new Date(e.appointmentDue).getDay(),0);a.equal(e.time,'00:05');
+ const after=new Date(2026,11,19,23,55).getTime(),next=alarms.upcoming(p.snapshot(),f.cfg,after)[0];a.equal(new Date(next.due).getDate(),26);
+});
+test('changing only the lead revokes the old core deadline',async()=>{
+ const f=fixture();f.model.clear();const id=f.model.add(3,'arzt','11:00',undefined,true,10);const c=f.make();await c.refresh();const old=f.rows[0].dueAt;f.model.setTime(id,'11:00',true,20);await c.refresh();a.notEqual(f.rows[0].dueAt,old);a.equal(new Date(f.rows[0].dueAt).getMinutes(),40);
+});

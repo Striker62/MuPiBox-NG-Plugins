@@ -1,7 +1,7 @@
 /* Weekly-plan reminders using only the documented experimental timer SDK. MIT. */
 (()=>{'use strict';
  const KEY='week-alarms-v1',GRACE=300000;
- const signature=(item,day)=>item.id+'|'+day+'|'+item.time;
+ const signature=(item,day)=>item.id+'|'+day+'|'+item.time+'|'+(item.reminderMinutes||0);
  function upcoming(plan,cfg,now=Date.now()){
   const result=[];
   if(!cfg.alarmEnabled)return result;
@@ -12,9 +12,10 @@
    date.setDate(today.getDate()+(day-weekday+7)%7);date.setHours(hours,minutes,0,0);
    // A recurring wall-clock entry means the next local occurrence. JS Date
    // moves a nonexistent spring-DST time forward and chooses the first fall occurrence.
-   if(date.getTime()<now+5000){date.setDate(date.getDate()+7);date.setHours(hours,minutes,0,0);}
-   const due=date.getTime(),source=cfg.magnets.find(m=>m.id===item.magnet);
-   result.push({signature:signature(item,day),key:item.id+'|'+due,itemId:item.id,magnet:item.magnet,day,time:item.time,title:source.name,due});
+   const lead=Number.isInteger(item.reminderMinutes)&&item.reminderMinutes>=0&&item.reminderMinutes<=120?item.reminderMinutes:0;
+   if(date.getTime()-lead*60000<now+5000){date.setDate(date.getDate()+7);date.setHours(hours,minutes,0,0);}
+   const appointmentDue=date.getTime(),due=appointmentDue-lead*60000,source=cfg.magnets.find(m=>m.id===item.magnet);
+   result.push({signature:signature(item,day),key:item.id+'|'+due,itemId:item.id,magnet:item.magnet,day,time:item.time,title:source.name,due,appointmentDue,reminderMinutes:lead});
   }));
   return result.sort((a,b)=>a.due-b.due||a.key.localeCompare(b.key));
  }
@@ -60,9 +61,9 @@
    // A claimed, cancelled or stale slot must be observed again before reuse.
    rows=(await sdk.timers.list()).timers;
    const candidates=upcoming(plan,cfg,now()).filter(e=>!state.handled.includes(e.key));
-   // Keep at most the nearest two occurrences. Preserve a just-due unclaimed
+   // Keep at most the nearest two occurrences. Preserve an imminent/just-due unclaimed
    // slot during the host's grace period, so reconciliation cannot erase delivery.
-   const dueRows=rows.filter(r=>!r.delivered&&Date.parse(r.dueAt)<=now()&&now()-Date.parse(r.dueAt)<=GRACE);
+   const dueRows=rows.filter(r=>!r.delivered&&Date.parse(r.dueAt)<=now()+5000&&now()-Date.parse(r.dueAt)<=GRACE);
    const desired=candidates.filter(c=>!dueRows.some(r=>state.entries.find(e=>e.slot===r.slot)?.signature===c.signature)).slice(0,2-dueRows.length);
    for(const row of rows){
     const entry=state.entries.find(e=>e.slot===row.slot);
@@ -82,7 +83,7 @@
    }
    if(!live())return;
    const pending=rows.map(row=>({row,entry:state.entries.find(e=>e.slot===row.slot)})).filter(v=>v.entry);
-   onStatus(!cfg.alarmEnabled?'Erinnerungen ausgeschaltet.':pending.length?'Auf der Box vorgemerkt ('+pending.length+'/2):\n'+pending.map(({entry})=>new Date(entry.due).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})+' · '+entry.title).join('\n')+'\nWeitere Termine rücken beim Öffnen oder nach einem Alarm nach.':'Keine kommenden Erinnerungen mit Uhrzeit.');
+   onStatus(!cfg.alarmEnabled?'Erinnerungen ausgeschaltet.':pending.length?'Auf der Box vorgemerkt ('+pending.length+'/2):\n'+pending.map(({entry})=>new Date(entry.due).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit',hour12:cfg.timeFormat==='12'})+' · '+entry.title+(entry.reminderMinutes?' ('+entry.reminderMinutes+' Min. vorher)':'')).join('\n')+'\nWeitere Termine rücken beim Öffnen oder nach einem Alarm nach.':'Keine kommenden Erinnerungen mit Uhrzeit.');
   }
   function refresh(){serial=serial.catch(()=>{}).then(sync).catch(error=>onStatus('Erinnerungen nicht abgeglichen: '+(error.message||error)+'. Bitte auf der Box öffnen und die Timer-Berechtigung prüfen.'));return serial;}
   return {refresh,drain:()=>serial,stop:()=>{stopped=true;return serial;}};
