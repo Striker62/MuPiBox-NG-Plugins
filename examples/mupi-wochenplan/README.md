@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.3.0-beta.1** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.3.0-beta.2** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -142,7 +142,7 @@ Uhrzeit, Erinnerungsschalter und Vorlauf sind auf Tablet und im Browser wieder e
 Das kleine Uhrsymbol am Magneten erscheint nach dem Speichern der aktivierten Erinnerung und zeigt die gespeicherte Auswahl. Es bestätigt noch keinen laufenden Core-Timer. Die Vormerkung prüft und setzt weiterhin ausschließlich eine berechtigte Box-Sitzung über die unveränderte offizielle SDK. Ein fehlender Zugriff wird nicht umgangen. Nach Browser-Änderungen den Wochenplan auf der Box geöffnet lassen oder öffnen; die dortige Synchronisation übernimmt die gespeicherten Änderungen und gleicht die nächsten zwei Termine ab.
 
 
-## Hinweis zur Übernahme auf der Box · 1.3.0-beta.1
+## Hinweis zur Übernahme auf der Box · 1.3.0-beta.2
 
 Nach der ersten erfolgreich gespeicherten Änderung an einer Erinnerung erscheint pro App-Öffnung einmal ein Hinweis, wenn die aktuelle Sitzung keine bestätigte Timer-Ausführung anbietet. Das betrifft insbesondere Browser-/Tablet-Sitzungen. Die Erkennung verwendet ausschließlich die dokumentierte SDK-Verfügbarkeit; sie behauptet nicht, die Box-Ansicht sei geschlossen. Ein allgemeiner Hinweis kann deshalb auch auf einer Box ohne freigegebene Timer erscheinen. Eine Abfrage der aktiven App auf der Box ist in der aktuellen öffentlichen SDK nicht dokumentiert.
 
@@ -156,7 +156,7 @@ Unter Freizeit stehen zusätzlich 19 Fußballmagnete bereit: alle 18 Vereine der
 
 Vor den Namen der Fußballmagnete stehen ab beta.8 die jeweiligen Vereinslogos; bei Deutschland das DFB-Zeichen. Die Grafiken liegen im Paket und benötigen beim Anzeigen kein Internet. Quellen und Herkunft stehen in assets/team-logos/SOURCES.json und ARTWORK.md.
 
-## Kalender · erste Testversion 1.3.0-beta.1
+## Kalender · erste Testversion 1.3.0-beta.2
 
 Über das kleine Kalendersymbol neben dem Zurück-Pfeil lässt sich zwischen Wochenplan und Monatskalender umschalten. Im Anzeigemodus liegt das Symbol unter dem Pfeil, damit die Tagesüberschriften frei bleiben. Der Kalender ist eine Ergänzung: Die bisherige Woche bleibt erhalten und wiederholt sich weiterhin.
 
@@ -182,7 +182,7 @@ Die Verwaltungs-Schnittstelle kann keine normalen App-Speicherschlüssel lesen. 
 
 Höchstens 128 Verwaltungstermine zusätzlich zu den 128 App-Terminen; das Einstellungs-Größenlimit und die unveränderten zwei Core-Timerplätze gelten weiterhin. Änderungen werden von der laufenden App im Anzeigemodus übernommen. Neue oder geänderte Alarme werden nur auf der berechtigten Box-Sitzung vorgemerkt. Kalender-Anlegen/Ändern/Löschen, ungespeicherte Entwürfe, ungültige Daten, Schreibfehler, Revisionskonflikte, Anzeige-/Speichertrennung und Alarmzustellung sind automatisiert geprüft. Bitte die neue Verwaltungsfunktion noch auf der echten Box testen.
 
-## Stundenplan · erste Testversion 1.3.0-beta.1
+## Stundenplan · erste Testversion 1.3.0-beta.2
 
 Über das kleine Stundenplansymbol unter dem Kalendersymbol öffnet sich die eigene Unterrichtstabelle. Ein Tag lässt sich durch Antippen seiner Überschrift vergrößern. Der Zurück-Pfeil führt zuerst zur Übersicht aller Schultage und danach zurück zur Wochentafel. Wochenplan, Kalender und Stundenplan bleiben getrennte Ansichten. Die Anzeige übernimmt gespeicherte Einstellungen im Anzeigemodus automatisch; sie schreibt beim Betrachten keine Daten.
 
@@ -190,6 +190,17 @@ In der Web-Verwaltung unter **Stundenplan** die Schultage auswählen. Montag bis
 
 16 neue Magnete unter **Schulfächer**: Deutsch, Mathematik, Sachunterricht, Englisch, Sport, Kunst, Musik, Religion, Ethik, Werken, Textiles Gestalten, Informatik, Förderunterricht, AG, Hausaufgaben und Pause. Die Fächer lassen sich in der Magnetverwaltung umbenennen oder mit eigenen Bildern versehen. Auch eigene Magnete können im Stundenplan verwendet werden. Die neuen Motive sind ebenso in Wochenplan und Kalender einsetzbar.
 
-Der Stundenplan liegt als `timetable` in der bestehenden, revisionsgeschützten App-Konfiguration. Keine neuen Berechtigungen. Die App zeigt den Stundenplan an; seine Bearbeitung erfolgt in der Web-Verwaltung. Unterrichtszeiten lösen **keine zusätzlichen Alarme** aus und belegen keine Timerplätze. Wochenplan und Kalendererinnerungen bleiben unverändert. Kein Ferienkalender oder A/B-Wochenwechsel in dieser ersten Version.
+Der Stundenplan liegt als `timetable` in der bestehenden, revisionsgeschützten App-Konfiguration. Keine neuen Berechtigungen. Die App zeigt den Stundenplan an und erlaubt Fächerzuordnungen über die Magnet-Schublade. Schultage und Unterrichtszeiten bleiben in der Web-Verwaltung einstellbar. Unterrichtszeiten lösen **keine zusätzlichen Alarme** aus und belegen keine Timerplätze. Wochenplan und Kalendererinnerungen bleiben unverändert. Kein Ferienkalender oder A/B-Wochenwechsel in dieser ersten Version.
 
 Die neue Magnetgrafik ist ein proportional verkleinerter 640×640-Pixel-Atlas (etwa 160 Pixel pro Motiv), mit identischer Kopie für die Verwaltung. Alte Magnete und ihre Motive bleiben unverändert. Automatisiert geprüft: Schultagsauswahl einschließlich Samstag, Erhalt ausgeblendeter Einträge, Unterrichtszeiten, Validierung, Speicherkonflikte, Schreibfehler, Anzeige bei 800×480 und 480×320 sowie bisherige Wochenplan-/Kalender-/Timerfunktionen. Der Gerätetest des Stundenplans steht noch aus.
+
+## Magnet-Schubladen im Kalender und Stundenplan · beta.2
+
+Im Anzeigemodus bleiben die Schubladen verborgen. **Doppeltippen** bzw. **F2** schaltet die Bearbeitung mit der gewohnten Magnet-Schublade ein; **Fertig** beendet sie. Im Stundenplan ist zunächst die Kategorie Schulfächer ausgewählt. Die übrigen Magnetkategorien bleiben nutzbar.
+
+- **Kalender:** Einen Magneten wählen und ein Datum antippen oder den Magneten auf das Datum ziehen. Der Termin-Editor öffnet sich mit diesem Motiv und Datum. Erst Speichern legt den Termin an; Abbrechen lässt den Plan unverändert. Auch in der geöffneten Tagesansicht kann ein Magnet auf die freie Fläche gezogen oder über + Termin übernommen werden.
+- **Stundenplan:** Einen Magneten wählen und die gewünschte Stunde antippen oder ihn auf die Stunde ziehen. Die Zuordnung wird im App-Speicher gespeichert und zwischen Box und Tablet abgeglichen. Der Magnet bleibt für weitere Zuordnungen ausgewählt. Auswahl mit × aufheben; anschließend eine belegte Stunde antippen, um ihr Fach zurückzulegen. Rückgängig berücksichtigt auch diese Änderungen. Schreibfehler lassen den Entwurf geöffnet und zeigen Erneut versuchen.
+
+Stundenplan-Zuordnungen aus der App liegen als `lessonAssignments` im bestehenden `week-plan-v1`; die App schreibt niemals in die Verwaltungs-Konfiguration. Jeder Eintrag bezieht sich auf den Ausgangswert und die Zellversion der Verwaltungs-Vorgabe. Die Web-Verwaltung zeigt weiterhin ihre Vorgabe, nicht die App-Abweichungen. Eine spätere Änderung derselben Zelle in der Verwaltung hat Vorrang, auch wenn sie später auf den ursprünglichen Wert zurückgestellt wird. Unveränderte andere Zellen behalten ihre App-Zuordnungen. Schultage und Zeiten werden weiterhin in der Verwaltung eingestellt. Das bestätigte Stundenplan leeren in der Verwaltung erneuert alle Zellversionen und setzt dadurch auch App-Abweichungen außer Kraft.
+
+Automatisiert geprüft auf 800×480 und 480×320: sichtbare Schubladen nur beim Bearbeiten, Antippen und Ziehen auf Kalenderdatum/Stunde, vorausgewähltes Motiv, Abbrechen ohne Speicherung, Speichern, Fehler und Wiederholen, Zurücklegen/Rückgängig, Übernahme entfernter Änderungen und Vorrang einzelner Verwaltungszellen ohne Verlust anderer App-Einträge. Bitte nach Installation alle bisherigen App-/Verwaltungsansichten schließen und neu öffnen; ältere Ansichten kennen die neuen Zuordnungsdaten nicht.
