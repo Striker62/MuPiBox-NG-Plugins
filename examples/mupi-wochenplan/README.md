@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.1.0-beta.8** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.2.0-beta.1** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -20,7 +20,7 @@ Durch **Doppeltippen auf die Tafel** werden die Schubladen und Änderungsfunktio
 - Den Tagesnamen antippen, um den Tag groß anzusehen. Im Bearbeitungsmenü öffnet die Sonne den heutigen Tag und das Raster die gesamte Woche. Der Zurück-Pfeil führt aus der Tagesansicht ebenfalls zur Woche.
 - Beim Anlegen eines Magneten kann eine Uhrzeit eingegeben oder **Ohne Uhrzeit** gewählt werden. Abbrechen legt keinen Magneten an. Uhrzeiten erscheinen gut lesbar in der Tagesansicht; die Wochenübersicht bleibt ohne Zeitbeschriftungen.
 - Im Bearbeitungsmodus öffnet **Doppeltippen oder Doppelklick auf eine eingeplante Kachel** die Uhrzeiteingabe. Dort kann die Uhrzeit nachgetragen, geändert oder entfernt werden.
-- Magnete werden von früh nach spät angezeigt. Einträge ohne Uhrzeit folgen danach, gleiche Uhrzeiten behalten ihre relative Reihenfolge. Das gilt auch für vorhandene Pläne und die Vorlesereihenfolge. Keine Weckfunktion oder Erinnerungsalarme.
+- Magnete werden von früh nach spät angezeigt. Einträge ohne Uhrzeit folgen danach, gleiche Uhrzeiten behalten ihre relative Reihenfolge. Das gilt auch für vorhandene Pläne und die Vorlesereihenfolge. Optionale Erinnerungen werden über die freigegebene Timerfunktion der Box ausgelöst.
 - Automatisches Vorlesen ist standardmäßig ausgeschaltet. Es kann in der Web-Verwaltung oder über die Lautsprechertaste aktiviert werden. Eine zusätzliche Taste dient zum Vorlesen des ausgewählten Tages bzw. des heutigen Tages.
 - Änderungen werden auf der Box gespeichert und können über den gebogenen Pfeil rückgängig gemacht werden (bis zu 20 Schritte während der laufenden Sitzung).
 
@@ -142,7 +142,7 @@ Uhrzeit, Erinnerungsschalter und Vorlauf sind auf Tablet und im Browser wieder e
 Das kleine Uhrsymbol am Magneten erscheint nach dem Speichern der aktivierten Erinnerung und zeigt die gespeicherte Auswahl. Es bestätigt noch keinen laufenden Core-Timer. Die Vormerkung prüft und setzt weiterhin ausschließlich eine berechtigte Box-Sitzung über die unveränderte offizielle SDK. Ein fehlender Zugriff wird nicht umgangen. Nach Browser-Änderungen den Wochenplan auf der Box geöffnet lassen oder öffnen; die dortige Synchronisation übernimmt die gespeicherten Änderungen und gleicht die nächsten zwei Termine ab.
 
 
-## Hinweis zur Übernahme auf der Box · 1.1.0-beta.8
+## Hinweis zur Übernahme auf der Box · 1.2.0-beta.1
 
 Nach der ersten erfolgreich gespeicherten Änderung an einer Erinnerung erscheint pro App-Öffnung einmal ein Hinweis, wenn die aktuelle Sitzung keine bestätigte Timer-Ausführung anbietet. Das betrifft insbesondere Browser-/Tablet-Sitzungen. Die Erkennung verwendet ausschließlich die dokumentierte SDK-Verfügbarkeit; sie behauptet nicht, die Box-Ansicht sei geschlossen. Ein allgemeiner Hinweis kann deshalb auch auf einer Box ohne freigegebene Timer erscheinen. Eine Abfrage der aktiven App auf der Box ist in der aktuellen öffentlichen SDK nicht dokumentiert.
 
@@ -155,3 +155,21 @@ Die Tafel bleibt ohne Pausenhinweis sichtbar. Nach dem Wechsel in einen anderen 
 Unter Freizeit stehen zusätzlich 19 Fußballmagnete bereit: alle 18 Vereine der [1. Männer-Bundesliga 2026/27](https://www.bundesliga.com/de/bundesliga/clubs) und die deutsche Nationalmannschaft. Eigene stilisierte Trikotmotive in Mannschaftsfarben mit Fußball; die Namen stehen als normale Magnetbeschriftung darunter. Die Motive sind keine offiziellen Vereinsembleme oder exakten Saisontrikots. Sie lassen sich wie alle eingebauten Magnete umbenennen, ausblenden, mit eigenen Bildern versehen und für Termine mit Uhrzeit und Erinnerung verwenden. Bestehende Pläne und eigene Magnete bleiben erhalten.
 
 Vor den Namen der Fußballmagnete stehen ab beta.8 die jeweiligen Vereinslogos; bei Deutschland das DFB-Zeichen. Die Grafiken liegen im Paket und benötigen beim Anzeigen kein Internet. Quellen und Herkunft stehen in assets/team-logos/SOURCES.json und ARTWORK.md.
+
+## Kalender · erste Testversion 1.2.0-beta.1
+
+Über das kleine Kalendersymbol neben dem Zurück-Pfeil lässt sich zwischen Wochenplan und Monatskalender umschalten. Im Anzeigemodus liegt das Symbol unter dem Pfeil, damit die Tagesüberschriften frei bleiben. Der Kalender ist eine Ergänzung: Die bisherige Woche bleibt erhalten und wiederholt sich weiterhin.
+
+- Monatsübersicht mit Magnetvorschau, Heute-Taste und Blättern. Einen Tag antippen öffnet seine Tagesansicht.
+- Im Bearbeitungsmodus unter einem geöffneten Tag **+ Termin** wählen. Magnet, optionaler eigener Name, Datum, Uhrzeit, Wiederholung und Erinnerung/Vorlauf festlegen.
+- **Einmalig** gilt nur am angegebenen Datum; **wöchentlich** beginnt am angegebenen Datum und erscheint davor nicht. Kein automatischer Jahreswechsel von Geburtstagen; eine jährliche Wiederholung ist noch nicht enthalten.
+- Kalendertermine antippen, um sie im Bearbeitungsmodus zu ändern oder nach Bestätigung zu löschen. Rückgängig berücksichtigt auch Kalenderänderungen. Bei wöchentlichen Terminen betrifft Ändern/Löschen die gesamte Reihe.
+- Die Kalender-Tagesansicht kombiniert regelmäßige Wochenmagnete und die Termine des gewählten Datums. Wochenmagnete werden hier mit **Wochenplan** gekennzeichnet; bearbeitet werden sie weiterhin auf der Wochentafel. Die Wochentafel ergänzt Kalendertermine aus der aktuellen Kalenderwoche.
+- Datierte Termine bleiben in der Vergangenheit erhalten. Höchstens 128 Kalendertermine; wöchentliche Wiederholungen benötigen nur einen Eintrag. Gegebenenfalls alte Termine löschen.
+- **Woche leeren** und **Wochenvorlage laden** betreffen nur die regelmäßige Wochentafel, nicht die Kalendertermine.
+
+Speicherung gemeinsam im vorhandenen `week-plan-v1`, ergänzt um optionale `events`. Keine zusätzlichen Berechtigungen, keine externen Kalenderdienste. Kalenderänderungen in App und Tablet-Webansicht werden im Anzeigemodus wie bisher etwa alle fünf Sekunden übernommen. Die Web-Verwaltung bleibt für Magnete, Wochenvorlagen und grundlegende Einstellungen zuständig; datierte Termine werden in der normalen App/Webansicht gepflegt. Ältere App-Versionen kennen `events` nicht: keine alte parallel geöffnete Ansicht zum Schreiben verwenden und nach dem Update alle Ansichten neu öffnen.
+
+Kalender- und Wochenplanerinnerungen teilen die zwei Timerplätze der App. Ohne globale Erinnerungsfreigabe bzw. ohne berechtigte Box-Sitzung wird kein Timer vorgetäuscht. Einmalige vergangene Termine werden niemals auf die nächste Woche verschoben. Bei wöchentlichen Terminen zählt die nächste passende Wiederholung; Vorlauf kann auf den Vortag fallen. Das Display nennt bei datierten Erinnerungen auch das Datum. Der Core erlaubt höchstens 30 Tage Vorlauf pro Timer: spätere Kalendertermine bleiben gespeichert und werden bei geöffnetem Plan automatisch innerhalb dieses Zeitfensters berücksichtigt (Timerabgleich einmal pro Minute), außerdem beim Öffnen, Speichern und nach einer Zustellung. Bei geschlossener App läuft nur die bereits vorgemerkte Auswahl im Core weiter; weitere Termine müssen später bei geöffneter App nachrücken. Kein ganztägiger Alarm ohne Uhrzeit.
+
+Geprüft mit automatisierten Datenmodell-/Timerprüfungen und Headless-Edge bei 800×480 und 480×320: Monatsnavigation, Anlegen, Ändern, Löschen, Rückgängig, schreibgeschützte Anzeige, Übernahme entfernter Änderungen, Erhalt alter Wochenpläne, Datumsvalidierung, Schaltjahr, Monats-/Jahreswechsel, Sommerzeit und einmalige Alarmzustellung. Gerätetest dieser Kalendererweiterung steht noch aus. Bestehende Core-Sitzungsabläufe werden durch diese Erweiterung nicht verändert.
