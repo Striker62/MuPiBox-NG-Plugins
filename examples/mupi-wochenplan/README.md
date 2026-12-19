@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.1.0-beta.6** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.1.0-beta.7** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -13,7 +13,7 @@ Durch **Doppeltippen auf die Tafel** werden die Schubladen und Änderungsfunktio
 ## Auf der Tafel
 
 - Sieben Spalten von Montag bis Sonntag. Der heutige Tag wird hervorgehoben.
-- 63 bunte, plastisch gestaltete Bildmagnete im Stil des MuPi-Covers, in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
+- 82 bunte, plastisch gestaltete Bildmagnete im Stil des MuPi-Covers, in fünf Kategorien: Alltag, Familie, Termine, Freizeit und besondere Tage.
 - Magnete ziehen und ablegen oder einen Magneten antippen und danach auf einen Tag tippen. Ein Magnet kann mehrfach verwendet werden.
 - Bereits gesetzte Magnete auf andere Tage verschieben, mit den Pfeiltasten im Auswahlbereich umsortieren oder zurücklegen.
 - Bis zu zwölf Magnete je Tag. Die Spalten lassen sich bei Bedarf scrollen.
@@ -142,10 +142,14 @@ Uhrzeit, Erinnerungsschalter und Vorlauf sind auf Tablet und im Browser wieder e
 Das kleine Uhrsymbol am Magneten erscheint nach dem Speichern der aktivierten Erinnerung und zeigt die gespeicherte Auswahl. Es bestätigt noch keinen laufenden Core-Timer. Die Vormerkung prüft und setzt weiterhin ausschließlich eine berechtigte Box-Sitzung über die unveränderte offizielle SDK. Ein fehlender Zugriff wird nicht umgangen. Nach Browser-Änderungen den Wochenplan auf der Box geöffnet lassen oder öffnen; die dortige Synchronisation übernimmt die gespeicherten Änderungen und gleicht die nächsten zwei Termine ab.
 
 
-## Hinweis zur Übernahme auf der Box · 1.1.0-beta.6
+## Hinweis zur Übernahme auf der Box · 1.1.0-beta.7
 
 Nach der ersten erfolgreich gespeicherten Änderung an einer Erinnerung erscheint pro App-Öffnung einmal ein Hinweis, wenn die aktuelle Sitzung keine bestätigte Timer-Ausführung anbietet. Das betrifft insbesondere Browser-/Tablet-Sitzungen. Die Erkennung verwendet ausschließlich die dokumentierte SDK-Verfügbarkeit; sie behauptet nicht, die Box-Ansicht sei geschlossen. Ein allgemeiner Hinweis kann deshalb auch auf einer Box ohne freigegebene Timer erscheinen. Eine Abfrage der aktiven App auf der Box ist in der aktuellen öffentlichen SDK nicht dokumentiert.
 
 Der Hinweis erklärt: Zum Übernehmen neuer/geänderter Erinnerungen den Wochenplan auf der Box im Anzeigemodus öffnen; dort erfolgt der Abgleich automatisch. Ein manuelles Drücken des Abgleichknopfs ist nur eine zusätzliche Kontrolle. Bereits vorgemerkte Timer laufen nach dem Schließen weiter. Während aktiver Bearbeitung oder Pause ersetzt die Box-Ansicht ihren Entwurf nicht automatisch. Ein fehlgeschlagener Speichervorgang erzeugt keinen Erfolgshinweis. Die Bestätigung verändert weder den Plan noch die Timer und wird nicht geräteübergreifend gespeichert.
 
 Die Tafel bleibt ohne Pausenhinweis sichtbar. Nach dem Wechsel in einen anderen Tab oder einer Unterbrechung durch den Host wird sie beim Zurückkehren automatisch wieder bedienbar und gleicht gespeicherte Änderungen ab. Die Bildschirmsperre des Tablets wird dadurch nicht geändert.
+
+## Fußballmagnete
+
+Unter Freizeit stehen zusätzlich 19 Fußballmagnete bereit: alle 18 Vereine der [1. Männer-Bundesliga 2026/27](https://www.bundesliga.com/de/bundesliga/clubs) und die deutsche Nationalmannschaft. Eigene stilisierte Trikotmotive in Mannschaftsfarben mit Fußball; die Namen stehen als normale Magnetbeschriftung darunter. Die Motive sind keine offiziellen Vereinsembleme oder exakten Saisontrikots. Sie lassen sich wie alle eingebauten Magnete umbenennen, ausblenden, mit eigenen Bildern versehen und für Termine mit Uhrzeit und Erinnerung verwenden. Bestehende Pläne und eigene Magnete bleiben erhalten.

@@ -11,3 +11,5 @@
 .time-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.time-picker{display:inline-flex;align-items:center;gap:5px;width:100%;min-width:0}.time-picker select{font:inherit;min-height:44px;min-width:0;flex:1;width:auto;padding:6px;border:1px solid #a6c1af;border-radius:8px;background:#fffdf3;color:#325967}.time-picker [hidden]{display:none!important}.time-picker select:focus-visible{outline:3px solid #e3a238;outline-offset:1px}#time-lead{font:inherit;min-height:44px;max-width:100%;width:100%;border-radius:8px;padding:6px}#time-dialog{max-height:92vh;overflow:auto}#time-dialog h2{margin:0 0 8px}#time-dialog p{margin:6px 0}#time-dialog label{display:block;margin:8px 0}#alarm-lead{font-size:15px}
 
 .template-add{display:flex;flex-wrap:wrap;align-items:end}.template-add>label,.template-add>.time-field{flex:1 1 140px}.template-row .time-picker{flex:0 1 190px}.template-row .lead-select{flex:0 1 150px;width:150px}.general>label{max-width:100%}
+
+.illustrated-magnet-football{background-image:url("magnet-art/magnets-football.png")}

@@ -23,3 +23,5 @@ body{position:relative}#floating-tools{position:absolute;top:3px;left:2px;right:
 #time-dialog .alarm-check{display:flex;align-items:center;gap:8px;margin:10px 0}#time-dialog .alarm-check input{flex:0 0 26px;width:26px;height:26px;min-height:26px}
 
 #box-sync-dialog{width:min(520px,94vw);max-height:90vh;overflow:auto}#box-sync-dialog h2{margin-top:0}#box-sync-dialog p{line-height:1.4}
+
+.illustrated-magnet-football{background-image:url("assets/magnets-football.png")}
