@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.2.0-beta.1** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.2.0-beta.2** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -142,7 +142,7 @@ Uhrzeit, Erinnerungsschalter und Vorlauf sind auf Tablet und im Browser wieder e
 Das kleine Uhrsymbol am Magneten erscheint nach dem Speichern der aktivierten Erinnerung und zeigt die gespeicherte Auswahl. Es bestätigt noch keinen laufenden Core-Timer. Die Vormerkung prüft und setzt weiterhin ausschließlich eine berechtigte Box-Sitzung über die unveränderte offizielle SDK. Ein fehlender Zugriff wird nicht umgangen. Nach Browser-Änderungen den Wochenplan auf der Box geöffnet lassen oder öffnen; die dortige Synchronisation übernimmt die gespeicherten Änderungen und gleicht die nächsten zwei Termine ab.
 
 
-## Hinweis zur Übernahme auf der Box · 1.2.0-beta.1
+## Hinweis zur Übernahme auf der Box · 1.2.0-beta.2
 
 Nach der ersten erfolgreich gespeicherten Änderung an einer Erinnerung erscheint pro App-Öffnung einmal ein Hinweis, wenn die aktuelle Sitzung keine bestätigte Timer-Ausführung anbietet. Das betrifft insbesondere Browser-/Tablet-Sitzungen. Die Erkennung verwendet ausschließlich die dokumentierte SDK-Verfügbarkeit; sie behauptet nicht, die Box-Ansicht sei geschlossen. Ein allgemeiner Hinweis kann deshalb auch auf einer Box ohne freigegebene Timer erscheinen. Eine Abfrage der aktiven App auf der Box ist in der aktuellen öffentlichen SDK nicht dokumentiert.
 
@@ -156,7 +156,7 @@ Unter Freizeit stehen zusätzlich 19 Fußballmagnete bereit: alle 18 Vereine der
 
 Vor den Namen der Fußballmagnete stehen ab beta.8 die jeweiligen Vereinslogos; bei Deutschland das DFB-Zeichen. Die Grafiken liegen im Paket und benötigen beim Anzeigen kein Internet. Quellen und Herkunft stehen in assets/team-logos/SOURCES.json und ARTWORK.md.
 
-## Kalender · erste Testversion 1.2.0-beta.1
+## Kalender · erste Testversion 1.2.0-beta.2
 
 Über das kleine Kalendersymbol neben dem Zurück-Pfeil lässt sich zwischen Wochenplan und Monatskalender umschalten. Im Anzeigemodus liegt das Symbol unter dem Pfeil, damit die Tagesüberschriften frei bleiben. Der Kalender ist eine Ergänzung: Die bisherige Woche bleibt erhalten und wiederholt sich weiterhin.
 
@@ -168,8 +168,16 @@ Vor den Namen der Fußballmagnete stehen ab beta.8 die jeweiligen Vereinslogos; 
 - Datierte Termine bleiben in der Vergangenheit erhalten. Höchstens 128 Kalendertermine; wöchentliche Wiederholungen benötigen nur einen Eintrag. Gegebenenfalls alte Termine löschen.
 - **Woche leeren** und **Wochenvorlage laden** betreffen nur die regelmäßige Wochentafel, nicht die Kalendertermine.
 
-Speicherung gemeinsam im vorhandenen `week-plan-v1`, ergänzt um optionale `events`. Keine zusätzlichen Berechtigungen, keine externen Kalenderdienste. Kalenderänderungen in App und Tablet-Webansicht werden im Anzeigemodus wie bisher etwa alle fünf Sekunden übernommen. Die Web-Verwaltung bleibt für Magnete, Wochenvorlagen und grundlegende Einstellungen zuständig; datierte Termine werden in der normalen App/Webansicht gepflegt. Ältere App-Versionen kennen `events` nicht: keine alte parallel geöffnete Ansicht zum Schreiben verwenden und nach dem Update alle Ansichten neu öffnen.
+Speicherung gemeinsam im vorhandenen `week-plan-v1`, ergänzt um optionale `events`. Keine zusätzlichen Berechtigungen, keine externen Kalenderdienste. Kalenderänderungen in App und Tablet-Webansicht werden im Anzeigemodus wie bisher etwa alle fünf Sekunden übernommen. Die Web-Verwaltung bietet zusätzlich einen Kalenderbereich für eigene Verwaltungstermine; direkt in der App angelegte Termine werden weiterhin in der App/Webansicht gepflegt. Ältere App-Versionen kennen `events` nicht: keine alte parallel geöffnete Ansicht zum Schreiben verwenden und nach dem Update alle Ansichten neu öffnen.
 
 Kalender- und Wochenplanerinnerungen teilen die zwei Timerplätze der App. Ohne globale Erinnerungsfreigabe bzw. ohne berechtigte Box-Sitzung wird kein Timer vorgetäuscht. Einmalige vergangene Termine werden niemals auf die nächste Woche verschoben. Bei wöchentlichen Terminen zählt die nächste passende Wiederholung; Vorlauf kann auf den Vortag fallen. Das Display nennt bei datierten Erinnerungen auch das Datum. Der Core erlaubt höchstens 30 Tage Vorlauf pro Timer: spätere Kalendertermine bleiben gespeichert und werden bei geöffnetem Plan automatisch innerhalb dieses Zeitfensters berücksichtigt (Timerabgleich einmal pro Minute), außerdem beim Öffnen, Speichern und nach einer Zustellung. Bei geschlossener App läuft nur die bereits vorgemerkte Auswahl im Core weiter; weitere Termine müssen später bei geöffneter App nachrücken. Kein ganztägiger Alarm ohne Uhrzeit.
 
 Geprüft mit automatisierten Datenmodell-/Timerprüfungen und Headless-Edge bei 800×480 und 480×320: Monatsnavigation, Anlegen, Ändern, Löschen, Rückgängig, schreibgeschützte Anzeige, Übernahme entfernter Änderungen, Erhalt alter Wochenpläne, Datumsvalidierung, Schaltjahr, Monats-/Jahreswechsel, Sommerzeit und einmalige Alarmzustellung. Gerätetest dieser Kalendererweiterung steht noch aus. Bestehende Core-Sitzungsabläufe werden durch diese Erweiterung nicht verändert.
+
+## Kalender in der Web-Verwaltung · beta.2
+
+Im Reiter **Kalender** **+ Neuer Termin** wählen. Magnet, optionalen Namen, Datum, einmalige/wöchentliche Wiederholung, Uhrzeit und Erinnerung mit Vorlauf einstellen. Änderungen bleiben zunächst im Entwurf. **Alles speichern** übernimmt sie mit dem vorhandenen Revisionsschutz. Bei einem Konflikt bleibt der Entwurf erhalten; den aktuellen Stand bewusst neu laden. Zum Löschen einen Termin auswählen, **Termin löschen** bestätigen und **Alles speichern** wählen. Wöchentliche Termine werden als ganze Reihe geändert oder gelöscht. Die allgemeine Aktivierung der Erinnerungen bleibt erforderlich; ein Erinnerungsschalter ohne Uhrzeit wird beim Speichern abgelehnt.
+
+Die Verwaltungs-Schnittstelle kann keine normalen App-Speicherschlüssel lesen. Deshalb werden Verwaltungstermine separat als `calendarEvents` in der App-Konfiguration gespeichert, mit IDs `admin-cal-*`. Die App kombiniert sie bei Anzeige und Timerplanung mit ihren eigenen Kalenderterminen aus `week-plan-v1`; sie kopiert sie nicht in ihren Speicher. Verwaltungstermine sind in der App mit **Verwaltung** gekennzeichnet und werden ausschließlich hier geändert. Bereits direkt in der App angelegte Termine erscheinen in der Verwaltung nicht. Das vermeidet einen falschen bidirektionalen Abgleich oder doppelte Terminreihen. Beim Löschen eines eigenen Magneten in der Verwaltung werden auch die zugehörigen Verwaltungstermine aus dem Entwurf entfernt.
+
+Höchstens 128 Verwaltungstermine zusätzlich zu den 128 App-Terminen; das Einstellungs-Größenlimit und die unveränderten zwei Core-Timerplätze gelten weiterhin. Änderungen werden von der laufenden App im Anzeigemodus übernommen. Neue oder geänderte Alarme werden nur auf der berechtigten Box-Sitzung vorgemerkt. Kalender-Anlegen/Ändern/Löschen, ungespeicherte Entwürfe, ungültige Daten, Schreibfehler, Revisionskonflikte, Anzeige-/Speichertrennung und Alarmzustellung sind automatisiert geprüft. Bitte die neue Verwaltungsfunktion noch auf der echten Box testen.

@@ -18,7 +18,7 @@
    const appointmentDue=date.getTime(),due=appointmentDue-lead*60000,source=cfg.magnets.find(m=>m.id===item.magnet);
    result.push({signature:signature(item,day),key:item.id+'|'+due,itemId:item.id,magnet:item.magnet,day,time:item.time,title:source.name,due,appointmentDue,reminderMinutes:lead});
   }));
-  for(const item of plan.events||[]){if(!item.alarm)continue;const source=cfg.magnets.find(m=>m.id===item.magnet),next=calendar.next(item,now);if(!source||!next)continue;result.push({calendar:true,date:next.date,signature:calendar.signature(item),key:item.id+'|'+next.due,itemId:item.id,magnet:item.magnet,day:calendar.weekday(next.date),time:item.time,title:item.title||source.name,due:next.due,appointmentDue:next.appointmentDue,reminderMinutes:item.reminderMinutes||0});}
+  for(const item of [...(plan.events||[]),...(cfg.calendarEvents||[])]){if(!item.alarm)continue;const source=cfg.magnets.find(m=>m.id===item.magnet),next=calendar.next(item,now);if(!source||!next)continue;result.push({calendar:true,date:next.date,signature:calendar.signature(item),key:item.id+'|'+next.due,itemId:item.id,magnet:item.magnet,day:calendar.weekday(next.date),time:item.time,title:item.title||source.name,due:next.due,appointmentDue:next.appointmentDue,reminderMinutes:item.reminderMinutes||0});}
   return result.sort((a,b)=>a.due-b.due||a.key.localeCompare(b.key));
  }
  function validEntry(entry){return entry&&[1,2].includes(entry.slot)&&Number.isFinite(entry.due)&&typeof entry.key==='string'&&entry.key.length<=150&&typeof entry.signature==='string'&&entry.signature.length<=150&&typeof entry.itemId==='string'&&typeof entry.magnet==='string'&&Number.isInteger(entry.day)&&entry.day>=0&&entry.day<7&&typeof entry.time==='string'&&typeof entry.title==='string';}
@@ -45,7 +45,7 @@
    if(!state)state=restore(await sdk.storage.get(KEY));
    let rows=timerRows(await sdk.timer.list());
    if(!live())return;
-   const stillWanted=entry=>entry.calendar?cfg.alarmEnabled&&(plan.events||[]).some(item=>item.alarm&&calendar.signature(item)===entry.signature&&item.magnet===entry.magnet)&&cfg.magnets.some(m=>m.id===entry.magnet):cfg.alarmEnabled&&plan.days[entry.day]?.some(item=>item.alarm===true&&signature(item,entry.day)===entry.signature&&item.magnet===entry.magnet)&&cfg.magnets.some(m=>m.id===entry.magnet);
+   const stillWanted=entry=>entry.calendar?cfg.alarmEnabled&&[...(plan.events||[]),...(cfg.calendarEvents||[])].some(item=>item.alarm&&calendar.signature(item)===entry.signature&&item.magnet===entry.magnet)&&cfg.magnets.some(m=>m.id===entry.magnet):cfg.alarmEnabled&&plan.days[entry.day]?.some(item=>item.alarm===true&&signature(item,entry.day)===entry.signature&&item.magnet===entry.magnet)&&cfg.magnets.some(m=>m.id===entry.magnet);
    for(const row of rows){
     if(!live())return;
     const entry=state.entries.find(e=>e.slot===row.slot),due=Date.parse(row.dueAt),matches=entry&&Math.abs(due-entry.due)<=5000;
@@ -55,7 +55,7 @@
      await persist({...state,handled:[...state.handled,entry.key].slice(-40)});
      if(live()&&now()-due<=GRACE){
       // Persist the claim before UI/audio: a repeated event or restart cannot ring twice.
-      await onAlarm({...entry,title:(entry.calendar?(plan.events||[]).find(e=>e.id===entry.itemId)?.title:'')||cfg.magnets.find(m=>m.id===entry.magnet).name});
+      await onAlarm({...entry,title:(entry.calendar?[...(plan.events||[]),...(cfg.calendarEvents||[])].find(e=>e.id===entry.itemId)?.title:'')||cfg.magnets.find(m=>m.id===entry.magnet).name});
       if(cfg.alarmSound&&live())try{await sdk.audio.playNote('C5',60,'musicbox',{relative:true});}catch(error){onStatus('Termin angezeigt; Ton nicht verfügbar: '+error.message);}
      }
     }
