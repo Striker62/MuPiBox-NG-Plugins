@@ -1,0 +1,20 @@
+# MuPi-Wochenplan artwork
+
+The cover was generated with the built-in image_gen tool. Character/style reference: the previously generated MuPi-Escape cover. The commercial magnetic-board pictures supplied by the user informed the interaction concept only; their illustrations and logos are not included.
+
+Prompt: Create an original square children's app cover titled exactly “MuPi-Wochenplan”. Reference image is ONLY for MuPi character and polished bright soft 3D storybook style; do not copy kindergarten gate or escape theme. Golden-orange axolotl MuPi with cream belly, three pink external gill branches each side, huge shiny kind eyes, no clothes or backpack, smiles beside a friendly magnetic weekly planner board. MuPi holds a large rounded turquoise magnet tile with a yellow sun. Background a warm friendly playroom, plant leaves and soft daylight. Wooden-framed cream-white magnet board has seven broad pastel colored vertical columns with a few LARGE simple pictorial magnet tiles: playground slide, house, swimming pool, birthday cake, grandma portrait. No small text, no legible weekday words, no numbers. Big readable playful wooden sign at top with exact text “MuPi-Wochenplan”. Warm turquoise, peach, butter yellow, mint, lilac, bright but not cluttered. Strong simple composition readable as app icon, full-bleed square, no watermark, no product logos.
+
+The original fallback illustrations and UI symbols in art.js are local SVG drawings. The 35 displayed magnets now use a generated local sprite atlas (assets/magnets.png; identical admin copy under admin/magnet-art/). The atlas is shown through per-magnet viewports; the original composition and aspect ratio are preserved. The board and background are CSS, not a photograph of the reference product. User-uploaded magnets are optional owner-provided content and are not redistributed in the package.
+
+
+## Magnet atlas (beta 4)
+
+Generated with the built-in image_gen tool, using the app cover as style reference. A single seven-column, five-row sheet of 35 front-facing rounded pastel toy magnets. Row-major order matches model.js builtin magnet IDs. Large raised 3D pictograms: kindergarten, school, breakfast, meal, toothbrushing, bed, tidy basket, broom, mother, father, grandma, grandpa, family, visit, doctor, dentist, hairdresser, calendar, playground, friends, swimming, football, bicycle, crafts, book, music, dancing, park, baking, media, birthday, holiday, outing, star, Christmas. No text, numbers, product logos or watermark.
+
+## Size optimization (beta 7)
+
+Only proportional resizing, without cropping, redrawing or palette reduction: magnet atlas 1484 x 1060 to 896 x 640 (about 128 pixels per tile), cover 1254 x 1254 to 512 x 512. Files remain PNG; runtime and admin atlas copies are identical. The CSS viewport coordinates remain expressed in the original coordinate system as percentages.
+
+## Additional magnet atlas (beta 11)
+
+28 new original generated clay-style illustrations, created with image_gen using the existing atlas only as style reference. No commercial reference artwork copied. New atlas assets/magnets-extra.png and identical admin/magnet-art/magnets-extra.png: seven columns by four rows, proportionally resized from 1659 × 948 to 896 × 512, no cropping or palette reduction. Existing artwork unchanged. Row-major subjects: Kochen, Einkaufen, Hände waschen, Pflanzen gießen, Müll entsorgen, Großeltern besuchen, Geschwisterzeit, Babysitter, Mama bei der Arbeit, Papa bei der Arbeit, Kinderarzt, Logopädie, Ergotherapie, Musikunterricht, Kinderturnen, Zoo, Bücherei, Kino, Wandern, Reiten, Übernachten, Ostern, Karneval, Halloween, Nikolaus, Ferien, Spazieren gehen, Restaurant.
