@@ -13,3 +13,24 @@
 .template-add{display:flex;flex-wrap:wrap;align-items:end}.template-add>label,.template-add>.time-field{flex:1 1 140px}.template-row .time-picker{flex:0 1 190px}.template-row .lead-select{flex:0 1 150px;width:150px}.general>label{max-width:100%}
 
 .illustrated-magnet-football{background-image:url("magnet-art/magnets-football.png")}
+
+.team-logo{display:inline-block;width:1.55em;height:1.55em;margin-right:.25em;vertical-align:middle;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none}
+.team-logo-augsburg{background-image:url("magnet-art/team-logos/augsburg.svg")}
+.team-logo-union-berlin{background-image:url("magnet-art/team-logos/union-berlin.svg")}
+.team-logo-werder-bremen{background-image:url("magnet-art/team-logos/werder-bremen.svg")}
+.team-logo-dortmund{background-image:url("magnet-art/team-logos/dortmund.svg")}
+.team-logo-elversberg{background-image:url("magnet-art/team-logos/elversberg.svg")}
+.team-logo-frankfurt{background-image:url("magnet-art/team-logos/frankfurt.svg")}
+.team-logo-freiburg{background-image:url("magnet-art/team-logos/freiburg.svg")}
+.team-logo-hsv{background-image:url("magnet-art/team-logos/hsv.svg")}
+.team-logo-hoffenheim{background-image:url("magnet-art/team-logos/hoffenheim.svg")}
+.team-logo-koeln{background-image:url("magnet-art/team-logos/koeln.svg")}
+.team-logo-leipzig{background-image:url("magnet-art/team-logos/leipzig.svg")}
+.team-logo-leverkusen{background-image:url("magnet-art/team-logos/leverkusen.svg")}
+.team-logo-mainz{background-image:url("magnet-art/team-logos/mainz.svg")}
+.team-logo-gladbach{background-image:url("magnet-art/team-logos/gladbach.svg")}
+.team-logo-bayern{background-image:url("magnet-art/team-logos/bayern.svg")}
+.team-logo-paderborn{background-image:url("magnet-art/team-logos/paderborn.svg")}
+.team-logo-schalke{background-image:url("magnet-art/team-logos/schalke.svg")}
+.team-logo-stuttgart{background-image:url("magnet-art/team-logos/stuttgart.svg")}
+.team-logo-deutschland{background-image:url("magnet-art/team-logos/deutschland.svg")}

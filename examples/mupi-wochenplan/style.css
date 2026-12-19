@@ -25,3 +25,24 @@ body{position:relative}#floating-tools{position:absolute;top:3px;left:2px;right:
 #box-sync-dialog{width:min(520px,94vw);max-height:90vh;overflow:auto}#box-sync-dialog h2{margin-top:0}#box-sync-dialog p{line-height:1.4}
 
 .illustrated-magnet-football{background-image:url("assets/magnets-football.png")}
+
+.team-logo{display:inline-block;width:1.55em;height:1.55em;margin-right:.25em;vertical-align:middle;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none}
+.team-logo-augsburg{background-image:url("assets/team-logos/augsburg.svg")}
+.team-logo-union-berlin{background-image:url("assets/team-logos/union-berlin.svg")}
+.team-logo-werder-bremen{background-image:url("assets/team-logos/werder-bremen.svg")}
+.team-logo-dortmund{background-image:url("assets/team-logos/dortmund.svg")}
+.team-logo-elversberg{background-image:url("assets/team-logos/elversberg.svg")}
+.team-logo-frankfurt{background-image:url("assets/team-logos/frankfurt.svg")}
+.team-logo-freiburg{background-image:url("assets/team-logos/freiburg.svg")}
+.team-logo-hsv{background-image:url("assets/team-logos/hsv.svg")}
+.team-logo-hoffenheim{background-image:url("assets/team-logos/hoffenheim.svg")}
+.team-logo-koeln{background-image:url("assets/team-logos/koeln.svg")}
+.team-logo-leipzig{background-image:url("assets/team-logos/leipzig.svg")}
+.team-logo-leverkusen{background-image:url("assets/team-logos/leverkusen.svg")}
+.team-logo-mainz{background-image:url("assets/team-logos/mainz.svg")}
+.team-logo-gladbach{background-image:url("assets/team-logos/gladbach.svg")}
+.team-logo-bayern{background-image:url("assets/team-logos/bayern.svg")}
+.team-logo-paderborn{background-image:url("assets/team-logos/paderborn.svg")}
+.team-logo-schalke{background-image:url("assets/team-logos/schalke.svg")}
+.team-logo-stuttgart{background-image:url("assets/team-logos/stuttgart.svg")}
+.team-logo-deutschland{background-image:url("assets/team-logos/deutschland.svg")}

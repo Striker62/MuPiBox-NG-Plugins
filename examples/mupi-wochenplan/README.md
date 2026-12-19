@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.1.0-beta.7** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.1.0-beta.8** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -142,7 +142,7 @@ Uhrzeit, Erinnerungsschalter und Vorlauf sind auf Tablet und im Browser wieder e
 Das kleine Uhrsymbol am Magneten erscheint nach dem Speichern der aktivierten Erinnerung und zeigt die gespeicherte Auswahl. Es bestätigt noch keinen laufenden Core-Timer. Die Vormerkung prüft und setzt weiterhin ausschließlich eine berechtigte Box-Sitzung über die unveränderte offizielle SDK. Ein fehlender Zugriff wird nicht umgangen. Nach Browser-Änderungen den Wochenplan auf der Box geöffnet lassen oder öffnen; die dortige Synchronisation übernimmt die gespeicherten Änderungen und gleicht die nächsten zwei Termine ab.
 
 
-## Hinweis zur Übernahme auf der Box · 1.1.0-beta.7
+## Hinweis zur Übernahme auf der Box · 1.1.0-beta.8
 
 Nach der ersten erfolgreich gespeicherten Änderung an einer Erinnerung erscheint pro App-Öffnung einmal ein Hinweis, wenn die aktuelle Sitzung keine bestätigte Timer-Ausführung anbietet. Das betrifft insbesondere Browser-/Tablet-Sitzungen. Die Erkennung verwendet ausschließlich die dokumentierte SDK-Verfügbarkeit; sie behauptet nicht, die Box-Ansicht sei geschlossen. Ein allgemeiner Hinweis kann deshalb auch auf einer Box ohne freigegebene Timer erscheinen. Eine Abfrage der aktiven App auf der Box ist in der aktuellen öffentlichen SDK nicht dokumentiert.
 
@@ -153,3 +153,5 @@ Die Tafel bleibt ohne Pausenhinweis sichtbar. Nach dem Wechsel in einen anderen 
 ## Fußballmagnete
 
 Unter Freizeit stehen zusätzlich 19 Fußballmagnete bereit: alle 18 Vereine der [1. Männer-Bundesliga 2026/27](https://www.bundesliga.com/de/bundesliga/clubs) und die deutsche Nationalmannschaft. Eigene stilisierte Trikotmotive in Mannschaftsfarben mit Fußball; die Namen stehen als normale Magnetbeschriftung darunter. Die Motive sind keine offiziellen Vereinsembleme oder exakten Saisontrikots. Sie lassen sich wie alle eingebauten Magnete umbenennen, ausblenden, mit eigenen Bildern versehen und für Termine mit Uhrzeit und Erinnerung verwenden. Bestehende Pläne und eigene Magnete bleiben erhalten.
+
+Vor den Namen der Fußballmagnete stehen ab beta.8 die jeweiligen Vereinslogos; bei Deutschland das DFB-Zeichen. Die Grafiken liegen im Paket und benötigen beim Anzeigen kein Internet. Quellen und Herkunft stehen in assets/team-logos/SOURCES.json und ARTWORK.md.
