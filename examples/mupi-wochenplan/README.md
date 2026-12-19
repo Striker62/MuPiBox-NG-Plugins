@@ -2,7 +2,7 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.1.0-beta.3** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.1.0-beta.4** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
 
 ## Wochenansicht und Bearbeiten
 
@@ -119,7 +119,7 @@ Beim Update können Core-Timer gelöscht werden. Nach Installation den Plan auf 
 
 Diese Testversion verwendet `sdk.timer.set/list/cancel` und `sdk.timer.onFired` aus [PR #152](https://github.com/splitti/MuPiBox-NG-Plugins/pull/152), exakt gepinnt auf Commit `c8fa3f9de7d7d0185a7c7215795155ea16c7aec5`. Die gebündelte SDK-Datei ist bytegleich mit diesem öffentlichen Entwurf. Die vorherige eigene `sdk.timers`-Fassade wird in dieser Version nicht verwendet. Paketprüfer, Manifest-Schema und Methodenvertrag stammen aus demselben Entwurf.
 
-Vor Timer-Aufrufen wird entsprechend der offiziellen Referenz `sdk.supports('timer.set')` geprüft. Ohne angebotene/freigegebene Timer-Funktion bleibt der normale Wochenplan nutzbar; Erinnerungsschalter und Vorlauf sind gesperrt und erhalten einen Hinweis. Ein Symbol am vorhandenen Magneten dokumentiert weiterhin nur dessen gespeicherte Erinnerungsauswahl; maßgeblich sind die im Menü bestätigten Core-Timer. Ein alter Core kann schon die Installation wegen der neuen Berechtigung ablehnen. Der Test benötigt einen aktuellen 1.1.2-Test-Core mit dauerhaften Timern und genehmigter `timers`-Berechtigung.
+Vor Timer-Aufrufen wird entsprechend der offiziellen Referenz `sdk.supports('timer.set')` geprüft. Ohne angebotene/freigegebene Timer-Funktion setzt die App keine Core-Timer. Ab beta.4 bleiben Erinnerungsschalter und Vorlauf zum Planen ausdrücklich bedienbar, auch im Browser. Ein Hinweis unterscheidet gespeicherte Einstellungen von auf der Box bestätigten Timern. Ein Symbol am vorhandenen Magneten dokumentiert weiterhin nur dessen gespeicherte Erinnerungsauswahl; maßgeblich sind die im Menü bestätigten Core-Timer. Ein alter Core kann schon die Installation wegen der neuen Berechtigung ablehnen. Der Test benötigt einen aktuellen 1.1.2-Test-Core mit dauerhaften Timern und genehmigter `timers`-Berechtigung.
 
 Listener werden vor der ersten Timer-Liste registriert. Beim erneuten Start werden zugestellte Timer anhand `delivered` und Fälligkeitszeit erkannt; bereits behandelte Ereignisse erzeugen keinen zweiten Ton. Null-/leere Listen werden in der App als leer behandelt, ungültige Antworten sichtbar abgelehnt. Die SDK-Datei selbst bleibt unverändert. Bestehende Uhrzeiten, 12-/24-Stunden-Auswahl, Vorlauf, Magnete und ausgeschaltetes automatisches Vorlesen bleiben erhalten.
 
@@ -133,3 +133,10 @@ Listener werden vor der ersten Timer-Liste registriert. Beim erneuten Start werd
 6. Meldet die App **Timer-Funktion nicht verfügbar oder nicht freigegeben**, keine erfolgreiche Timerprüfung annehmen. Box-Version, Timer-Freigabe und diese Meldung für Splitti festhalten.
 
 Dies ist eine Test-App für den noch offenen offiziellen SDK-Entwurf. Automatisierte SDK-, Modell- und Browserprüfungen ersetzen nicht den Test von Qt, Alarmton, Berechtigungen und Neustart auf der Box. Sprachaufnahmen der Eltern sind in dieser Version noch nicht enthalten.
+
+
+## Browser-Bearbeitung korrigiert · 1.1.0-beta.4
+
+Uhrzeit, Erinnerungsschalter und Vorlauf sind auf Tablet und im Browser wieder einstellbar. Diese Eingaben verändern nur den gemeinsam gespeicherten Wochenplan; sie benötigen keine native Timer-Ausführungsberechtigung. Der bisherige Schalter wurde in beta.3 fälschlich an die Ausführungsberechtigung gekoppelt.
+
+Das kleine Uhrsymbol am Magneten erscheint nach dem Speichern der aktivierten Erinnerung und zeigt die gespeicherte Auswahl. Es bestätigt noch keinen laufenden Core-Timer. Die Vormerkung prüft und setzt weiterhin ausschließlich eine berechtigte Box-Sitzung über die unveränderte offizielle SDK. Ein fehlender Zugriff wird nicht umgangen. Nach Browser-Änderungen den Wochenplan auf der Box geöffnet lassen oder öffnen; die dortige Synchronisation übernimmt die gespeicherten Änderungen und gleicht die nächsten zwei Termine ab.
