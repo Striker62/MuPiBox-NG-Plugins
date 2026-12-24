@@ -1,0 +1,138 @@
+{
+  "notice": "Club and association logos remain third-party trademarks and artwork; not covered by the app MIT license. Included for identification only.",
+  "logos": [
+    {
+      "id": "fussball-augsburg",
+      "name": "FC Augsburg",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000010.svg?fit=70,70",
+      "sha256": "26bf36a7d96b260b1ef7b9e814391c72e30bab5f50622a0be498439a64c90283",
+      "bytes": 12284
+    },
+    {
+      "id": "fussball-union-berlin",
+      "name": "1. FC Union Berlin",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000V.svg?fit=70,70",
+      "sha256": "16eef1b104c25f5a6f27dde730fd891629059885cd376762553acf467c34e5c9",
+      "bytes": 19740
+    },
+    {
+      "id": "fussball-werder-bremen",
+      "name": "SV Werder Bremen",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000E.svg?fit=70,70",
+      "sha256": "a10ef984868b7aec5b7b91ee93f85ed325fab22d18f0117e17b69520e3cb8ad6",
+      "bytes": 1404
+    },
+    {
+      "id": "fussball-dortmund",
+      "name": "Borussia Dortmund",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000007.svg?fit=70,70",
+      "sha256": "29a0b1c5ffb1584cea00b76f0c80e64b4c8af2f207e88f6c21de0fb506673c31",
+      "bytes": 3381
+    },
+    {
+      "id": "fussball-elversberg",
+      "name": "SV Elversberg",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000N6L.svg?fit=70,70",
+      "sha256": "90401b4a3afcd5dbc5c7764b8ff488fa74b0dc0abe015cbdaa3a95d9c8176578",
+      "bytes": 5024
+    },
+    {
+      "id": "fussball-frankfurt",
+      "name": "Eintracht Frankfurt",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000F.svg?fit=70,70",
+      "sha256": "fbadda554b9478c540a85a269ebf7576fb881ccc2bcc4c710e4baee5241673a3",
+      "bytes": 13419
+    },
+    {
+      "id": "fussball-freiburg",
+      "name": "Sport-Club Freiburg",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000A.svg?fit=70,70",
+      "sha256": "1f6832c0d3da34d9b11482bcebfc59610d16cf9420a003c8f06cf254babb549d",
+      "bytes": 9021
+    },
+    {
+      "id": "fussball-hsv",
+      "name": "Hamburger SV",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000C.svg?fit=70,70",
+      "sha256": "5738d4e7ed8ef4bce0078a55029a785c50b3701dc5b591ae65ac6b79c25c3f1d",
+      "bytes": 564
+    },
+    {
+      "id": "fussball-hoffenheim",
+      "name": "TSG Hoffenheim",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000002.svg?fit=70,70",
+      "sha256": "2ac7debff648995167364b5adb919ae1510c15ab0d81bc70ca64fc5ee1cb5b22",
+      "bytes": 11675
+    },
+    {
+      "id": "fussball-koeln",
+      "name": "1. FC Köln",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000008.svg?fit=70,70",
+      "sha256": "62cb979efdb29fd851d0a5890264e4674b4ccd22b3b33aeb23573b7d4becf188",
+      "bytes": 34343
+    },
+    {
+      "id": "fussball-leipzig",
+      "name": "RB Leipzig",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000017.svg?fit=70,70",
+      "sha256": "23311d1bbb634fa51827ddfa719965381f8623e4f64e3ceb657037003b177033",
+      "bytes": 25914
+    },
+    {
+      "id": "fussball-leverkusen",
+      "name": "Bayer 04 Leverkusen",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000B.svg?fit=70,70",
+      "sha256": "7e1fdcff8b5cfbefac9f1503aaa028ac254b6b6433a24a213cafd13bcb5049ee",
+      "bytes": 57557
+    },
+    {
+      "id": "fussball-mainz",
+      "name": "1. FSV Mainz 05",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000006.svg?fit=70,70",
+      "sha256": "7175310c9ba3c48d082b16ca0ef0417fd6bffa007d1891df2ffda39e1ce10a0e",
+      "bytes": 3058
+    },
+    {
+      "id": "fussball-gladbach",
+      "name": "Borussia Mönchengladbach",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000004.svg?fit=70,70",
+      "sha256": "591635b97f81a4483258b9c0762619d9017cf71e45854561aad970df8951bccf",
+      "bytes": 2424
+    },
+    {
+      "id": "fussball-bayern",
+      "name": "FC Bayern München",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000G.svg?fit=70,70",
+      "sha256": "fe1e059956ddc61feec68dd4aeee2eafd18a146af8473b6fa4c9a35378986504",
+      "bytes": 8180
+    },
+    {
+      "id": "fussball-paderborn",
+      "name": "SC Paderborn 07",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000L.svg?fit=70,70",
+      "sha256": "b568c4b394b83b1af5149e166df46c1f5bf5572d59f16f7f738a8ce137d3a7bc",
+      "bytes": 6987
+    },
+    {
+      "id": "fussball-schalke",
+      "name": "FC Schalke 04",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-000009.svg?fit=70,70",
+      "sha256": "1b9f37b99ea9754e5fb5aacba7326d33f0d7614dcde929fc8efe5876513ef080",
+      "bytes": 2537
+    },
+    {
+      "id": "fussball-stuttgart",
+      "name": "VfB Stuttgart",
+      "source": "https://assets.bundesliga.com/clublogos/DFL-SEA-0001KA/DFL-CLU-00000D.svg?fit=70,70",
+      "sha256": "9fc3aa34178ff4e1a3929d89c614091ceaff44d78c887c9dc729eb9eafd84103",
+      "bytes": 13070
+    },
+    {
+      "id": "fussball-deutschland",
+      "name": "Deutscher Fußball-Bund",
+      "source": "https://www.dfb.de/images/brands/DFB-Logo-Rebranding-2025.svg",
+      "sha256": "c8ec7124daa558945589c22a47772a27f57477a5b5a9098cc0fdbf1b5b3a9485",
+      "bytes": 1554
+    }
+  ]
+}

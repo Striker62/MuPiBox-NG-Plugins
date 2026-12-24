@@ -1,0 +1,4 @@
+
+# Preserve audited third-party SVG source bytes and their recorded checksums.
+examples/mupi-wochenplan/assets/team-logos/*.svg -text
+examples/mupi-wochenplan/admin/magnet-art/team-logos/*.svg -text
