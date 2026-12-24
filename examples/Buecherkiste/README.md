@@ -1,5 +1,11 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.0-beta.18: Katalogkategorie Musik & Audio
+
+Das Manifest ordnet die Bücherkiste mit `storeCategory: music` der
+Kataloggruppe **Musik & Audio** zu. Der Hauptmenübereich der Box bleibt
+unverändert. Enthält auch die eigene Aufnahme-Wiedergabe aus beta.17.
+
 ## 1.2.0-beta.17: Eigene Seitenaufnahmen abspielen
 
 Benötigt MuPiBox NG **1.1.3-test.2 oder neuer** mit Audio- und Medienfreigabe.
