@@ -35,5 +35,6 @@
       "settings.read",
       "settings.write"
     ]
-  }
+  },
+  "storeCategory": "learning"
 }

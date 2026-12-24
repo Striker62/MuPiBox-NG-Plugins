@@ -48,5 +48,6 @@
     ]
   },
   "cover": "assets/cover.jpg",
-  "icon": "assets/icon.png"
+  "icon": "assets/icon.png",
+  "storeCategory": "information"
 }

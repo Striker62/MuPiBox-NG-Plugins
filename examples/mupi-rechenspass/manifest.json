@@ -164,5 +164,6 @@
     "showSystemInfo": false,
     "fullScreen": true,
     "background": "app"
-  }
+  },
+  "storeCategory": "learning"
 }

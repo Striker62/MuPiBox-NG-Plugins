@@ -52,5 +52,6 @@
       "books"
     ]
   },
-  "storeCategory": "music"
+  "storeCategory": "music",
+  "category": "learning"
 }

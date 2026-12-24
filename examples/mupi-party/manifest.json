@@ -374,5 +374,6 @@
     "showSystemInfo": false,
     "fullScreen": true,
     "background": "app"
-  }
+  },
+  "storeCategory": "games"
 }
