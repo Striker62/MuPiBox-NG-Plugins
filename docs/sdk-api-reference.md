@@ -13,6 +13,18 @@ identifiziert die installierte App anhand ihrer Host-Sitzung und kontrolliert
 bei *jedem* Aufruf die genehmigten Manifest-Berechtigungen. Sie erhält niemals
 das Admin-Cookie oder einen Touch-Token.
 
+## Ton auf der Box (NG 1.1.3-test.2 und neuer)
+
+Die Box schaltet den Browser-Ton von Web-Apps stumm: HTML-Audio und -Video,
+`new Audio()`, WebAudio und `speechSynthesis`. Dieser Ton lief bisher an der
+Box-Lautstärke, der Maximallautstärke und dem Kopfhörerlimit vorbei. Jeder Ton
+auf der Box läuft über die Host-Methoden (`audio.playNote`, `playChord`,
+`playSample`, `playMusic`, `playClip`, `tts.speak`, `recording.play`; alle mit
+Berechtigung `audio`). Der Host wendet Maximallautstärke, Kopfhörerlimit,
+Elternkontrolle und Box-Lautstärke 0 an. Browser-Ton nur in der
+Browser-Vorschau verwenden (`sdk.isHosted` ist dort `false`). Details und
+Beispiel: [`manifest-v1.md`](manifest-v1.md#sound-on-the-box-goes-through-the-host-only-ng-113-test2-and-newer).
+
 ## Plattform-Methoden
 
 Alle Methoden geben ein `Promise` zurück. Eine ungültige Eingabe führt zu
@@ -219,3 +231,79 @@ Die schon hostseitig vorhandenen Methoden für Kameramodi, Live-Vorschau und Alb
 
 Nur in der eigenen, authentifizierten App-Verwaltung: `MuPiBoxAdminSDK.audio`.
 [Manifest, vollständige Methodenreferenz und Test-App](community-admin-audio-recording.md).
+
+## MuPi Weather (compatible host required)
+
+`sdk.weather.forecast()` invokes `weather.forecast` with no arguments. This is a dedicated capability for the reviewed `community.mupi-weather` app, requiring approved `weather` and `storage` permissions and an explicit enabled flag in owner-managed settings. No general network access is granted. The host chooses the configured city/postcode, optionally narrowed by country/region, and returns `{place, timezone, hemisphere, updated, stale, days:[{date,code,min,max,rain,wind,uv,sunrise,sunset}]}` for three local dates. The optional coarse hemisphere flag is "north" or "south" and enables seasonal artwork without exposing coordinates. Numeric values can be null. Units: °C, precipitation probability %, km/h, UV index; WMO weather codes. Time strings are local to the forecast location. Use `supports('weather.forecast')` before invoking; denied/unavailable is not sunny weather. Open-Meteo's free service is for non-commercial use only. Show attribution (weather data by Open-Meteo.com, CC BY 4.0; geocoding by GeoNames), and disclose that the town/postcode and approximate coordinates are sent to the service. No GPS, street address or child-provided query.
+
+## Timer (`timers`, NG ab 1.1.2, nur auf der Box)
+
+| SDK-Funktion | Bridge | Ergebnis / Verhalten |
+| --- | --- | --- |
+| `sdk.timer.set(slot, delaySeconds)` | `timer.set` | Startet oder ersetzt Timer 1 oder 2. 5 Sekunden bis 30 Tage. |
+| `sdk.timer.cancel(slot)` | `timer.cancel` | Löscht den Timer, auch wenn er schon abgelaufen ist. |
+| `sdk.timer.list()` | `timer.list` | `{timers:[{slot,dueAt,delivered}]}`, `dueAt` als UTC-Zeit. |
+| `sdk.timer.onFired(callback)` | Ereignis `timer.fired` | Liefert `{slot}`. Der Rückgabewert meldet den Listener ab. |
+
+- Jede App hat je Benutzerprofil zwei eigene Timer. Sie überstehen einen
+  Neustart der Box. Ein App-Update, das Deaktivieren der App und der Entzug des
+  Rechts löschen sie.
+- Läuft die App bei Ablauf, erhält sie `timer.fired`. Läuft sie nicht, öffnet
+  die Box sie, sofern Profil, Recht und Elternschutz das erlauben. Dann kommt
+  kein Ereignis; `list()` zeigt den Timer mit `delivered: true`.
+- Im Standby öffnet die Box nichts. Ist ein Timer um mehr als fünf Minuten
+  überfällig, startet die App nicht mehr von selbst; `list()` zeigt ihn weiter
+  mit `delivered: false`.
+- Deshalb nach jedem Start erst den Listener anmelden und dann einmal `list()`
+  aufrufen. Einen behandelten Timer mit `cancel()` löschen, sonst steht er beim
+  nächsten Start wieder in der Liste.
+- Vor der Nutzung `sdk.supports('timer.set')` prüfen. Versionen vor 1.1.2
+  lehnen Apps mit dem Recht `timers` bei der Installation ab. Solche Apps
+  gehören deshalb nicht in den allgemeinen Katalog `apps.json`.
+
+```js
+async function handle(slot) { ring(slot); await sdk.timer.cancel(slot); }
+sdk.timer.onFired(({slot}) => handle(slot));
+for (const t of (await sdk.timer.list()).timers) {
+  if (t.delivered || Date.parse(t.dueAt) <= Date.now()) await handle(t.slot);
+}
+await sdk.timer.set(1, 10 * 60);
+```
+
+## Eigene Aufnahmen (`audio` und `shared-assets`, Host mit `audio.recording.play`, nur auf der Box)
+
+Spielt auf dem Touchdisplay ab, was Eltern in der App-Verwaltung aufgenommen
+haben, etwa eine vorgelesene Buchseite. Kein Mikrofonzugriff nötig.
+
+| SDK-Funktion | Bridge | Ergebnis / Verhalten |
+| --- | --- | --- |
+| `sdk.recording.play(path)` | `audio.recording.play`, `.wait` | Startet die Aufnahme und liefert `{ended, stop()}`. |
+| `ended` | `audio.recording.wait` | Promise, endet genau einmal mit `completed`, `stopped` oder `error`. |
+| `stop()` am Ergebnis | `audio.recording.stop` | Stoppt nur diese Aufnahme, nie eine spätere. |
+| `sdk.recording.stop()` | `audio.recording.stop` | Stoppt die laufende Aufnahme der App. |
+| `sdk.recording.status()` | `audio.recording.status` | `{state, playing, request_id}` |
+
+- `path` ist relativ zum Ordner der App, zum Beispiel
+  `books/mein-buch/seite-01.ogg`. Erlaubt sind `.ogg` und `.webm` aus den
+  freigegebenen Ordnern der eigenen App, höchstens 8 MiB und 3 Minuten.
+- Aufnahme und Sprachausgabe teilen sich einen Platz. Läuft schon etwas, lehnt
+  der Host den Start ab. Vor der nächsten Seite deshalb erst stoppen.
+- Musik pausiert und läuft danach weiter, außer jemand hat sie inzwischen
+  gestoppt oder die Elternkontrolle sperrt. Es gilt die Lautstärke der Box.
+- Beim Verlassen der App, im Standby und bei einer Sperre endet die Aufnahme.
+- Vor der Nutzung `sdk.supports('audio.recording.play')` prüfen und auf älteren
+  Hosts die Schaltfläche ausblenden. Im Browser gibt es die Funktion nicht.
+- Öffnet ein Timer die App, kann sie die Aufnahme genauso starten.
+
+```js
+let current = null;
+async function readPage(path) {
+  await current?.stop();
+  current = await sdk.recording.play(path);
+  showPlaying(true);
+  const mine = current;
+  const state = await mine.ended;       // completed, stopped oder error
+  if (mine === current) showPlaying(false);
+  return state;
+}
+```

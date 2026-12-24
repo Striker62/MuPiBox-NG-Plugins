@@ -14,6 +14,10 @@
     "audio.music.stop",
     "audio.music.volume",
     "audio.note",
+    "audio.recording.play",
+    "audio.recording.status",
+    "audio.recording.stop",
+    "audio.recording.wait",
     "audio.sample.play",
     "audio.sample.prepare",
     "audio.sample.stop",
@@ -69,10 +73,14 @@
     "shared.read",
     "storage.get",
     "storage.set",
+    "timer.cancel",
+    "timer.list",
+    "timer.set",
     "tts.prepare",
     "tts.speak",
     "tts.status",
     "tts.stop",
-    "tts.wait"
+    "tts.wait",
+    "weather.forecast"
   ]
 }

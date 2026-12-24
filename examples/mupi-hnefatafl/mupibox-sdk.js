@@ -222,6 +222,36 @@
       throw new TypeError('speech text must contain 1..600 characters and no NUL');
     return text.trim();
   }
+  // Voice messages that a parent recorded on the app's Admin page. They play
+  // on the box, share one slot with tts and end with the app session.
+  const recording = Object.freeze({
+    // Resolves once the recording plays. `ended` settles exactly once, with
+    // 'completed', 'stopped' or 'error', and never rejects.
+    async play(path) {
+      if (typeof path !== 'string' || path.length > 240 || !/\.(ogg|webm)$/i.test(path) || /[\\:\0]/.test(path) ||
+          path.split('/').some(part => part === '' || part.startsWith('.')))
+        throw new TypeError('recording must be an .ogg or .webm file in an approved folder');
+      const started = await invoke('audio.recording.play', {path});
+      const id = started.request_id;
+      const ended = (async () => {
+        try {
+          // The host answers after at most 15 seconds, so this is not polling.
+          for (;;) {
+            const state = await invoke('audio.recording.wait', {request_id: id});
+            if (state?.done === true) return state.state;
+          }
+        } catch (_error) {
+          // Without news from the host, make sure that 'error' is the truth.
+          await invoke('audio.recording.stop', {request_id: id}).catch(() => {});
+          return 'error';
+        }
+      })();
+      return Object.freeze({ended, stop: () => invoke('audio.recording.stop', {request_id: id})});
+    },
+    async stop() {return invoke('audio.recording.stop', {});},
+    async status() {return invoke('audio.recording.status', {});}
+  });
+
   const tts = Object.freeze({
     async status() {
       if (!bridge) return {enabled: false, available: false, language: global.navigator.language || 'de'};
@@ -429,6 +459,30 @@
   // API parity is a reviewed capability list, not a generic HTTP gateway.
   // The trusted host identifies the installed app and enforces permission,
   // parental control and local touch-session checks on every call.
+  // Two timers per app and user profile, kept by the box across restarts.
+  // A running app gets the event. If the box had to open the app, there is no
+  // event: call list() once after the start and cancel() every handled timer.
+  function checkTimerSlot(slot) {
+    if (slot !== 1 && slot !== 2) throw new TypeError('timer slot must be 1 or 2');
+  }
+  const timer = Object.freeze({
+    async set(slot, delaySeconds) {
+      checkTimerSlot(slot);
+      if (!Number.isInteger(delaySeconds) || delaySeconds < 5 || delaySeconds > 2592000)
+        throw new TypeError('timer delay must be 5 seconds to 30 days');
+      return invoke('timer.set', {slot, delaySeconds});
+    },
+    async cancel(slot) {
+      checkTimerSlot(slot);
+      return invoke('timer.cancel', {slot});
+    },
+    async list() { return invoke('timer.list', {}); },
+    onFired(callback) { return on('timer.fired', callback); }
+  });
+
+  const weather = Object.freeze({
+    async forecast() { return invoke('weather.forecast', {}); }
+  });
   const device = Object.freeze({
     async info() { return invoke('device.info', {}); },
     async system() { return invoke('device.system', {}); },
@@ -556,12 +610,15 @@
     storage,
     config,
     audio,
+    recording,
     tts,
     camera,
     photos,
     shared,
     links,
     homeassistant,
+    weather,
+    timer,
     device,
     playback,
     library,
@@ -614,7 +671,7 @@
   if (bridge && typeof bridge.subscribe === 'function') {
     bridge.subscribe((message) => {
       if (!message || typeof message.event !== 'string') return;
-      if (['input', 'controller.connection', 'lifecycle.pause', 'lifecycle.resume', 'camera.stopped'].includes(message.event)) {
+      if (['input', 'controller.connection', 'lifecycle.pause', 'lifecycle.resume', 'camera.stopped', 'timer.fired'].includes(message.event)) {
         emit(message.event, message.payload || {});
       }
     });

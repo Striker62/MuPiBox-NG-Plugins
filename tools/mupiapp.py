@@ -27,11 +27,11 @@ HOST_ALLOWED_EXTENSIONS = {
     ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico",
     ".woff", ".woff2", ".ttf", ".mp3", ".ogg", ".wav", ".txt",
 }
-ALLOWED_PERMISSIONS = {"storage", "controller", "audio", "camera", "photo-save", "shared-assets", "network", "links", "homeassistant", "device-status", "playback", "playback-control", "media-library", "media-library-control", "photo-import", "optical-media", "cover-art", "coloring-pages"}
+ALLOWED_PERMISSIONS = {"storage", "controller", "audio", "camera", "photo-save", "shared-assets", "network", "links", "homeassistant", "weather", "timers", "device-status", "playback", "playback-control", "media-library", "media-library-control", "photo-import", "optical-media", "cover-art", "coloring-pages"}
 ALLOWED_FIELDS = {
     "apiVersion", "id", "name", "version", "runtime", "entry", "icon", "cover",
     "description", "author", "permissions", "networkHosts", "display",
-    "category", "galleryDirectories", "sharedDirectories", "adminSettings",
+    "category", "storeCategory", "galleryDirectories", "sharedDirectories", "adminSettings",
     "admin", "permissionReasons",
 }
 APP_ID = re.compile(r"^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+$")
@@ -255,6 +255,10 @@ def validate_manifest(data: object, files: set[str]) -> dict:
     category = data.get("category")
     if category is not None and category not in ("games", "creative", "learning", "tools", "other"):
         raise PackageError("invalid app category")
+    if "storeCategory" in data and data["storeCategory"] not in (
+        "games", "creative", "learning", "tools", "other", "music", "information"
+    ):
+        raise PackageError("invalid app store category")
     gallery_directories = data.get("galleryDirectories")
     if gallery_directories is not None:
         if not isinstance(gallery_directories, list) or len(gallery_directories) > 8:
