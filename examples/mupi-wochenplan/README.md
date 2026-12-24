@@ -2,7 +2,35 @@
 
 Eine digitale Magnettafel für Kinder: Pro Wochentag eine farbige Spalte, dazu eine Schublade mit Bildmagneten. Kinder stellen ihre Woche per Touch oder Maus selbst zusammen.
 
-**Version: 1.3.0-beta.2** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+**Version: 1.3.0-beta.3** · eigenständig installierbare Community-App; noch kein offizieller Katalogeintrag.
+
+## Eigene Sprachnachrichten für Erinnerungen
+
+Ab 1.3.0-beta.3, mit **MuPiBox NG 1.1.3-test.2 oder neuer**:
+In der Web-Verwaltung einen Magneten wählen und unter
+**Eigene Nachricht für Erinnerungen** ein Box- oder Browser-Mikrofon suchen.
+Aufnehmen, stoppen, anhören, **Nachricht übernehmen** und **Alles speichern**.
+Browser-Aufnahmen erfordern HTTPS oder localhost; über HTTP ein Mikrofon
+an der Box verwenden. Die Aufnahmefreigabe muss bestätigt sein.
+
+**Termin-Erinnerungen auf der Box aktivieren** und
+**Erinnerung mit Ton oder eigener Sprachnachricht** einschalten. Beim
+jeweiligen Termin die Erinnerung aktivieren und den Wochenplan auf der Box
+zum Abgleichen öffnen. Für alle Erinnerungen mit diesem Magneten wird
+seine Nachricht statt des kurzen Tons abgespielt, auch im Kalender.
+Ohne eigene Nachricht bleibt der kurze Ton. Ton und Nachrichten sind
+standardmäßig ausgeschaltet. Auf älteren Boxen oder bei einem Startfehler
+wird der kurze Ton verwendet und ein Hinweis angezeigt.
+
+**Alles klar**, **Nachricht stoppen**, App-Verlassen und Standby stoppen
+die Nachricht. Gleichzeitige Erinnerungen werden nacheinander angezeigt
+und abgespielt: die nächste nach **Alles klar**. Es ertönt kein zusätzlicher
+Beep zur Nachricht. Die beiden Timer-Slots bleiben unverändert.
+
+Die Dateien liegen app-eigen unter `aufnahmen/` (Ogg oder WebM).
+**Zuordnung entfernen** löscht keine Datei und beeinflusst keine anderen
+Magnete. Maximal zwei Minuten pro neuer Aufnahme. Eine Browser-Ansicht
+kann Aufnahmen verwalten; die Erinnerungen werden auf der Box abgespielt.
 
 ## Wochenansicht und Bearbeiten
 

@@ -7,7 +7,7 @@ function fixture(){
  const cfg=m.config({alarmEnabled:true,alarmSound:true}),model=m.create(null,cfg);
  for(const [name,time] of [['arzt','10:01'],['lesen','10:02'],['kita','10:03']])model.add(3,name,time,undefined,true);
  const sdk={isHosted:true,storage:{get:async()=>clone(store),set:async(k,v)=>{calls.push(['save',clone(v)]);if(failStorage)throw Error('storage failed');store=clone(v);}},supports:async()=>!denied,timer:{list:async()=>{if(denied)throw Error('permission denied');return {timers:clone(rows)}},set:async(slot,delay)=>{calls.push(['set',slot,delay]);rows=rows.filter(r=>r.slot!==slot);rows.push({slot,dueAt:new Date(clock+delay*1000).toISOString(),delivered:false});return {timers:clone(rows)}},cancel:async slot=>{calls.push(['cancel',slot]);rows=rows.filter(r=>r.slot!==slot);return {timers:clone(rows)}}},audio:{playNote:async()=>{calls.push(['tone']);notes++;}}};
- const make=()=>alarms.create({sdk,read:async()=>({cfg,plan:model.snapshot()}),active:()=>active,now:()=>clock,onAlarm:async e=>shown.push(e),onStatus:s=>status=s});
+ const make=(options={})=>alarms.create({sdk,read:async()=>({cfg,plan:model.snapshot()}),active:()=>active,now:()=>clock,onAlarm:async e=>shown.push(e),onStatus:s=>status=s,...options});
  return {cfg,model,sdk,make,get rows(){return rows},get store(){return store},get notes(){return notes},get shown(){return shown},get status(){return status},calls,setClock:v=>clock=v,advance:ms=>clock+=ms,deliver:slot=>{rows.find(r=>r.slot===slot).delivered=true},set active(v){active=v},set failStorage(v){failStorage=v},set denied(v){denied=v}};
 }
 test('reminders and sound default off; item alarm survives save/move/undo and clears without time',()=>{
@@ -83,3 +83,14 @@ test('official SDK null lists are empty; malformed host data never schedules or 
 test('dated alarms share two slots, fire once, honor edits and cancel after removal',async()=>{const f=fixture();f.model.clear();f.model.putEvent({id:'cal-a',magnet:'arzt',date:'2026-12-17',repeat:'once',time:'10:01',alarm:true,title:'Einmaliger Arzttermin'});f.model.putEvent({id:'cal-b',magnet:'lesen',date:'2026-12-17',repeat:'weekly',time:'10:02',alarm:true});f.model.putEvent({id:'cal-c',magnet:'kita',date:'2026-12-17',repeat:'once',time:'10:03',alarm:true});const runner=f.make();await runner.refresh();a.equal(f.rows.length,2);a.ok(f.store.entries.every(e=>e.calendar));f.advance(61000);f.deliver(1);await runner.refresh();a.equal(f.shown[0].title,'Einmaliger Arzttermin');a.equal(f.shown[0].date,'2026-12-17');a.equal(f.notes,1);await runner.refresh();a.equal(f.notes,1);a.ok(f.store.entries.every(e=>e.itemId!=='cal-a'));f.model.removeEvent('cal-b');await runner.refresh();a.ok(f.store.entries.every(e=>e.itemId!=='cal-b'));f.model.putEvent({id:'cal-c',magnet:'kita',date:'2026-12-18',repeat:'once',time:'12:00',alarm:true});await runner.refresh();a.equal(f.store.entries.length,1);a.equal(f.store.entries[0].date,'2026-12-18');a.equal(new Date(f.rows[0].dueAt).getHours(),12);});
 
 test('admin calendar alarm is delivered with title and removed settings cancel it without touching app plan',async()=>{const f=fixture();f.model.clear();f.cfg.calendarEvents=[{id:'admin-cal-a',magnet:'arzt',date:'2026-12-17',repeat:'once',time:'10:01',alarm:true,title:'Vom Admin'}];const runner=f.make();await runner.refresh();a.equal(f.rows.length,1);a.equal(f.model.events().length,0);f.advance(61000);f.deliver(1);await runner.refresh();a.equal(f.shown[0].title,'Vom Admin');a.equal(f.notes,1);f.cfg.calendarEvents=[{id:'admin-cal-b',magnet:'lesen',date:'2026-12-17',repeat:'once',time:'10:05',alarm:true}];await runner.refresh();a.equal(f.rows.length,1);f.cfg.calendarEvents=[];await runner.refresh();a.equal(f.rows.length,0);a.equal(f.model.events().length,0);});
+
+
+test('managed message playback receives fresh assignment and never also beeps',async()=>{
+ const f=fixture(),delivered=[],app=f.make({manageAudio:true,onAlarm:e=>delivered.push(e)});await app.refresh();
+ f.cfg.magnets.find(m=>m.id==='arzt').recording='aufnahmen/neue-nachricht.ogg';f.advance(61000);f.deliver(1);await app.refresh();
+ a.equal(delivered.length,1);a.equal(delivered[0].recording,'aufnahmen/neue-nachricht.ogg');a.equal(delivered[0].soundEnabled,true);a.equal(f.notes,0);await app.refresh();a.equal(delivered.length,1);
+});
+test('message paths survive config roundtrip and reject files outside own directory',()=>{
+ const cfg=m.config({magnets:[{...m.builtin[0],recording:'aufnahmen/test-1.webm'}]});a.equal(m.config(cfg).magnets[0].recording,'aufnahmen/test-1.webm');
+ for(const path of ['../test.ogg','magnete/test.ogg','aufnahmen/../test.ogg','aufnahmen/test.wav','https://example.test/a.ogg'])a.throws(()=>m.config({magnets:[{...m.builtin[0],recording:path}]}));
+});

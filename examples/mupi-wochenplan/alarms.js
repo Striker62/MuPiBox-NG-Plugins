@@ -27,7 +27,7 @@
   if(raw.version!==1||!Array.isArray(raw.entries)||raw.entries.length>2||!raw.entries.every(validEntry)||new Set(raw.entries.map(e=>e.slot)).size!==raw.entries.length||!Array.isArray(raw.handled)||raw.handled.length>40||raw.handled.some(k=>typeof k!=='string'||k.length>150))throw Error('Gespeicherte Erinnerungen ungültig. Bitte prüfen lassen.');
   return JSON.parse(JSON.stringify(raw));
  }
- function create({sdk,read,active=()=>true,onAlarm=()=>{},onStatus=()=>{},onSupport=()=>{},now=Date.now}){
+ function create({sdk,read,active=()=>true,onAlarm=()=>{},manageAudio=false,onStatus=()=>{},onSupport=()=>{},now=Date.now}){
   let serial=Promise.resolve(),state=null,stopped=false;
   const live=()=>!stopped&&active();
   function timerRows(result){if(!result||typeof result!=='object'||(result.timers!=null&&!Array.isArray(result.timers)))throw Error('Ungültige Timer-Antwort der Box.');const rows=result.timers||[];if(rows.length>2||new Set(rows.map(r=>r?.slot)).size!==rows.length||rows.some(r=>!r||![1,2].includes(r.slot)||typeof r.dueAt!=='string'||!Number.isFinite(Date.parse(r.dueAt))||typeof r.delivered!=='boolean'))throw Error('Ungültige Timer-Antwort der Box.');return rows;}
@@ -55,8 +55,8 @@
      await persist({...state,handled:[...state.handled,entry.key].slice(-40)});
      if(live()&&now()-due<=GRACE){
       // Persist the claim before UI/audio: a repeated event or restart cannot ring twice.
-      await onAlarm({...entry,title:(entry.calendar?[...(plan.events||[]),...(cfg.calendarEvents||[])].find(e=>e.id===entry.itemId)?.title:'')||cfg.magnets.find(m=>m.id===entry.magnet).name});
-      if(cfg.alarmSound&&live())try{await sdk.audio.playNote('C5',60,'musicbox',{relative:true});}catch(error){onStatus('Termin angezeigt; Ton nicht verfügbar: '+error.message);}
+      await onAlarm({...entry,soundEnabled:cfg.alarmSound,recording:cfg.magnets.find(m=>m.id===entry.magnet)?.recording||'',title:(entry.calendar?[...(plan.events||[]),...(cfg.calendarEvents||[])].find(e=>e.id===entry.itemId)?.title:'')||cfg.magnets.find(m=>m.id===entry.magnet).name});
+      if(cfg.alarmSound&&!manageAudio&&live())try{await sdk.audio.playNote('C5',60,'musicbox',{relative:true});}catch(error){onStatus('Termin angezeigt; Ton nicht verfügbar: '+error.message);}
      }
     }
     await remove(row.slot);
