@@ -179,7 +179,7 @@ async function readPageAloud(version){
  let finished=false;
  try{
   const recording=pageRecording();
-  if(recording){$('recording-status').textContent='Eigene Aufnahme wird abgespielt …';const result=await recordedSpeech.play(recording);finished=result==='completed';if(version===speechRun)$('recording-status').textContent=result==='error'?'Die eigene Aufnahme konnte nicht abgespielt werden.':'';}
+  if(recording){$('recording-status').textContent='';const result=await recordedSpeech.play(recording);finished=result==='completed';if(version===speechRun)$('recording-status').textContent=result==='error'?'Die eigene Aufnahme konnte nicht abgespielt werden.':'';}
   else for(const block of blocks){
    if(version!==speechRun||reader.hidden)return;
    if(!block.trim())continue;
