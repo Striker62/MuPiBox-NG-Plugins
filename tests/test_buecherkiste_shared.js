@@ -53,29 +53,26 @@ function setup(mode='ok'){
  vm.runInNewContext(exposed,context);
  return {...context,app:context.app,get,calls,urls,revoked,events,spoken,stopped,prepared};
 }
-test('library setup receives stable book identities, actual page paths and TTS stop hook',async()=>{
+test('library reader receives stable book identities, actual page paths and TTS stop hook',async()=>{
  const h=setup('library');await tick();await tick();
  const options=h.window.libraryOptions;
- assert.ok(options.getBooks().some(b=>b.id==='smb:ole'&&b.title));
  assert.equal(options.getCurrent(),null);
- const data=await options.prepareBook('smb:ole');
- assert.equal(data.pages.length,3);assert.equal(data.pages[0],'books/ole/images/01.jpg');
  await h.app.open('smb:ole');
  assert.equal(options.getCurrent().id,'smb:ole');assert.equal(options.getCurrent().path,'books/ole/images/01.jpg');
  h.app.turn(1);assert.equal(options.getCurrent().path,'books/ole/images/02.jpg');
  const before=h.stopped.length;await options.beforePlayback();assert.equal(h.stopped.length,before+1);
 });
 
-test('real shared-book scan passes all 24 generated image paths to library setup',async()=>{
+test('real shared-book scan keeps all 24 generated image paths available to the reader',async()=>{
  const h=setup('library');await tick();await tick();
  const sdk=h.window.MuPiBoxSDK;
  const pattern='images/edit-mx3e77kv-czydk81z-{page:02d}.jpg';
  h.app.bookInfo['smb:ole'].imagePattern=pattern;
  const names=Array.from({length:25},(_,i)=>'edit-mx3e77kv-czydk81z-'+String(i).padStart(2,'0')+'.jpg');
  sdk.shared.list=async p=>({entries:names.map(name=>({name,isDir:false})),truncated:false});
- const data=await h.window.libraryOptions.prepareBook('smb:ole');
- assert.equal(data.pages.length,24);
- assert.equal(data.pages[23],'books/ole/images/edit-mx3e77kv-czydk81z-24.jpg');
+ await h.app.open('smb:ole');
+ for(let i=1;i<24;i++)h.app.turn(1);
+ assert.equal(h.window.libraryOptions.getCurrent().path,'books/ole/images/edit-mx3e77kv-czydk81z-24.jpg');
 });
 
 test('existing reading buttons route linked audio to manual turns instead of continuous TTS',async()=>{

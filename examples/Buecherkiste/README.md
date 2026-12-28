@@ -395,9 +395,8 @@ Dateien hinterlassen, verändert aber noch nicht das veröffentlichte Buch.
 
 ## Bestehende Zuordnungen aus der Tassen-Einrichtung
 
-Die bisherige Einrichtung auf der Box bleibt für Bücher ohne explizite
-Admin-Zuordnungen verfügbar: im Regal dreimal innerhalb von vier Sekunden
-auf die blaue Stifttasse tippen. Dieser Zugang hat keinen Passwortschutz.
+Seit 1.2.1-beta.4 entfällt der Dreifachklick auf die Stifttasse.
+Neue und geänderte Zuordnungen erfolgen ausschließlich in der Web-Verwaltung.
 Die bisherigen Zuordnungen liegen weiter im app-eigenen SDK-Storage und
 werden nicht gelöscht. Neue Admin-Zuordnungen in den Buchdaten haben Vorrang.
 Sobald ein Buch solche Zuordnungen enthält, es in der Adminseite bearbeiten.

@@ -529,8 +529,6 @@ $('app-exit').onclick=async()=>{
 if(window.BookLibraryUI)libraryUI=window.BookLibraryUI.create({
  sdk:window.MuPiBoxSDK,
  getAdminLinks:id=>{const info=bookInfo[id];if(!info)return null;return {bookLink:info.libraryBookLink,pages:Object.fromEntries(Object.entries(info.libraryPages||{}).map(([path,link])=>[(sharedBooks[id]||"books/"+bookFolder[id])+"/"+path,link]))};},
- getBooks:()=>shelfEntries.map(entry=>({id:entry.folder,title:entry.title})),
- prepareBook:async id=>{if(!bookInfo[id])throw Error('Buch nicht mehr vorhanden. Bitte Regal neu laden.');await loadBookInfo(id);await scanPages(id);return {title:bookInfo[id].title,pages:[...(pageFiles[id]||[])]};},
  getCurrent:()=>reader.hidden||isAttributionPage()?null:{id:book,path:pagePath(book,current)},
  beforePlayback:()=>haltSpeech().done,
  onReaderChange:()=>updateSpeakControl()

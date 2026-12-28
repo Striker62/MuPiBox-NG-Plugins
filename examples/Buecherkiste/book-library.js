@@ -75,7 +75,7 @@
    const current=await sdk.library.tracks(link.folderId,link.index??0,1);
    if(run!==generation)return false;
    const track=current?.tracks?.find(t=>t.index===(link.index??0));
-   if(!track||link.index!==null&&track.title!==link.trackTitle)throw Error('Der verknüpfte Titel fehlt oder wurde geändert. Bitte über die Tasse neu zuordnen.');
+   if(!track||link.index!==null&&track.title!==link.trackTitle)throw Error('Der verknüpfte Titel fehlt oder wurde geändert. Bitte in der Web-Verwaltung neu zuordnen.');
    if(run!==generation)return false;
    await sdk.library.play(link.folderId,link.index===null?undefined:link.index);
    playing=true;return true;
