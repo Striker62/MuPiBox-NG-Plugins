@@ -1,5 +1,17 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.1-beta.6: Buchvorlagen ohne direkten Dateiabruf
+
+Die mitgelieferten Vorlagen werden in der isolierten Web-Verwaltung als lokale
+Skriptressource geladen. Damit entfallen direkte `fetch`-Aufrufe und der Fehler
+„NetworkError when attempting to fetch resource“. Admin-Bildkopien verwenden
+WebP mit maximal 1024 Pixeln Kantenlänge bei unverändertem Motiv. Originalbilder
+im Leser bleiben unverändert; eine erstmals gespeicherte eigene Anpassung
+verwendet die kompakten Kopien. Bereits gespeicherte Bücher werden nicht geändert.
+Nach Änderungen der Paketbücher die Vorlagen mit
+`python tools/build_buecherkiste_admin_books.py` (Pillow erforderlich) neu erzeugen.
+Die generierte `admin/bundled-books.js` muss vor `book-store.js` geladen werden.
+
 ## 1.2.1-beta.5: Mitgelieferte Bücher in der Web-Verwaltung
 
 „Ole und der verschwundene Knopf“ und „Henne und Adler“ stehen jetzt ebenfalls

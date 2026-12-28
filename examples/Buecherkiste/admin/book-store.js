@@ -17,12 +17,8 @@
     {id:'bundled-henne',key:'henne-und-adler',folder:'henne-und-adler',title:'Henne und Adler',images:11}
   ];
   function create(sdk, options = {}) {
-    // These are static files of this installed app, never host/Admin API URLs.
-    const packageRead = options.packageRead || (typeof window !== 'undefined' && typeof fetch === 'function' ? async path => {
-      const response = await fetch('../books/' + path, {cache:'no-store'});
-      if (!response.ok) throw Error('Mitgelieferte Buchdatei konnte nicht geladen werden: ' + path);
-      return response.blob();
-    } : null);
+    // Static script data works inside the opaque Admin iframe without fetch/CORS.
+    const packageRead = options.packageRead || (typeof window !== 'undefined' ? window.BundledBooks?.read || (()=>{throw Error('Die mitgelieferten Buchvorlagen fehlen. Bitte die App-Verwaltung neu öffnen.');}) : null);
     async function loadBundled(item) {
       const read = path => packageRead(item.folder + '/' + path);
       const info = JSON.parse(await (await read('book.json')).text());
@@ -180,7 +176,7 @@
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
         if (reuse) { output.push(page.path); continue; }
-        const ext = page.file.name.split('.').pop().toLowerCase();
+        const ext = page.file.type === 'image/webp' ? 'webp' : page.file.name.split('.').pop().toLowerCase();
         if (!['jpg','jpeg','png','webp','gif'].includes(ext)) throw Error('Nicht unterstütztes Bildformat.');
         const path = 'images/' + generation + '-' + String(i + (coverOnly ? 0 : 1)).padStart(2,'0') + '.' + ext;
         progress('Bild ' + (i+1) + ' / ' + pages.length + ' speichern …');

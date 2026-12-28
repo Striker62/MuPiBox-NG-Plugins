@@ -276,3 +276,26 @@ test('failed first import leaves the bundled original available and a competing 
  await f.store.save(draft(loaded));
  await assert.rejects(f.store.save(draft(loaded)),/inzwischen/);
 });
+
+test('opaque Admin can load and save bundled templates with every fetch blocked',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const payload=require('../examples/Buecherkiste/admin/bundled-books.js');
+ let requests=0;
+ const context=vm.createContext({window:{BundledBooks:payload,LibraryReference:require('../examples/Buecherkiste/library-reference.js')},Blob,File,TextEncoder,console,fetch(){requests++;throw Error('NetworkError when attempting to fetch resource.')}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../examples/Buecherkiste/admin/book-store.js'),'utf8'),context);
+ const f=fixture(),store=context.window.BookStore.create(f.sdk);
+ const html=fs.readFileSync(path.join(__dirname,'../examples/Buecherkiste/admin/index.html'),'utf8');
+ assert.ok(html.indexOf('src="bundled-books.js"')<html.indexOf('src="book-store.js"'));
+ assert.ok((await store.list()).some(book=>book.id==='bundled-ole'));
+ for(const id of ['bundled-ole','bundled-henne']){
+  const loaded=await store.load(id);assert.equal(loaded.pages[0].blob.type,'image/webp');
+  const signature=Buffer.from(await loaded.pages[0].blob.slice(0,12).arrayBuffer());
+  assert.equal(signature.toString('ascii',0,4),'RIFF');assert.equal(signature.toString('ascii',8,12),'WEBP');
+  const input=draft(loaded);input.pages.forEach((page,i)=>{page.file=new File([loaded.pages[i].blob],loaded.pages[i].path.split('/').pop(),{type:loaded.pages[i].blob.type});});
+  await store.save(input);
+  const reopened=await store.load(id);assert.equal(reopened.pages.length,loaded.pages.length);
+  assert.ok(reopened.pages.every(page=>page.path.endsWith('.webp')));
+ }
+ assert.equal(requests,0);
+ await assert.rejects(payload.read('../private'),/fehlt/);
+});
