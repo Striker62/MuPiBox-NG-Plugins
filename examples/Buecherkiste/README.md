@@ -1,5 +1,15 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.1-beta.7: Alte Hörspiel-Zuordnungen zuverlässig ersetzen
+
+Eine ausdrücklich gespeicherte Zuordnung für das ganze Buch ersetzt jetzt auch
+alte Seiten-Zuordnungen aus der Tassen-Einrichtung. Bewusst in der Verwaltung
+zugeordnete Einzelseiten behalten Vorrang. „Zuordnung entfernen“ für eine Seite
+bedeutet: auf dieser Seite kein Hörspiel, auch nicht als Rückfall aus der
+Buch-Zuordnung. Damit können dort TTS oder eigene Aufnahmen verwendet werden.
+Alte Einträge werden nicht gelöscht; ohne ausdrückliche Admin-Auswahl bleiben
+sie weiterhin nutzbar. Änderungen speichern und das Buch auf der Box neu öffnen.
+
 ## 1.2.1-beta.6: Buchvorlagen ohne direkten Dateiabruf
 
 Die mitgelieferten Vorlagen werden in der isolierten Web-Verwaltung als lokale

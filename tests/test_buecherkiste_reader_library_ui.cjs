@@ -14,8 +14,12 @@ test('reader without a cup or setup dialog still loads and plays existing legacy
  const window={BookLibrary:library,BookPageAudio:pageAudio,addEventListener(){}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../examples/Buecherkiste/book-library-ui.js'),'utf8'),{window,console,document:{getElementById(id){assert.ok(nodes.has(id),'unexpected old setup node: '+id);return nodes.get(id)}}});
  const ui=window.BookLibraryUI.create({sdk,getCurrent:()=>({id:book,path}),beforePlayback:async()=>{}});
+ // Keep this test on the real loader, so Admin removal also updates visible reader state.
  await ui.refresh();assert.equal(ui.readerState.linked,true);
  await nodes.get('linked-audio-play').onclick();assert.equal(plays.length,1);
  events['lifecycle.pause']();assert.equal(nodes.get('linked-audio').hidden,true);
  assert.equal(ui.open,undefined);
+ const removed=window.BookLibraryUI.create({sdk,getCurrent:()=>({id:book,path}),getAdminLinks:()=>({pages:{[path]:null}}),beforePlayback:async()=>{}});
+ await removed.refresh();assert.equal(removed.readerState.linked,false);
+ assert.equal(plays.length,1);removed.cancel();
 });

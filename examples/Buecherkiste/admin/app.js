@@ -121,7 +121,7 @@
 
   function renderLibrary() {
     const link=get('library-scope').value==='book'?bookLink:pages[selected]?.libraryLink;
-    get('library-assigned').textContent=link?'Zugeordnet: '+link.folderTitle+' · '+link.trackTitle:link===null?'Keine Zuordnung (gespeicherte alte Zuordnung wird ersetzt).':'Keine Admin-Zuordnung. Bisherige Box-Zuordnungen bleiben erhalten.';
+    get('library-assigned').textContent=link?'Zugeordnet: '+link.folderTitle+' · '+link.trackTitle:link===null?(get('library-scope').value==='book'?'Keine Buch-Zuordnung. Alte Tassen-Zuordnungen werden für das ganze Buch ersetzt; ausdrücklich zugeordnete Seiten bleiben erhalten.':'Für diese Seite kein Hörspiel – auch keine alte oder ganze Buch-Zuordnung.'):'Keine Admin-Zuordnung. Bisherige Box-Zuordnungen bleiben erhalten.';
     get('library-choose').disabled=get('library-remove').disabled=busy||importing||recordLocked||!pages[selected];
   }
   get('library-scope').onchange=renderLibrary;

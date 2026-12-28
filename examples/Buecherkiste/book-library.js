@@ -23,7 +23,7 @@
   const pages={};
   for(const [path,link] of Object.entries(value.pages)) {
    if(path.length>300||!/^books\/[A-Za-z0-9_-]+\/images\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp|gif)$/i.test(path)||path.includes('..'))throw Error('Ungültige Buchseite in der Zuordnung.');
-   pages[path]=reference(link);
+   pages[path]=link===null?null:reference(link);
   }
   if(Object.keys(pages).length>200)throw Error('Zu viele Seitenzuordnungen.');
   return {version:1,bookId:id,bookLink:value.bookLink?reference(value.bookLink):null,pages};
@@ -44,9 +44,19 @@
   }
   async function load(id,overrides) {
    const saved=clean(await sdk.storage.get(storageKey(id)),id);
-   if(overrides){for(const [path,original] of Object.entries(overrides.legacyPages||{})){if(saved.pages[original]&&!saved.pages[path])saved.pages[path]=saved.pages[original];}
-    if(overrides.bookLink!==undefined)saved.bookLink=overrides.bookLink===null?null:reference(overrides.bookLink);
-    for(const [path,link] of Object.entries(overrides.pages||{})){if(link===null)delete saved.pages[path];else saved.pages[path]=reference(link);}}
+   if(overrides){
+    // A deliberate book-wide Admin choice replaces the entire old cup setup.
+    if(overrides.bookLink!==undefined){
+     saved.bookLink=overrides.bookLink===null?null:reference(overrides.bookLink);
+     saved.pages={};
+    }else{
+     for(const [path,original] of Object.entries(overrides.legacyPages||{})){
+      if(own(saved.pages,original)&&!own(saved.pages,path))saved.pages[path]=saved.pages[original];
+     }
+    }
+    // Explicit null means no story on this page, including a book-wide fallback.
+    for(const [path,link] of Object.entries(overrides.pages||{}))saved.pages[path]=link===null?null:reference(link);
+   }
    return clean(saved,id);
   }
   async function save(id,value,baseline) {

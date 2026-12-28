@@ -87,5 +87,27 @@ test('adapted bundled pages inherit old per-page links without rewriting legacy 
  assert.deepEqual(f.core.resolve(loaded,mapped),link);assert.equal(f.calls.length,count);
  assert.equal((await f.core.load(id)).pages[mapped],undefined);
  const removed=await f.core.load(id,{legacyPages:{[mapped]:'books/ole/images/01.jpg'},pages:{[mapped]:null}});
- assert.equal(f.core.resolve(removed,mapped).index,null);
+ assert.equal(f.core.resolve(removed,mapped),null);
+});
+
+test('an Admin book replacement overrides all cup page links without deleting the stored legacy setup',async()=>{
+ const f=fixture(),id='ole',base=await f.core.load(id);
+ base.bookLink=link;base.pages[page]=link;await f.core.save(id,base,await f.core.load(id));
+ const newer={...link,folderId:'b'.repeat(32),trackTitle:'Neu'};
+ const changed=await f.core.load(id,{bookLink:newer,pages:{}});
+ assert.deepEqual(f.core.resolve(changed,page),newer);
+ const removed=await f.core.load(id,{bookLink:null,pages:{}});
+ assert.equal(f.core.resolve(removed,page),null);
+ const pageOverride=await f.core.load(id,{bookLink:null,pages:{[page]:newer}});
+ assert.deepEqual(f.core.resolve(pageOverride,page),newer);
+ const original=await f.core.load(id);assert.deepEqual(f.core.resolve(original,page),link);
+});
+test('explicitly removed Admin page never falls back to a legacy or Admin book title',async()=>{
+ const f=fixture(),id='ole',base=await f.core.load(id);base.bookLink=link;
+ await f.core.save(id,base,await f.core.load(id));
+ const removed=await f.core.load(id,{pages:{[page]:null}});
+ assert.equal(f.core.resolve(removed,page),null);
+ assert.deepEqual(f.core.resolve(removed,'books/mein-buch/images/02.jpg'),link);
+ const alsoRemoved=await f.core.load(id,{bookLink:link,pages:{[page]:null}});
+ assert.equal(f.core.resolve(alsoRemoved,page),null);
 });
