@@ -180,3 +180,17 @@ test('missing status permission and failed status reads clear stale indicators w
  h.sdk.playback.status=async()=>{throw Error('session inactive')};h.ui.tick();await settle();assert.equal(h.get('advent-audio-paused').hidden,true);assert.equal(h.get('advent-audio').dataset.state,'unknown');assert.deepEqual(h.calls,['library.play']);
  h.ui.pause();h.ui.tick();await settle();assert.deepEqual(h.calls,['library.play']);
 });
+
+
+test('paired browser reports unavailable Box control instead of asking for more grants',async()=>{
+ const h=harness(),item=sample(),calls=[];item.adventTest=true;item.adventAudio[0]={folderId:'a'.repeat(32),folderTitle:'Buch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ h.sdk.getContext=async()=>({shared:true});h.sdk.supports=async()=>false;h.sdk.playback={control:async action=>calls.push(action)};
+ await h.ui.show(item);h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));
+ assert.match(h.get('advent-audio-status').textContent,/gekoppelten/);assert.doesNotMatch(h.get('advent-audio-status').textContent,/Berechtigung.*freigeben/);assert.deepEqual(calls,[]);
+ h.get('advent-audio-stop').onclick();await new Promise(r=>setImmediate(r));assert.match(h.get('advent-audio-status').textContent,/gekoppelten/);assert.deepEqual(calls,[]);
+});
+test('native missing Stop grant still asks for the actual permission',async()=>{
+ const h=harness(),item=sample();item.adventTest=true;item.adventAudio[0]={folderId:'a'.repeat(32),folderTitle:'Buch',index:0,trackTitle:'Tag 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ h.sdk.getContext=async()=>({shared:false});h.sdk.supports=async()=>false;
+ await h.ui.show(item);h.get('advent-doors').children[0].onclick();await new Promise(r=>setImmediate(r));assert.match(h.get('advent-audio-status').textContent,/playback-control freigeben/);
+});

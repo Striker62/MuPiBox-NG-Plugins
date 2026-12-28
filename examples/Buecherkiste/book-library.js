@@ -31,10 +31,15 @@
  function create(sdk) {
   let generation=0,playing=false;
   const cancel=()=>{generation++};
+  async function unavailable(fallback){
+   try{if((await sdk.getContext?.())?.shared===true)return 'Box-Hörspiele lassen sich in der gekoppelten Tablet-/Browseransicht nicht starten oder stoppen. Bitte die Bücherkiste auf der Box öffnen. Eigene Seitenaufnahmen sind davon unabhängig.';}catch{}
+   return fallback;
+  }
+
   async function available() {
    if(!sdk?.isHosted||!sdk.library||!sdk.storage)throw Error('Die Zuordnung funktioniert auf der Box mit SDK 1.2, nicht in der Web-Vorschau.');
    for(const method of ['library.folders','library.tracks','library.play','storage.get','storage.set']) {
-    if(!await sdk.supports(method))throw Error('Hörspiel-Zuordnung nicht freigegeben. Bitte Box aktualisieren und die App-Rechte storage, media-library und media-library-control in der Verwaltung genehmigen.');
+    if(!await sdk.supports(method))throw Error(await unavailable('Hörspiel-Zuordnung nicht freigegeben. Bitte Box aktualisieren und die App-Rechte storage, media-library und media-library-control in der Verwaltung genehmigen.'));
    }
   }
   async function load(id,overrides) {
@@ -62,7 +67,7 @@
   }
   async function play(value) {
    const link=reference(value),run=++generation;
-   if(!await sdk.supports('library.play'))throw Error('Wiedergabe nicht freigegeben. Bitte App-Berechtigungen prüfen.');
+   if(!await sdk.supports('library.play'))throw Error(await unavailable('Wiedergabe nicht freigegeben. Bitte App-Berechtigungen prüfen.'));
    if(link.trackId){
     if(run!==generation)return false;
     await mediaReference.play(sdk,link);playing=true;return true;
@@ -77,7 +82,7 @@
   }
   async function stop() {
    cancel();
-   if(!await sdk.supports('playback.control'))throw Error('Stopp nicht freigegeben. Bitte den MuPiBox-Player verwenden.');
+   if(!await sdk.supports('playback.control'))throw Error(await unavailable('Stopp nicht freigegeben. Bitte den MuPiBox-Player verwenden.'));
    await sdk.playback.control('stop');playing=false;
   }
   function resolve(value,path) { return value&&own(value.pages,path)?value.pages[path]:value?.bookLink||null; }

@@ -22,6 +22,10 @@
     const previews=new Map();
     const voice=speech.create(sdk,{item:()=>item&&!paused?selected:null,text:numberText,error:text=>$('advent-status').textContent=text});
     let audioLink=null,audioGeneration=0,audioQueue=Promise.resolve(),audioState='unknown',statusPending=false;
+    async function audioUnavailable(fallback){
+      try{if((await sdk.getContext?.())?.shared===true)return 'Box-Hörspiele lassen sich in der gekoppelten Tablet-/Browseransicht nicht starten oder stoppen. Bitte den Adventskalender auf der Box öffnen.';}catch{}
+      return fallback;
+    }
     function audioDisplay(state){
       audioState=state;
       const area=$('advent-audio');area.dataset.state=state;
@@ -38,7 +42,7 @@
       const current=()=>request===audioGeneration&&audioLink&&!paused&&!doc.hidden&&!$('advent-surprise').hidden;
       try{
         if(typeof sdk.playback?.status!=='function'||!await sdk.supports('playback.status')){
-          if(current()){audioDisplay('unknown');$('advent-audio').setAttribute('title','Für die Statusanzeige das App-Recht Wiedergabe (playback) freigeben.');}
+          const message=await audioUnavailable('Für die Statusanzeige das App-Recht Wiedergabe (playback) freigeben.');if(current()){audioDisplay('unknown');$('advent-audio').setAttribute('title',message);}
           return;
         }
         if(!current())return;
@@ -53,7 +57,7 @@
       // The public stop command controls the global player, not an owned session.
       // Closing UI must never stop audio that another source may have started.
       if(!explicit)return Promise.resolve();
-      audioQueue=audioQueue.catch(()=>{}).then(async()=>{if(request===audioGeneration)await sdk.playback.control('stop');});
+      audioQueue=audioQueue.catch(()=>{}).then(async()=>{if(request!==audioGeneration)return;if(!await sdk.supports('playback.control'))throw Error(await audioUnavailable('Bitte die Stopp-Berechtigung playback-control freigeben.'));if(request===audioGeneration)await sdk.playback.control('stop');});
       return audioQueue;
     }
     function playAudio(){
@@ -63,7 +67,7 @@
       $('advent-audio-status').textContent='Hörspiel wird gestartet …';
       audioQueue=audioQueue.catch(()=>{}).then(async()=>{
         if(request!==audioGeneration)return;
-        if(!await sdk.supports('playback.control'))throw Error('Bitte die Stopp-Berechtigung playback-control freigeben.');
+        if(!await sdk.supports('playback.control'))throw Error(await audioUnavailable('Bitte die Stopp-Berechtigung playback-control freigeben.'));
         await voice.stop();if(request!==audioGeneration)return;
         await mediaReference.play(sdk,link);
         if(request===audioGeneration){$('advent-audio-status').textContent='';audioDisplay('unknown');void refreshAudio();}

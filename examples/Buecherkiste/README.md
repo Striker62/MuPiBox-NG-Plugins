@@ -1,5 +1,13 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.1-beta.1: Verständlicher Hinweis im gekoppelten Browser
+
+Ist die Steuerung des Box-Players in der gekoppelten Webansicht nicht
+verfügbar, wird dies als Einschränkung dieser Ansicht gemeldet. Die App
+fordert dafür nicht mehr fälschlich zum Freigeben weiterer Rechte auf.
+Auf der Box bleiben die Hinweise auf tatsächlich fehlende Freigaben erhalten.
+
+
 ## Version 1.2.0
 
 Aktualisierte Hauptmenü- und Katalogzuordnung im Manifest.

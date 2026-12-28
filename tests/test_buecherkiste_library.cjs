@@ -71,3 +71,9 @@ test('empty search pages retain pagination; invalid next offsets and paths are r
  f.sdk.library.tracks=async()=>({tracks:[{index:-1,title:'bad'},{index:0,title:'ok'}],nextOffset:-1});
  assert.deepEqual((await f.core.tracks(folderId)).tracks,[{index:0,title:'ok'}]);
 });
+
+test('paired browser cannot turn unavailable library control into a permission prompt',async()=>{
+ const f=fixture();f.sdk.getContext=async()=>({shared:true});f.sdk.supports=async()=>false;
+ for(const action of [()=>f.core.available(),()=>f.core.play(link),()=>f.core.stop()])await assert.rejects(action(),/gekoppelten/);
+ assert.equal(f.calls.length,0);
+});
