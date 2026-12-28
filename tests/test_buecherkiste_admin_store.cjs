@@ -233,3 +233,46 @@ test('trash uses the approved scoped operation, removes only its catalog ID and 
   await assert.rejects(f.store.trashBook(loaded),/zwischenzeitlich/);
   assert.equal(trashed,null);
 });
+
+function bundledFixture(){
+ const f=fixture(),fs=require('node:fs/promises'),path=require('node:path');
+ const packageRead=async relative=>new Blob([await fs.readFile(path.join(__dirname,'../examples/Buecherkiste/books',relative))]);
+ return {...f,store:create(f.sdk,{packageRead})};
+}
+test('bundled books are listed and loaded read-only without any shared writes',async()=>{
+ const f=bundledFixture(),books=await f.store.list();
+ assert.ok(books.some(b=>b.id==='bundled-ole'));assert.ok(books.some(b=>b.id==='bundled-henne'));
+ const ole=await f.store.load('bundled-ole'),henne=await f.store.load('bundled-henne');
+ assert.equal(ole.pages.length,16);assert.equal(ole.coverOnly,false);
+ assert.equal(henne.pages.length,11);assert.equal(henne.coverOnly,true);
+ assert.equal(henne.pages[1].displayText.startsWith('Es war einmal'),true);
+ assert.equal(henne.info.license,'CC BY 3.0');assert.equal(f.writes.length,0);
+ await assert.rejects(f.store.trashBook(ole),/Original/);
+ await assert.rejects(f.store.trashLastPage(henne),/Originalseite/);
+});
+test('first save persists a bundled adaptation and preserves page texts, licensing and audio references',async()=>{
+ const f=bundledFixture(),loaded=await f.store.load('bundled-henne'),input=draft(loaded);
+ input.pages[1].text='Meine eigene Lesefassung';
+ const link={folderId:'a'.repeat(32),folderTitle:'Hörbuch',index:0,trackTitle:'Kapitel 1',trackId:'b'.repeat(32),revision:'c'.repeat(32)};
+ input.pages[1].libraryLink=link;input.bookLink=link;
+ const saved=await f.store.save(input),again=await f.store.load('bundled-henne');
+ assert.equal(again.pages.length,11);assert.equal(again.coverOnly,true);
+ assert.equal(again.pages[1].text,'Meine eigene Lesefassung');assert.equal(again.pages[1].libraryLink.trackId,link.trackId);
+ assert.equal(again.info.bundledBook,'henne-und-adler');assert.equal(again.info.license,'CC BY 3.0');
+ assert.equal(again.info.bundledOriginalPages[again.pages[1].path],'images/02.jpg');
+ assert.equal(again.info.libraryBookLink.trackId,link.trackId);
+ assert.equal((await f.store.list()).filter(b=>b.id==='bundled-henne').length,1);
+ const count=f.writes.filter(p=>p.includes('/images/')).length;
+ await f.store.save(draft(saved));assert.equal(f.writes.filter(p=>p.includes('/images/')).length,count);
+ await assert.rejects(f.store.save(input),/zwischenzeitlich|inzwischen/);
+});
+test('failed first import leaves the bundled original available and a competing adaptation untouched',async()=>{
+ const f=bundledFixture(),loaded=await f.store.load('bundled-ole');
+ const write=f.sdk.files.write;f.sdk.files.write=async(path,...args)=>{if(path.includes('/images/')&&path.includes('-02.'))throw Error('offline');return write(path,...args)};
+ await assert.rejects(f.store.save(draft(loaded)),/offline/);
+ assert.equal(f.data.has('books/bundled-ole/book.json'),false);
+ assert.equal((await f.store.load('bundled-ole')).pages.length,16);
+ f.sdk.files.write=write;
+ await f.store.save(draft(loaded));
+ await assert.rejects(f.store.save(draft(loaded)),/inzwischen/);
+});

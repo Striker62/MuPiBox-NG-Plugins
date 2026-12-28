@@ -444,3 +444,20 @@ test('rechecking recording availability retains a real playback error',async()=>
  h.app.bookInfo['smb:ole'].pageRecordings={'images/01.jpg':{path:'audio/mama.ogg'}};
  await h.app.open('smb:ole');await tick();await tick();await h.get('read-aloud').onclick();assert.match(h.get('recording-status').textContent,/defekt/);await h.app.refreshSpeechAvailability();assert.match(h.get('recording-status').textContent,/defekt/);
 });
+
+test('a saved bundled adaptation replaces its original on the shelf without a duplicate',async()=>{
+ const h=setup('library');await tick();await tick();
+ const sdk=h.window.MuPiBoxSDK,read=sdk.shared.read;
+ sdk.shared.list=async p=>({entries:p==='books'?[{name:'bundled-ole',isDir:true}]:[{name:'01.jpg',isDir:false},{name:'02.jpg',isDir:false}],truncated:false});
+ sdk.shared.read=async p=>p==='books/index.json'?new Blob([JSON.stringify({books:['bundled-ole']})]):p==='books/bundled-ole/book.json'?new Blob([JSON.stringify({title:'Mein Ole',cover:'images/01.jpg',imagePattern:'images/{page:02d}.jpg',layout:'full-page',bundledBook:'ole'})]):read(p);
+ await h.app.loadShelf();for(let i=0;i<8;i++)await tick();
+ assert.equal(h.app.entries.filter(entry=>entry.folder==='ole').length,1);
+ assert.equal(h.app.entries.some(entry=>entry.folder==='smb:bundled-ole'),false);
+ assert.equal(h.app.sharedBooks.ole,'books/bundled-ole');
+ await h.app.open('ole');assert.equal(h.window.libraryOptions.getCurrent().id,'ole');
+ assert.equal(h.window.libraryOptions.getCurrent().path,'books/bundled-ole/images/01.jpg');
+ sdk.shared.list=async()=>({entries:[],truncated:false});sdk.shared.read=async p=>{if(p==='books/index.json')return new Blob([JSON.stringify({books:[]})]);return read(p)};
+ h.get('back').onclick();for(let i=0;i<8;i++)await tick();
+ assert.equal(h.app.sharedBooks.ole,undefined);
+ await h.app.open('ole');assert.equal(h.window.libraryOptions.getCurrent().path,'books/ole/images/01.jpg');
+});

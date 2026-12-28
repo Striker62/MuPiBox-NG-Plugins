@@ -44,7 +44,8 @@
   }
   async function load(id,overrides) {
    const saved=clean(await sdk.storage.get(storageKey(id)),id);
-   if(overrides){if(overrides.bookLink!==undefined)saved.bookLink=overrides.bookLink===null?null:reference(overrides.bookLink);
+   if(overrides){for(const [path,original] of Object.entries(overrides.legacyPages||{})){if(saved.pages[original]&&!saved.pages[path])saved.pages[path]=saved.pages[original];}
+    if(overrides.bookLink!==undefined)saved.bookLink=overrides.bookLink===null?null:reference(overrides.bookLink);
     for(const [path,link] of Object.entries(overrides.pages||{})){if(link===null)delete saved.pages[path];else saved.pages[path]=reference(link);}}
    return clean(saved,id);
   }

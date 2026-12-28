@@ -5,7 +5,7 @@
   </header>
   <div id="editor-error" role="alert" tabindex="-1" hidden><div><strong>Vorgang konnte nicht abgeschlossen werden</strong><p id="editor-error-detail"></p><span>Dein Entwurf bleibt geöffnet. Bitte vorerst nicht neu laden.</span></div><button id="editor-error-close" type="button">Schließen</button></div><div class="admin-content">
     <aside class="admin-sidebar">
-      <label for="editor-existing">Gespeicherte Bücher</label><select id="editor-existing"><option value="">Buch auswählen …</option></select><button id="editor-load" type="button">Buch öffnen</button><button id="editor-refresh" type="button">Bücherliste aktualisieren</button><hr><button id="admin-new" type="button">+ Neues Buch</button>
+      <label for="editor-existing">Mitgelieferte und eigene Bücher</label><select id="editor-existing"><option value="">Buch auswählen …</option></select><button id="editor-load" type="button">Buch öffnen</button><button id="editor-refresh" type="button">Bücherliste aktualisieren</button><hr><button id="admin-new" type="button">+ Neues Buch</button>
       <section id="new-book" hidden aria-label="Neues Buch anlegen">
         <div id="new-form"><label for="new-title">Neuer Buchtitel</label><input id="new-title" maxlength="300">
         <label for="new-slug">Ordnername</label><input id="new-slug" maxlength="80">
@@ -40,7 +40,7 @@
         <div id="display-text-editor" hidden><label for="admin-display-text">Sichtbarer Text neben dem Bild</label><textarea id="admin-display-text"></textarea></div>
         <section class="library-assignment" aria-label="Hörspiel zuordnen"><h3>Hörspiel aus der Box</h3><select id="library-scope" aria-label="Hörspiel zuordnen für"><option value="page">Diese Seite</option><option value="book">Ganzes Buch</option></select><p id="library-assigned" role="status"></p><button id="library-choose" type="button">Hörspiel auswählen</button><button id="library-remove" type="button">Zuordnung entfernen</button><p>Mit „Buch speichern“ übernehmen. Beim Blättern startet der zugeordnete Titel der neuen Seite. Kein automatischer Seitenwechsel am Titelende.</p></section><section id="page-audio" aria-labelledby="page-audio-heading">
           <h3 id="page-audio-heading">Seite selbst einsprechen</h3>
-          <p class="audio-note">Aufnehmen und Anhören sind hier in der Verwaltung möglich. Die Bücherkiste auf dem Touchdisplay liest vorerst weiterhin mit TTS; eigene Aufnahmen können dort noch nicht abgespielt werden.</p>
+          <p class="audio-note">Eigene Aufnahmen können nach dem Übernehmen und Speichern auf der Box und in einer unterstützten, gekoppelten Tablet-Sitzung abgespielt werden. Mitgelieferte Bücher vor der ersten Aufnahme einmal als eigene Anpassung speichern.</p>
           <p id="audio-assignment"></p>
           <div class="audio-device-row"><label for="audio-device">Mikrofon</label><select id="audio-device"><option value="">Mikrofone suchen …</option></select><button id="audio-scan" type="button">Mikrofone suchen</button></div>
           <label id="audio-format-label" for="audio-format" hidden>PC-Aufnahmeformat <select id="audio-format"><option value="webm">WebM / Opus</option><option value="ogg">Ogg / Opus</option></select></label>

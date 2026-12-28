@@ -77,3 +77,15 @@ test('paired browser cannot turn unavailable library control into a permission p
  for(const action of [()=>f.core.available(),()=>f.core.play(link),()=>f.core.stop()])await assert.rejects(action(),/gekoppelten/);
  assert.equal(f.calls.length,0);
 });
+
+test('adapted bundled pages inherit old per-page links without rewriting legacy storage',async()=>{
+ const f=fixture(),id='ole',base=await f.core.load(id);
+ base.bookLink={...link,index:null,trackTitle:''};base.pages['books/ole/images/01.jpg']=link;
+ await f.core.save(id,base,await f.core.load(id));const count=f.calls.length;
+ const mapped='books/bundled-ole/images/edit-01.jpg';
+ const loaded=await f.core.load(id,{legacyPages:{[mapped]:'books/ole/images/01.jpg'}});
+ assert.deepEqual(f.core.resolve(loaded,mapped),link);assert.equal(f.calls.length,count);
+ assert.equal((await f.core.load(id)).pages[mapped],undefined);
+ const removed=await f.core.load(id,{legacyPages:{[mapped]:'books/ole/images/01.jpg'},pages:{[mapped]:null}});
+ assert.equal(f.core.resolve(removed,mapped).index,null);
+});

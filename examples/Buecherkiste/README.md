@@ -1,5 +1,22 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.1-beta.5: Mitgelieferte Bücher in der Web-Verwaltung
+
+„Ole und der verschwundene Knopf“ und „Henne und Adler“ stehen jetzt ebenfalls
+in der Buchauswahl. Beim ersten Speichern entsteht eine eigene Anpassung unter
+`books/bundled-ole/` beziehungsweise `books/bundled-henne/`. Die Paketoriginale
+bleiben unverändert. Texte, Aufnahmen und Hörspiel-Zuordnungen werden mit den
+normalen eigenen Buchdaten gespeichert und bleiben bei App-Updates erhalten.
+Im Regal ersetzt die Anpassung den ursprünglichen Eintrag, statt ein zweites
+Buch anzuzeigen. Vor der ersten Sprachaufnahme die Anpassung einmal speichern.
+Alte Hörspiel-Zuordnungen werden weiterhin gelesen; neue Admin-Zuordnungen
+haben Vorrang. Urheber- und Lizenzangaben bleiben erhalten. Wird die gespeicherte
+Anpassung in den Papierkorb gelegt, erscheint wieder das Paketoriginal.
+
+Seit beta.4 entfällt der Dreifachklick auf die Tasse. Die Einrichtung erfolgt
+über die Web-Verwaltung. Seit beta.3 entfällt die normale Statuszeile während
+der Wiedergabe einer eigenen Aufnahme; Fehler bleiben sichtbar.
+
 ## 1.2.1-beta.2: Hinweis auf die Core-Version für Tablet-Aufnahmen
 
 Tablet-Wiedergabe eigener Aufnahmen erfordert Core 1.2.0-test.22 oder neuer

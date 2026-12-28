@@ -12,7 +12,30 @@
     if (!audioPath(value.path) || typeof value.revision !== 'string' || !value.revision || !Number.isFinite(value.size) || value.size < 1 || value.size > 8*1024*1024) throw Error('Ungültige Seitenaufnahme.');
     return {path:value.path,revision:value.revision,size:value.size};
   }
-  function create(sdk) {
+  const bundled = [
+    {id:'bundled-ole',key:'ole',folder:'ole',title:'Ole und der verschwundene Knopf',images:16},
+    {id:'bundled-henne',key:'henne-und-adler',folder:'henne-und-adler',title:'Henne und Adler',images:11}
+  ];
+  function create(sdk, options = {}) {
+    // These are static files of this installed app, never host/Admin API URLs.
+    const packageRead = options.packageRead || (typeof window !== 'undefined' && typeof fetch === 'function' ? async path => {
+      const response = await fetch('../books/' + path, {cache:'no-store'});
+      if (!response.ok) throw Error('Mitgelieferte Buchdatei konnte nicht geladen werden: ' + path);
+      return response.blob();
+    } : null);
+    async function loadBundled(item) {
+      const read = path => packageRead(item.folder + '/' + path);
+      const info = JSON.parse(await (await read('book.json')).text());
+      const texts = info.tts ? JSON.parse(await (await read(info.tts)).text()).pages : [];
+      const display = info.text ? JSON.parse(await (await read(info.text)).text()).pages : [];
+      const line = value => typeof value === 'string' ? value : value?.text || '';
+      const coverOnly = item.key !== 'ole', pages = [];
+      for (let number=1;number<=item.images;number++) {
+        const path='images/'+String(number).padStart(2,'0')+'.jpg',index=number-1-(coverOnly?1:0);
+        pages.push({path,blob:await read(path),text:index<0?String(info.coverText||''):line(texts[index]),displayText:index<0?'':line(display[index])});
+      }
+      return {id:item.id,info:{...info,bundledBook:item.key},revision:'',textRevisions:{},pages,coverOnly,bundled:true};
+    }
     async function readJSON(path) {
       const result = await sdk.files.read(path);
       return {value:JSON.parse(await result.blob.text()), revision:result.revision};
@@ -21,6 +44,10 @@
       const result = await sdk.files.list(path);
       if (result.truncated) throw Error('Der Ordner ist zu groß für eine vollständige Auflistung: ' + path);
       return result.entries || [];
+    }
+    async function hasSharedBook(id) {
+      if(!(await listing('books')).some(row=>row.isDir&&row.name===id))return false;
+      return (await listing('books/'+id)).some(row=>!row.isDir&&row.name==='book.json');
     }
     async function catalog() {
       const rows = await listing('books');
@@ -42,10 +69,13 @@
           books.push({id:row.name, title:result.value.title || row.name});
         } catch { books.push({id:row.name,title:row.name + ' (unvollständig oder nicht lesbar)'}); }
       }
+      if(packageRead)for(const item of bundled){const existing=books.find(book=>book.id===item.id);if(existing)existing.title+=' (mitgeliefert, angepasst)';else books.push({id:item.id,title:item.title+' (mitgeliefert)'});}
       return books.sort((a,b) => a.title.localeCompare(b.title, 'de'));
     }
     async function load(id) {
       if (!slug(id)) throw Error('Ungültiger Buchordner.');
+      const item=packageRead&&bundled.find(book=>book.id===id);
+      if(item && !await hasSharedBook(id))return loadBundled(item);
       const base = 'books/' + id + '/';
       const result = await readJSON(base + 'book.json');
       const info = result.value;
@@ -122,7 +152,7 @@
       }
       stage = 'Bücherliste lesen';
       const index = await catalog(); // Validate before making any changes.
-      if (previous) {
+      if (previous?.revision) {
         stage = 'Buchrevision prüfen';
         const current = await readJSON('books/' + id + '/book.json');
         if (current.revision !== previous.revision) throw Error('Das Buch wurde zwischenzeitlich geändert. Bitte neu öffnen.');
@@ -130,6 +160,7 @@
           if ((await readJSON('books/' + id + '/' + path)).revision !== revision) throw Error('Die Texte wurden zwischenzeitlich geändert. Bitte neu öffnen.');
         }
       }
+      if(previous?.bundled && !previous.revision && await hasSharedBook(id))throw Error('Eine Anpassung wurde inzwischen angelegt. Bitte das Buch neu öffnen.');
       const generation = 'edit-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
       const base = 'books/' + id + '/';
       const audio = new Map();
@@ -141,7 +172,7 @@
         const current = audio.get(item.path);
         if (current.revision !== item.revision) throw Error('Die Aufnahme wurde zwischenzeitlich geändert. Bitte das Buch neu öffnen.');
       }
-      const reuse = previous && previous.coverOnly === coverOnly && previous.pages?.length === pages.length &&
+      const reuse = previous?.revision && previous.coverOnly === coverOnly && previous.pages?.length === pages.length &&
         pages.every((page,i) => page.path && page.path === previous.pages[i].path);
       // New, immutable assets keep the published book intact until book.json
       // is replaced with its expected revision. Never overwrite numbered originals.
@@ -172,6 +203,10 @@
       const ext = output[coverOnly ? 1 : 0].split('.').pop();
       const info = {...(previous?.info || {}), id, title, layout, firstPage:1,
         cover:output[0], imagePattern:reuse ? previous.info.imagePattern : 'images/' + generation + '-{page:02d}.' + ext, tts};
+      if(previous?.info?.bundledBook){
+        info.bundledOriginalPages={};
+        pages.forEach((page,i)=>{const original=previous.info.bundledOriginalPages?.[page.path] || (previous.bundled ? page.path : null);if(original)info.bundledOriginalPages[output[i]]=original;});
+      }
       if (bookLink !== undefined) info.libraryBookLink = bookLink;
       const libraryPages = {};
       pageLinks.forEach((link,i)=>{if(link!==undefined)libraryPages[output[i]]=link});
@@ -212,6 +247,7 @@
       return {id,info,revision:saved.revision,pages:[],coverOnly:false};
     }
     async function trashBook(previous) {
+      if(previous?.bundled&&!previous.revision)throw Error('Das mitgelieferte Original kann nicht gelöscht werden.');
       if (!previous || !slug(previous.id)) throw Error('Kein Buch ausgewählt.');
       const path='books/'+previous.id;
       if ((await readJSON(path+'/book.json')).revision !== previous.revision) throw Error('Das Buch wurde zwischenzeitlich geändert. Bitte neu öffnen.');
@@ -226,6 +262,7 @@
       }
     }
     async function trashLastPage(previous) {
+      if(previous?.bundled&&!previous.revision)throw Error('Die Originalseite ist geschützt. Das Buch zuerst als Anpassung speichern.');
       if (!previous || !slug(previous.id) || !previous.pages.length) throw Error('Keine gespeicherte Seite vorhanden.');
       const page=previous.pages.at(-1), base='books/'+previous.id+'/';
       if (!imagePath(page.path)) throw Error('Ungültiger Seitenpfad.');

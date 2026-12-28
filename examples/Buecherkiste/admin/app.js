@@ -65,8 +65,8 @@
     recordLocked = value;
     for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','editor-existing','admin-add','admin-new','admin-up','admin-down','admin-remove','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = busy || value;
     get('admin-pages').inert = busy || value;
-    get('trash').disabled = busy || value || recordLocked || !loadedId;
-    get('trash-last').disabled = busy || value || recordLocked || !previous?.pages?.length;
+    get('trash').disabled = busy || value || recordLocked || !loadedId || Boolean(previous?.bundled&&!previous.revision);
+    get('trash-last').disabled = busy || value || recordLocked || !previous?.pages?.length || Boolean(previous?.bundled&&!previous.revision);
     if (!value && !busy) renderSelection();
   }
   function renderRecording() {
@@ -82,7 +82,7 @@
     get('audio-format-label').hidden = device?.source !== 'browser';
     get('audio-scan').disabled = !state.supported || state.scanning || state.locked;
     get('audio-device').disabled = state.locked;get('audio-format').disabled = state.locked;
-    get('audio-start').disabled = !state.supported || state.locked || !device || !loadedId || !page?.path || busy || importing || recordLocked;
+    get('audio-start').disabled = !state.supported || state.locked || !device || !loadedId || !loadedRevision || !page?.path || busy || importing || recordLocked;
     get('audio-start').textContent = page?.recording ? '● Neu aufnehmen' : '● Aufnehmen';
     get('audio-stop').disabled = !state.active || state.command;
     get('audio-cancel').disabled = !state.active || state.command;
@@ -94,7 +94,7 @@
     get('audio-unassign').hidden = !page?.recording || Boolean(state.candidate);
     get('audio-unassign').disabled = state.locked;
     get('audio-assignment').textContent = page?.recording ? 'Zugeordnet: ' + page.recording.path : 'Noch keine eigene Aufnahme zugeordnet.';
-    get('audio-status').textContent = state.message || (!loadedId || !page?.path ? 'Das Buch zuerst speichern. Danach kannst du diese Seite einsprechen.' : cover ? 'Cover bereit. Du kannst zum Beispiel den Buchtitel einsprechen.' : 'Seite bereit. Mikrofon auswählen und aufnehmen.');
+    get('audio-status').textContent = state.message || (!loadedId || !loadedRevision || !page?.path ? 'Das Buch zuerst speichern. Danach kannst du diese Seite einsprechen.' : cover ? 'Cover bereit. Du kannst zum Beispiel den Buchtitel einsprechen.' : 'Seite bereit. Mikrofon auswählen und aufnehmen.');
     const clock = ms => {const seconds=Math.floor(Math.max(0,ms || 0)/1000);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');};
     const pageLabel = cover ? 'Cover' : state.context?.number > 0 ? 'Seite ' + state.context.number : 'keine Buchseite';
     get('audio-now').textContent = state.active ? (state.state === 'pending' ? 'Aufnahme bestätigen · ' : 'Aufnahme · ') + pageLabel : state.playing ? 'Wiedergabe · ' + pageLabel + (state.candidate ? ' · neue Aufnahme' : ' · gespeicherte Aufnahme') : 'Ausgewählt: ' + pageLabel;
@@ -163,7 +163,7 @@
       button.setAttribute('aria-current', String(Number(button.dataset.index) === selected));
     }
     if (recordLocked) for (const id of ['admin-up','admin-down','admin-remove']) get(id).disabled = true;
-    recorder.setPage({bookId:loadedId,page,number:selected+1-(get('editor-cover').checked?1:0),isCover:get('editor-cover').checked&&selected===0,saved:Boolean(loadedId&&page?.path)});
+    recorder.setPage({bookId:loadedId,page,number:selected+1-(get('editor-cover').checked?1:0),isCover:get('editor-cover').checked&&selected===0,saved:Boolean(loadedId&&loadedRevision&&page?.path)});
     get('admin-page-count').textContent = pages.length + (pages.length === 1 ? ' Seite' : ' Seiten');
   }
 
@@ -387,8 +387,8 @@
   function setBusy(value) {
     busy = value;
     for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = value || recordLocked;
-    get('trash').disabled = value || recordLocked || !loadedId;
-    get('trash-last').disabled = value || recordLocked || !previous?.pages?.length;
+    get('trash').disabled = value || recordLocked || !loadedId || Boolean(previous?.bundled&&!previous.revision);
+    get('trash-last').disabled = value || recordLocked || !previous?.pages?.length || Boolean(previous?.bundled&&!previous.revision);
     renderLibrary();
     get('admin-page-editor').inert = value;
     get('admin-pages').inert = value || recordLocked;
@@ -424,7 +424,7 @@
 
       get('editor-cover').checked = data.coverOnly;
       updateFolder(); renderPages(); markClean();
-      get('editor-save-status').textContent = 'Buch geladen. Änderungen werden erst mit „Buch speichern“ übernommen.';
+      get('editor-save-status').textContent = data.bundled ? 'Mitgeliefertes Original. Buch speichern legt deine eigene, bei Updates erhaltene Anpassung an. Danach sind Aufnahmen möglich.' : 'Buch geladen. Änderungen werden erst mit „Buch speichern“ übernommen.';
       message('Seiten und Vorlesetexte geladen. Auch für das Cover kannst du Titel und Beschreibung eingeben.');
     } catch (error) {
       for (const page of incoming) URL.revokeObjectURL(page.url);

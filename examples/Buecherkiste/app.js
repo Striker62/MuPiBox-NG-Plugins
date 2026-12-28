@@ -27,7 +27,7 @@ function validSharedInfo(info){
  if(info.layout!==undefined&&!['full-page','image-and-text'].includes(info.layout))throw Error('Ungültiges Layout');
  if(info.text!==undefined&&(typeof info.text!=='string'||!/^text\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.json$/.test(info.text)||info.text.includes('..')))throw Error('Ungültiger Textpfad');
  if(info.tts!==undefined&&(typeof info.tts!=='string'||!/^tts\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.json$/.test(info.tts)||info.tts.includes('..')))throw Error('Ungültiger TTS-Pfad');
- return {title:info.title,cover:info.cover,coverText:typeof info.coverText==='string'?info.coverText:'',imagePattern:info.imagePattern,layout:info.layout||'full-page',text:info.text,tts:info.tts,pageCount:1,libraryBookLink:info.libraryBookLink,libraryPages:info.libraryPages,pageRecordings:info.pageRecordings,attribution:attributionInfo(info)};
+ return {title:info.title,cover:info.cover,coverText:typeof info.coverText==='string'?info.coverText:'',imagePattern:info.imagePattern,layout:info.layout||'full-page',text:info.text,tts:info.tts,pageCount:1,libraryBookLink:info.libraryBookLink,libraryPages:info.libraryPages,pageRecordings:info.pageRecordings,bundledBook:info.bundledBook,bundledOriginalPages:info.bundledOriginalPages,attribution:attributionInfo(info)};
 }
 function speechLines(data){
  if(!Array.isArray(data?.pages))return [];
@@ -244,7 +244,10 @@ async function loadSharedShelf(generation){
   }
   if(generation!==shelfLoad||!reader.hidden)return;
   for(const entry of entries){
-   const key=entry.folder;
+   const original=({'bundled-ole':'ole','bundled-henne':'henne-und-adler'})[entry.folder.slice(4)];
+   const key=original&&entry.info.bundledBook===original?original:entry.folder;
+   if(key===original)shelfEntries=shelfEntries.filter(item=>item.folder!==original);
+   entry.folder=key;
    sharedBooks[key]=entry.sourceFolder;bookFolder[key]=entry.sourceFolder;
    bookInfo[key]=entry.info;pageFiles[key]=[];delete bookTexts[key];delete bookSpeech[key];
    shelfEntries.push(entry);
@@ -424,6 +427,7 @@ async function loadShelf(){
   shelfEntries=[];
   for(const entry of entries.filter(Boolean)){
    const {folder,info,cover}=entry;
+   delete sharedBooks[folder];delete bookSpeech[folder];delete bookTexts[folder];
    bookFolder[folder]=folder;
    bookInfo[folder]={title:info.title,pageCount:1,imagePattern:info.imagePattern||'images/{page:02d}.jpg',layout:info.layout||'full-page',attribution:attributionInfo(info)};
    pageFiles[folder]=[];
@@ -528,7 +532,7 @@ $('app-exit').onclick=async()=>{
 };
 if(window.BookLibraryUI)libraryUI=window.BookLibraryUI.create({
  sdk:window.MuPiBoxSDK,
- getAdminLinks:id=>{const info=bookInfo[id];if(!info)return null;return {bookLink:info.libraryBookLink,pages:Object.fromEntries(Object.entries(info.libraryPages||{}).map(([path,link])=>[(sharedBooks[id]||"books/"+bookFolder[id])+"/"+path,link]))};},
+ getAdminLinks:id=>{const info=bookInfo[id];if(!info)return null;return {legacyPages:Object.fromEntries(Object.entries(info.bundledOriginalPages||{}).filter(([a,b])=>safeImage(a)&&safeImage(b)).map(([a,b])=>[(sharedBooks[id]||"books/"+bookFolder[id])+"/"+a,"books/"+info.bundledBook+"/"+b])),bookLink:info.libraryBookLink,pages:Object.fromEntries(Object.entries(info.libraryPages||{}).map(([path,link])=>[(sharedBooks[id]||"books/"+bookFolder[id])+"/"+path,link]))};},
  getCurrent:()=>reader.hidden||isAttributionPage()?null:{id:book,path:pagePath(book,current)},
  beforePlayback:()=>haltSpeech().done,
  onReaderChange:()=>updateSpeakControl()
