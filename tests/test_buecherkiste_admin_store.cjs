@@ -299,3 +299,33 @@ test('opaque Admin can load and save bundled templates with every fetch blocked'
  assert.equal(requests,0);
  await assert.rejects(payload.read('../private'),/fehlt/);
 });
+
+test('shelf order mixes built-in and own books without importing or modifying books',async()=>{
+ const f=bundledFixture(),state=await f.store.getShelfOrder();
+ assert.deepEqual(state.books.map(book=>book.id),['bundled-ole','bundled-henne','buch']);
+ const ids=['buch','bundled-henne','bundled-ole'];
+ await f.store.saveShelfOrder(ids,state.revision);
+ assert.deepEqual((await f.store.getShelfOrder()).books.map(book=>book.id),ids);
+ assert.deepEqual(f.writes,['books/index.json']);
+ const index=JSON.parse(await f.data.get('books/index.json').blob.text());
+ assert.deepEqual(index.books,['buch']);assert.equal(index.label,'Liste');assert.deepEqual(index.shelfOrder,ids);
+ const loaded=await f.store.load('buch');await f.store.save(draft(loaded));
+ assert.deepEqual((await f.store.getShelfOrder()).books.map(book=>book.id),ids,'saving a book must preserve shelf sorting');
+});
+test('shelf ordering rejects stale revisions, duplicates, unsafe and incomplete selections',async()=>{
+ const f=bundledFixture(),state=await f.store.getShelfOrder(),ids=state.books.map(book=>book.id);
+ for(const invalid of [[ids[0],ids[0],ids[2]],['../outside',...ids.slice(1)],ids.slice(1),[...ids,'missing']])await assert.rejects(f.store.saveShelfOrder(invalid,state.revision));
+ assert.equal(f.writes.length,0);
+ f.put('books/index.json',{books:['buch'],shelfOrder:ids.slice().reverse()});
+ await assert.rejects(f.store.saveShelfOrder(ids,state.revision),/zwischenzeitlich/);
+ assert.equal(f.writes.length,0);
+ f.put('books/index.json',{books:['buch'],shelfOrder:['../escape']});
+ await assert.rejects(f.store.getShelfOrder(),/ungültig/);
+});
+test('new books append after the saved shelf order and a changed book list cannot be overwritten',async()=>{
+ const f=bundledFixture(),state=await f.store.getShelfOrder(),ids=state.books.map(book=>book.id);
+ await f.store.saveShelfOrder(ids,state.revision);const before=await f.store.getShelfOrder();
+ await f.store.createBook('Neues Buch','neu');
+ const after=await f.store.getShelfOrder();assert.deepEqual(after.books.map(book=>book.id),[...ids,'neu']);
+ await assert.rejects(f.store.saveShelfOrder(ids,before.revision),/hinzugefügt|entfernt/);
+});

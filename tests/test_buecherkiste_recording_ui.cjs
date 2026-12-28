@@ -8,9 +8,10 @@ function setup(){
  const html=fs.readFileSync(path.join(__dirname,'../examples/Buecherkiste/admin/index.html'),'utf8');
  const ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(match=>match[1]));
  class Node{
-  constructor(){this.children=[];this.value='';this.checked=false;this.disabled=false;this.hidden=false;this.dataset={};this.files=[];}
+  constructor(){this.children=[];this.value='';this.checked=false;this.disabled=false;this.hidden=false;this.dataset={};this.files=[];this.classList={add(){},remove(){}};}
   append(...items){this.children.push(...items);if(!this.value&&items[0]?.value!==undefined)this.value=items[0].value;}
   replaceChildren(...items){this.children=[];this.value='';this.append(...items);}
+  showModal(){this.open=true;}close(){this.open=false;}
   addEventListener(name,fn){this[name]=fn;}
   setAttribute(name,value){this[name]=value;}removeAttribute(name){delete this[name];}focus(){}
  }
@@ -76,4 +77,34 @@ test('failed save retains unsaved-change protection; explicit discard opens the 
  assert.equal(h.get('admin-discard').hidden,false);assert.deepEqual(h.loads,['buch']);
  h.get('admin-discard-confirm').onclick();await tick();await tick();
  assert.deepEqual(h.loads,['buch','anderes']);assert.equal(h.get('admin-title').value,'Anderes Buch');
+});
+
+test('saving shelf order leaves an unsaved book draft intact',async()=>{
+ const h=setup();await tick();h.get('editor-existing').value='buch';await h.get('editor-load').onclick();
+ h.get('admin-page-text').value='Mein offener Entwurf';h.get('admin-page-text').oninput();
+ let saved;
+ h.store.getShelfOrder=async()=>({books:[{id:'buch',title:'Mein Buch'},{id:'bundled-ole',title:'Ole'}],revision:'order1'});
+ h.store.saveShelfOrder=async(ids,revision)=>{saved={ids:Array.from(ids),revision};};
+ await h.get('shelf-order-open').onclick();assert.equal(h.get('shelf-order-dialog').open,true);
+ assert.equal(h.get('shelf-order-up').disabled,true);
+ h.get('shelf-order-down').onclick();assert.equal(h.get('shelf-order-down').disabled,true);
+ await h.get('shelf-order-save').onclick();
+ assert.deepEqual(saved,{ids:['bundled-ole','buch'],revision:'order1'});
+ assert.equal(h.get('shelf-order-dialog').open,false);
+ assert.equal(h.get('admin-page-text').value,'Mein offener Entwurf');assert.equal(h.writes.length,0);
+ let warned=false;h.events.beforeunload({preventDefault(){warned=true}});assert.equal(warned,true);
+});
+test('cancelled sorting is discarded and failed saving retains the reordered list for retry',async()=>{
+ const h=setup();await tick();let writes=0,fail=true;
+ h.store.getShelfOrder=async()=>({books:[{id:'buch',title:'Mein Buch'},{id:'bundled-ole',title:'Ole'}],revision:'order1'});
+ h.store.saveShelfOrder=async()=>{if(fail)throw Error('409 conflict');writes++;};
+ await h.get('shelf-order-open').onclick();h.get('shelf-order-down').onclick();
+ let warned=false;h.events.beforeunload({preventDefault(){warned=true}});assert.equal(warned,true);
+ h.get('shelf-order-cancel').onclick();assert.equal(writes,0);
+ warned=false;h.events.beforeunload({preventDefault(){warned=true}});assert.equal(warned,false);
+ await h.get('shelf-order-open').onclick();h.get('shelf-order-down').onclick();await h.get('shelf-order-save').onclick();
+ assert.equal(h.get('shelf-order-dialog').open,true);assert.match(h.get('shelf-order-status').textContent,/409 conflict/);
+ assert.equal(h.get('shelf-order-list').children[0].value,'bundled-ole');assert.equal(h.get('shelf-order-save').disabled,false);
+ fail=false;await h.get('shelf-order-save').onclick();assert.equal(writes,1);
+ warned=false;h.events.beforeunload({preventDefault(){warned=true}});assert.equal(warned,false);
 });

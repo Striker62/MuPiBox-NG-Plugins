@@ -5,7 +5,7 @@
   </header>
   <div id="editor-error" role="alert" tabindex="-1" hidden><div><strong>Vorgang konnte nicht abgeschlossen werden</strong><p id="editor-error-detail"></p><span>Dein Entwurf bleibt geöffnet. Bitte vorerst nicht neu laden.</span></div><button id="editor-error-close" type="button">Schließen</button></div><div class="admin-content">
     <aside class="admin-sidebar">
-      <label for="editor-existing">Mitgelieferte und eigene Bücher</label><select id="editor-existing"><option value="">Buch auswählen …</option></select><button id="editor-load" type="button">Buch öffnen</button><button id="editor-refresh" type="button">Bücherliste aktualisieren</button><hr><button id="admin-new" type="button">+ Neues Buch</button>
+      <label for="editor-existing">Mitgelieferte und eigene Bücher</label><select id="editor-existing"><option value="">Buch auswählen …</option></select><button id="editor-load" type="button">Buch öffnen</button><button id="editor-refresh" type="button">Bücherliste aktualisieren</button><button id="shelf-order-open" type="button">Regal sortieren</button><hr><button id="admin-new" type="button">+ Neues Buch</button>
       <section id="new-book" hidden aria-label="Neues Buch anlegen">
         <div id="new-form"><label for="new-title">Neuer Buchtitel</label><input id="new-title" maxlength="300">
         <label for="new-slug">Ordnername</label><input id="new-slug" maxlength="80">
@@ -59,4 +59,12 @@
   </div>
 <dialog id="confirm-dialog" aria-labelledby="confirm-message"><p id="confirm-message"></p><label id="confirm-label" for="confirm-id">Buch-ID bestätigen</label><input id="confirm-id" autocomplete="off"><div><button id="confirm-cancel" type="button">Abbrechen</button><button id="confirm-submit" type="button">In den Papierkorb</button></div></dialog>
 </section>
+<dialog id="shelf-order-dialog" aria-labelledby="shelf-order-heading">
+ <h2 id="shelf-order-heading">Reihenfolge im Regal</h2>
+ <p>Oben steht das erste Buch im Regal. Mit den Pfeilen kannst du mitgelieferte und eigene Bücher verschieben. Änderungen gelten nach dem Speichern auf Box und Tablet.</p>
+ <label for="shelf-order-list">Buch auswählen</label><select id="shelf-order-list" size="9"></select>
+ <div class="shelf-order-move"><button id="shelf-order-up" type="button">↑ Nach vorne</button><button id="shelf-order-down" type="button">↓ Nach hinten</button></div>
+ <p id="shelf-order-status" role="status" aria-live="polite"></p>
+ <footer><button id="shelf-order-cancel" type="button">Abbrechen</button><button id="shelf-order-save" type="button">Reihenfolge speichern</button></footer>
+</dialog>
 <script src="library-reference.js"></script><script src="bundled-books.js"></script><script src="book-store.js"></script><script src="book-recorder.js"></script><script src="library-picker.js"></script><script src="app.js"></script></body></html>

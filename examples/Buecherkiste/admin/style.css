@@ -95,3 +95,16 @@ body{height:100vh;} #book-admin #editor-refresh{width:100%;margin:0 0 8px;}
 #book-admin #audio-start,#book-admin #audio-adopt{background:#246c59;color:white}#book-admin #page-audio select{font:inherit;min-height:44px;border:1px solid #b7c8bf;border-radius:9px;padding:8px;background:#fffdf7;max-width:100%}
 
 .audio-timeline{display:flex;flex:1 1 350px;min-width:0;flex-wrap:wrap;align-items:center;gap:10px;min-height:44px;padding:6px 12px;box-sizing:border-box;border-radius:9px;background:#fffdf7;font-size:15px}.audio-timeline strong{flex:0 1 auto;overflow-wrap:anywhere}.audio-timeline span{font-variant-numeric:tabular-nums}.audio-timeline progress{flex:1 1 90px;width:90px;min-width:60px;height:12px;accent-color:#246c59}
+
+/* Shelf sorting is independent from the open book draft. */
+#shelf-order-dialog{box-sizing:border-box;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c7cec6;border-radius:16px;padding:20px;background:#fffdf7;color:#283e40;font:16px Arial,sans-serif;}
+#shelf-order-dialog::backdrop{background:#173b4780;}
+#shelf-order-dialog h2{margin:0 0 12px;}#shelf-order-dialog p{line-height:1.45;}
+#shelf-order-list{display:block;width:100%;margin:8px 0;max-height:42vh;min-height:120px;font:inherit;border:1px solid #9bb9bb;border-radius:8px;background:white;color:#283e40;}
+#shelf-order-list option{padding:9px;}
+#shelf-order-dialog button{min-height:44px;padding:9px 14px;border:1px solid #c7cec6;border-radius:9px;background:#f0eadc;color:#283e40;font:inherit;}
+#shelf-order-dialog button:disabled{opacity:.5;}
+#shelf-order-dialog :focus-visible{outline:3px solid #208b8b;outline-offset:2px;}
+#shelf-order-dialog footer,.shelf-order-move{display:flex;flex-wrap:wrap;gap:8px;}
+#shelf-order-dialog footer{justify-content:flex-end;}#shelf-order-save{background:#1b7474!important;color:white!important;}
+#shelf-order-status{min-height:24px;}#shelf-order-status.error{color:#9b4436;}

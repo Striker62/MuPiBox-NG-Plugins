@@ -1,5 +1,25 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.1-beta.8: Reihenfolge der Bücher im Regal
+
+In der Web-Verwaltung **Regal sortieren** öffnen, ein Buch auswählen und mit
+**Nach vorne** beziehungsweise **Nach hinten** verschieben. Mit **Reihenfolge
+speichern** übernehmen; **Abbrechen** verwirft ausschließlich die Sortierung.
+Die Liste umfasst die mitgelieferten und die eigenen Bücher. Ein offener
+Buchentwurf wird durch die Sortierung weder gespeichert noch verworfen.
+
+Die Reihenfolge gilt auf Box und gekoppeltem Tablet nach erneutem Öffnen oder
+Aktualisieren der Bücherkiste. Neue Bücher werden hinten ergänzt. Anpassungen
+der mitgelieferten Bücher behalten deren Position. Beim Speichern eines Buches
+bleibt die Sortierung erhalten. Gleichzeitige Änderungen an der Bücherliste
+führen zu einem Konflikthinweis; die andere Änderung wird nicht überschrieben.
+
+Gespeichert wird das optionale Array `shelfOrder` in der bestehenden
+`books/index.json`. Eigene Bücher werden über ihre Ordner-ID identifiziert;
+`bundled-ole` und `bundled-henne` bezeichnen die beiden mitgelieferten Bücher
+mit oder ohne eigene Anpassung. Das Feld `books` bleibt die bisherige Liste
+der eigenen Buchordner. Es werden keine neuen Berechtigungen benötigt.
+
 ## 1.2.1-beta.7: Alte Hörspiel-Zuordnungen zuverlässig ersetzen
 
 Eine ausdrücklich gespeicherte Zuordnung für das ganze Buch ersetzt jetzt auch

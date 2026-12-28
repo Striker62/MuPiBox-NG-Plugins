@@ -29,6 +29,7 @@
   const store = sdk && window.BookStore.create(sdk);
   let pendingAction = null;
   let busy = false;
+  let orderBooks=[],orderRevision='',orderDirty=false,orderBusy=false;
   let pages = [];
   let selected = -1;
   let importing = false;
@@ -42,7 +43,7 @@
       })});
   }
   function markClean() { cleanSnapshot = draftSnapshot(); }
-  function hasUnsavedChanges() { return busy || importing || recordLocked || draftSnapshot() !== cleanSnapshot; }
+  function hasUnsavedChanges() { return busy || importing || recordLocked || orderDirty || orderBusy || draftSnapshot() !== cleanSnapshot; }
   function confirmTrash(message,id='') {
     const dialog=get('confirm-dialog'), field=get('confirm-id'), submit=get('confirm-submit');
     get('confirm-message').textContent=message;
@@ -63,7 +64,7 @@
   let recorder = window.BookRecorder.create(sdk, {update:renderRecording,lock:setRecordingLock});
   function setRecordingLock(value) {
     recordLocked = value;
-    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','editor-existing','admin-add','admin-new','admin-up','admin-down','admin-remove','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = busy || value;
+    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','editor-existing','admin-add','admin-new','admin-up','admin-down','admin-remove','layout','new-title','new-slug','new-submit','new-cancel','shelf-order-open']) get(id).disabled = busy || value;
     get('admin-pages').inert = busy || value;
     get('trash').disabled = busy || value || recordLocked || !loadedId || Boolean(previous?.bundled&&!previous.revision);
     get('trash-last').disabled = busy || value || recordLocked || !previous?.pages?.length || Boolean(previous?.bundled&&!previous.revision);
@@ -375,6 +376,47 @@
     if (event.persisted) { for (const page of pages) page.url = URL.createObjectURL(page.file); renderPages(); }
   });
 
+  function renderShelfOrder(index=0) {
+    const list=get('shelf-order-list');
+    list.replaceChildren(...orderBooks.map((book,i)=>new Option((i+1)+'. '+book.title,book.id)));
+    list.selectedIndex=orderBooks.length?Math.max(0,Math.min(index,orderBooks.length-1)):-1;
+    list.disabled=orderBusy;
+    get('shelf-order-up').disabled=orderBusy||list.selectedIndex<=0;
+    get('shelf-order-down').disabled=orderBusy||list.selectedIndex<0||list.selectedIndex>=orderBooks.length-1;
+    get('shelf-order-save').disabled=orderBusy||!orderDirty;
+    get('shelf-order-cancel').disabled=orderBusy;
+  }
+  get('shelf-order-open').onclick=async()=>{
+    if(busy||recordLocked||importing||orderBusy)return;
+    orderBusy=true;orderDirty=false;orderBooks=[];
+    get('shelf-order-status').textContent='Bücher laden …';get('shelf-order-status').classList.remove('error');
+    get('shelf-order-dialog').showModal();renderShelfOrder();
+    try{const state=await store.getShelfOrder();orderBooks=state.books;orderRevision=state.revision;get('shelf-order-status').textContent='Noch nichts geändert.';}
+    catch(error){get('shelf-order-status').textContent=error.message;get('shelf-order-status').classList.add('error');}
+    finally{orderBusy=false;renderShelfOrder();get('shelf-order-list').focus();}
+  };
+  get('shelf-order-list').onchange=()=>renderShelfOrder(get('shelf-order-list').selectedIndex);
+  for(const [id,direction] of [['shelf-order-up',-1],['shelf-order-down',1]])get(id).onclick=()=>{
+    if(orderBusy)return;
+    const current=get('shelf-order-list').selectedIndex,next=movePage(orderBooks,current,direction);
+    if(current===next)return;
+    orderDirty=true;renderShelfOrder(next);get('shelf-order-status').textContent='Reihenfolge geändert. Bitte speichern.';
+  };
+  function cancelShelfOrder(){if(orderBusy)return;orderDirty=false;get('shelf-order-dialog').close();}
+  get('shelf-order-cancel').onclick=cancelShelfOrder;
+  get('shelf-order-dialog').oncancel=event=>{event.preventDefault();cancelShelfOrder();};
+  get('shelf-order-save').onclick=async()=>{
+    if(orderBusy||!orderDirty)return;
+    orderBusy=true;renderShelfOrder(get('shelf-order-list').selectedIndex);
+    get('shelf-order-status').textContent='Reihenfolge speichern …';get('shelf-order-status').classList.remove('error');
+    try{
+      await store.saveShelfOrder(orderBooks.map(book=>book.id),orderRevision);
+      orderDirty=false;get('shelf-order-dialog').close();
+      message('Regalreihenfolge gespeichert. Bücherkiste auf Box oder Tablet neu öffnen beziehungsweise aktualisieren. Der Buchentwurf bleibt erhalten.');
+    }catch(error){get('shelf-order-status').textContent=error.message;get('shelf-order-status').classList.add('error');}
+    finally{orderBusy=false;renderShelfOrder(get('shelf-order-list').selectedIndex);}
+  };
+
   async function loadLibrary() {
     if (!store) throw Error('Bitte die Buchverwaltung innerhalb der MuPiBox-Administration öffnen (Alpha 85 oder neuer).');
     const books = await store.list();
@@ -386,7 +428,7 @@
   }
   function setBusy(value) {
     busy = value;
-    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new','layout','new-title','new-slug','new-submit','new-cancel']) get(id).disabled = value || recordLocked;
+    for (const id of ['admin-title','editor-cover','editor-save','editor-load','editor-refresh','admin-add','admin-new','layout','new-title','new-slug','new-submit','new-cancel','shelf-order-open']) get(id).disabled = value || recordLocked;
     get('trash').disabled = value || recordLocked || !loadedId || Boolean(previous?.bundled&&!previous.revision);
     get('trash-last').disabled = value || recordLocked || !previous?.pages?.length || Boolean(previous?.bundled&&!previous.revision);
     renderLibrary();

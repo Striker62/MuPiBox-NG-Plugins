@@ -218,6 +218,7 @@ async function selectSpeechMode(mode){
 async function loadSharedShelf(generation){
  if(typeof shared()?.read!=='function'||typeof shared()?.list!=='function')return;
  try{
+  let requestedOrder=[];
   const folders=new Map(),validFolder=n=>typeof n==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(n);
   const add=name=>{if(validFolder(name)&&folders.size<60)folders.set(name,{path:'books/'+name,key:'smb:'+name})};
   // The optional index controls ordering; discovery stays inside the books/
@@ -226,6 +227,7 @@ async function loadSharedShelf(generation){
    const data=await readSharedJSON('books/index.json');
    if(!Array.isArray(data?.books))throw Error('books muss ein Array sein');
    for(const name of data.books)add(name);
+   if(Array.isArray(data.shelfOrder))requestedOrder=[...new Set(data.shelfOrder.filter(validFolder))].slice(0,512);
   }catch(e){console.warn('Optionale SMB-Bücherliste nicht verfügbar:',e)}
   if(generation!==shelfLoad)return;
   try{
@@ -252,6 +254,9 @@ async function loadSharedShelf(generation){
    bookInfo[key]=entry.info;pageFiles[key]=[];delete bookTexts[key];delete bookSpeech[key];
    shelfEntries.push(entry);
   }
+  const rank=new Map([...new Set([...requestedOrder,'bundled-ole','bundled-henne'])].map((id,i)=>[id,i]));
+  const orderId=entry=>entry.folder==='ole'?'bundled-ole':entry.folder==='henne-und-adler'?'bundled-henne':entry.folder.replace(/^smb:/,'');
+  shelfEntries.sort((a,b)=>(rank.get(orderId(a))??512)-(rank.get(orderId(b))??512));
   renderShelf();
  }catch(e){console.warn('Zusätzliche SMB-Bücher nicht verfügbar:',e)}
 }

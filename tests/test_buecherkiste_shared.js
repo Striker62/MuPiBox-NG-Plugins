@@ -461,3 +461,12 @@ test('a saved bundled adaptation replaces its original on the shelf without a du
  assert.equal(h.app.sharedBooks.ole,undefined);
  await h.app.open('ole');assert.equal(h.window.libraryOptions.getCurrent().path,'books/ole/images/01.jpg');
 });
+
+test('saved shelf order interleaves bundled and own books and appends unlisted books',async()=>{
+ const h=setup('speech');await tick();await tick();
+ const sdk=h.window.MuPiBoxSDK,read=sdk.shared.read;
+ sdk.shared.read=async p=>p==='books/index.json'?new Blob([JSON.stringify({books:['eins','zwei'],shelfOrder:['zwei','bundled-henne','eins','bundled-ole']})]):read(p);
+ sdk.shared.list=async p=>({entries:p==='books'?[{name:'drei',isDir:true}]:[{name:'01.jpg',isDir:false}],truncated:false});
+ await h.app.loadShelf();for(let i=0;i<8;i++)await tick();
+ assert.deepEqual(Array.from(h.app.entries,entry=>entry.folder),['smb:zwei','henne-und-adler','smb:eins','ole','smb:drei']);
+});

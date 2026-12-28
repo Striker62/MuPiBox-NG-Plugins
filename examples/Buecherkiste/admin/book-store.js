@@ -68,6 +68,24 @@
       if(packageRead)for(const item of bundled){const existing=books.find(book=>book.id===item.id);if(existing)existing.title+=' (mitgeliefert, angepasst)';else books.push({id:item.id,title:item.title+' (mitgeliefert)'});}
       return books.sort((a,b) => a.title.localeCompare(b.title, 'de'));
     }
+    async function getShelfOrder() {
+      const index=await catalog(),books=await list();
+      const configured=index.value.shelfOrder;
+      if(configured!==undefined&&(!Array.isArray(configured)||configured.length>512||configured.some(id=>!slug(id))||new Set(configured).size!==configured.length))throw Error('Die Regalreihenfolge in index.json ist ungültig.');
+      const ids=[...new Set([...(configured||[]),...bundled.map(book=>book.id),...index.value.books,...books.map(book=>book.id)])];
+      const byId=new Map(books.map(book=>[book.id,book]));
+      return {books:ids.filter(id=>byId.has(id)).map(id=>byId.get(id)),revision:index.revision};
+    }
+    async function saveShelfOrder(ids,expectedRevision) {
+      if(!Array.isArray(ids)||ids.length>512||ids.some(id=>!slug(id))||new Set(ids).size!==ids.length)throw Error('Ungültige Regalreihenfolge.');
+      const index=await catalog();
+      if(index.revision!==expectedRevision)throw Error('Die Bücherliste wurde zwischenzeitlich geändert. Bitte die Sortierung neu öffnen.');
+      const books=await list(),known=new Set(books.map(book=>book.id));
+      if(ids.length!==known.size||ids.some(id=>!known.has(id)))throw Error('Bücher wurden hinzugefügt oder entfernt. Bitte die Sortierung neu öffnen.');
+      const value={...index.value,shelfOrder:[...ids]};
+      const result=await sdk.files.write('books/index.json',jsonBlob(value),{expectedRevision:index.revision});
+      return {revision:result.revision};
+    }
     async function load(id) {
       if (!slug(id)) throw Error('Ungültiger Buchordner.');
       const item=packageRead&&bundled.find(book=>book.id===id);
@@ -267,7 +285,7 @@
       if (page.revision && current.revision !== page.revision) throw Error('Das Bild wurde zwischenzeitlich geändert. Bitte neu öffnen.');
       await sdk.files.trash(base+page.path,{confirmName:page.path.split('/').pop(),expectedRevision:current.revision});
     }
-    return {list, load, save, createBook, trashBook, trashLastPage};
+    return {list, load, save, createBook, trashBook, trashLastPage, getShelfOrder, saveShelfOrder};
   }
   if (typeof module !== 'undefined') module.exports = {create};
   if (typeof window !== 'undefined') window.BookStore = {create};
