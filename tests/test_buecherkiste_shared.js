@@ -47,7 +47,7 @@ function setup(mode='ok'){
    return {ok:true,json:async()=>p.startsWith('books/index')?{books:['ole']}:{...info}};
   }};
  // Expose lexical app functions only in this test VM, without changing shipped code.
- const exposed=source.replace(/\}\)\(\);\s*$/,`;globalThis.app={loadShelf,loadSharedShelf,scanPages,open,show,turn,validSharedInfo,sharedImage,releaseCovers,releasePage,renderShelf,splitSpeechText,bookSpeech,bookInfo,pageFiles,bookTexts,sharedBooks,readCover:(entry,button)=>readCoverAloud(entry,button,coverRender),get entries(){return shelfEntries},get current(){return current}};})();`);
+ const exposed=source.replace(/\}\)\(\);\s*$/,`;globalThis.app={loadShelf,loadSharedShelf,scanPages,open,show,turn,refreshSpeechAvailability,validSharedInfo,sharedImage,releaseCovers,releasePage,renderShelf,splitSpeechText,bookSpeech,bookInfo,pageFiles,bookTexts,sharedBooks,readCover:(entry,button)=>readCoverAloud(entry,button,coverRender),get entries(){return shelfEntries},get current(){return current}};})();`);
  if(mode==='library')context.window.BookLibraryUI={create(options){context.window.libraryOptions=options;context.window.audioState={linked:false,mode:null};context.window.audioSelections=[];return {refresh(){},cancel(){},interrupt(){},get readerState(){return context.window.audioState},selectMode(mode){context.window.audioSelections.push(mode)}}}};
  vm.runInNewContext(fs.readFileSync(path.join(appRoot,'recorded-speech.js'),'utf8'),context);
  vm.runInNewContext(exposed,context);
@@ -433,4 +433,17 @@ test('a recorded page is readable even when host TTS is disabled',async()=>{
  sdk.tts.status=async()=>({available:false});sdk.supports=async()=>true;sdk.recording={play:async path=>{paths.push(path);return {ended:Promise.resolve('completed'),stop:async()=>{}}}};
  h.app.bookInfo['smb:ole'].pageRecordings={'images/01.jpg':{path:'audio/mama.ogg'}};
  await h.app.open('smb:ole');await tick();await tick();assert.equal(h.get('speech-controls').hidden,false);await h.get('read-aloud').onclick();assert.deepEqual(paths,['books/ole/audio/mama.ogg']);assert.equal(h.spoken.length,0);
+});
+
+test('a delayed recording capability clears the earlier availability warning',async()=>{
+ const h=setup('smb-speech');await tick();await tick();h.window.MuPiBoxSDK.supports=async()=>false;
+ h.app.bookInfo['smb:ole'].pageRecordings={'images/01.jpg':{path:'audio/mama.ogg'}};
+ await h.app.open('smb:ole');await tick();await tick();assert.match(h.get('recording-status').textContent,/1\.2\.0-test\.22/);
+ let release;h.window.MuPiBoxSDK.supports=()=>new Promise(r=>release=r);const checking=h.app.refreshSpeechAvailability();await tick();release(true);await checking;
+ assert.equal(h.get('recording-status').textContent,'');assert.equal(h.get('speech-controls').hidden,false);
+});
+test('rechecking recording availability retains a real playback error',async()=>{
+ const h=setup('smb-speech');await tick();await tick();const sdk=h.window.MuPiBoxSDK;sdk.supports=async()=>true;sdk.recording={play:async()=>{throw Error('Aufnahmedatei defekt')}};
+ h.app.bookInfo['smb:ole'].pageRecordings={'images/01.jpg':{path:'audio/mama.ogg'}};
+ await h.app.open('smb:ole');await tick();await tick();await h.get('read-aloud').onclick();assert.match(h.get('recording-status').textContent,/defekt/);await h.app.refreshSpeechAvailability();assert.match(h.get('recording-status').textContent,/defekt/);
 });

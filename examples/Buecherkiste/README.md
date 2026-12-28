@@ -1,5 +1,13 @@
 # Bücherkiste für MuPiBox NG
 
+## 1.2.1-beta.2: Hinweis auf die Core-Version für Tablet-Aufnahmen
+
+Tablet-Wiedergabe eigener Aufnahmen erfordert Core 1.2.0-test.22 oder neuer
+und die Medienordner-Freigabe bei der QR-Kopplung. Die Anzeige nennt diese
+Voraussetzungen. Eine alte Warnung verschwindet, sobald die Funktion als
+verfügbar bestätigt wird; echte Wiedergabefehler bleiben sichtbar.
+
+
 ## 1.2.1-beta.1: Verständlicher Hinweis im gekoppelten Browser
 
 Ist die Steuerung des Box-Players in der gekoppelten Webansicht nicht
